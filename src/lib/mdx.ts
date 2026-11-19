@@ -14,6 +14,8 @@ export interface CaseStudyFrontmatter {
   role: string;
   stack: string[];
   repos: CaseStudyRepoLink[];
+  liveUrl?: string;
+  mobileAppUrl?: string;
 }
 
 export interface CaseStudyDocument {
@@ -93,6 +95,16 @@ export async function getProjectBySlug(
 
     const record = data as Record<string, unknown>;
 
+    const liveUrl =
+      typeof record.liveUrl === "string" && record.liveUrl.trim().length > 0
+        ? record.liveUrl.trim()
+        : undefined;
+    const mobileAppUrl =
+      typeof record.mobileAppUrl === "string" &&
+      record.mobileAppUrl.trim().length > 0
+        ? record.mobileAppUrl.trim()
+        : undefined;
+
     const frontmatter: CaseStudyFrontmatter = {
       title: typeof record.title === "string" ? record.title : safeSlug,
       summary: typeof record.summary === "string" ? record.summary : "",
@@ -100,6 +112,8 @@ export async function getProjectBySlug(
       role: typeof record.role === "string" ? record.role : "",
       stack: parseStringArray(record.stack),
       repos: parseRepoLinks(record.repos),
+      ...(liveUrl ? { liveUrl } : {}),
+      ...(mobileAppUrl ? { mobileAppUrl } : {}),
     };
 
     return {

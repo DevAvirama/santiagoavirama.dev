@@ -4,6 +4,7 @@ import {
   BookOpenIcon,
   CheckCircle2Icon,
   CpuIcon,
+  DownloadIcon,
   EyeIcon,
   GlobeIcon,
   LayersIcon,
@@ -16,17 +17,21 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { StaggerGroup } from "@/components/motion/StaggerGroup";
 import { StaggerItem } from "@/components/motion/StaggerItem";
+import { StatusPulse } from "@/components/motion/StatusPulse";
 import { TechBadge } from "@/components/motion/TechBadge";
 
 function getModuleIcon(label: string) {
-  const lower = label.toLowerCase();
-  if (lower.includes("nextjs") || lower.includes("web")) {
+  const normalized = label
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  if (normalized.includes("nextjs") || normalized.includes("web")) {
     return GlobeIcon;
   }
-  if (lower.includes("api")) {
+  if (normalized.includes("api")) {
     return ServerIcon;
   }
-  if (lower.includes("vision")) {
+  if (normalized.includes("vision")) {
     return EyeIcon;
   }
   return SmartphoneIcon;
@@ -65,8 +70,12 @@ export function FlagshipProjectSection() {
           <div className="relative flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-6 lg:flex-row lg:items-start">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <Badge className="border border-emerald-500/35 bg-emerald-500/15 font-mono text-emerald-300 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)]">
-                  {flagshipProject.status}
+                <Badge className="inline-flex items-center gap-1.5 border border-emerald-500/35 bg-emerald-500/15 font-mono text-emerald-300 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)]">
+                  <StatusPulse
+                    sizeClassName="size-1.5"
+                    glowClassName="shadow-[0_0_6px_rgba(52,211,153,0.9)]"
+                  />
+                  <span>{flagshipProject.status}</span>
                 </Badge>
                 <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono text-xs text-indigo-300">
                   Rol: {flagshipProject.role}
@@ -77,16 +86,44 @@ export function FlagshipProjectSection() {
               </h3>
             </div>
 
-            {flagshipProject.caseStudySlug && (
-              <Link
-                href={`/proyectos/${flagshipProject.caseStudySlug}`}
-                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 px-5 text-sm font-semibold text-slate-950 shadow-[0_0_25px_-5px_rgba(34,211,238,0.5)] transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
-              >
-                <BookOpenIcon className="size-4" />
-                <span>Leer Caso de Estudio Técnico</span>
-                <ArrowUpRightIcon className="size-4" />
-              </Link>
-            )}
+            <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
+              {flagshipProject.liveUrl && (
+                <a
+                  href={flagshipProject.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-linear-to-r from-emerald-400 to-cyan-400 px-4 text-sm font-semibold text-slate-950 shadow-[0_0_25px_-5px_rgba(16,185,129,0.5)] transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+                >
+                  <GlobeIcon className="size-4" />
+                  <span>porcitech.me</span>
+                  <ArrowUpRightIcon className="size-4" />
+                </a>
+              )}
+
+              {flagshipProject.mobileAppUrl && (
+                <a
+                  href={flagshipProject.mobileAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+                >
+                  <DownloadIcon className="size-4" />
+                  <span>App Android (APK)</span>
+                  <ArrowUpRightIcon className="size-3.5" />
+                </a>
+              )}
+
+              {flagshipProject.caseStudySlug && (
+                <Link
+                  href={`/proyectos/${flagshipProject.caseStudySlug}`}
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-4 text-sm font-semibold text-cyan-200 transition-all hover:border-cyan-400/60 hover:bg-cyan-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
+                >
+                  <BookOpenIcon className="size-4 text-cyan-300" />
+                  <span>Caso de Estudio</span>
+                  <ArrowUpRightIcon className="size-4" />
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="relative mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -146,16 +183,42 @@ export function FlagshipProjectSection() {
                                 {mod.label}
                               </span>
                             </div>
-                            <a
-                              href={mod.repoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Abrir repositorio de ${mod.label} en GitHub`}
-                              className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-950/80 px-2 py-0.5 font-mono text-xs text-cyan-400 transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
-                            >
-                              <span>Repo</span>
-                              <ArrowUpRightIcon className="size-3" />
-                            </a>
+                            <div className="flex items-center gap-1.5">
+                              {mod.liveUrl && (
+                                <a
+                                  href={mod.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Abrir ${mod.label} en producción`}
+                                  className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-white"
+                                >
+                                  <span>Live</span>
+                                  <ArrowUpRightIcon className="size-3" />
+                                </a>
+                              )}
+                              {mod.downloadUrl && (
+                                <a
+                                  href={mod.downloadUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Descargar APK de ${mod.label}`}
+                                  className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-white"
+                                >
+                                  <span>APK</span>
+                                  <ArrowUpRightIcon className="size-3" />
+                                </a>
+                              )}
+                              <a
+                                href={mod.repoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Abrir repositorio de ${mod.label} en GitHub`}
+                                className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-950/80 px-2 py-0.5 font-mono text-xs text-cyan-400 transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
+                              >
+                                <span>Repo</span>
+                                <ArrowUpRightIcon className="size-3" />
+                              </a>
+                            </div>
                           </div>
                           <p className="text-xs leading-relaxed text-slate-300">
                             {mod.description}

@@ -7,9 +7,11 @@ import {
   CheckIcon,
   Code2Icon,
   CopyIcon,
+  DownloadIcon,
   ExternalLinkIcon,
   FlaskConicalIcon,
   FolderGit2Icon,
+  GlobeIcon,
   LayersIcon,
   MailIcon,
   SearchIcon,
@@ -178,6 +180,38 @@ export function CommandMenu() {
             <CommandSeparator className="bg-slate-800/80" />
 
             <CommandGroup heading="Enlaces y Acciones Rápidas">
+              <CommandItem
+                value="abrir porcitech produccion web demo live porcitech.me"
+                onSelect={() =>
+                  runCommand(() => {
+                    window.open(
+                      "https://porcitech.me",
+                      "_blank",
+                      "noopener,noreferrer",
+                    );
+                  })
+                }
+              >
+                <GlobeIcon className="size-4 text-emerald-400" />
+                <span>Abrir PorciTech en Producción (porcitech.me)</span>
+                <CommandShortcut>Live</CommandShortcut>
+              </CommandItem>
+              <CommandItem
+                value="descargar porcitech mobile apk android app drive"
+                onSelect={() =>
+                  runCommand(() => {
+                    window.open(
+                      "https://drive.google.com/drive/folders/1n1IvxP3fVUZj60PIBi_VnUuIzRq7y5DD?usp=sharing",
+                      "_blank",
+                      "noopener,noreferrer",
+                    );
+                  })
+                }
+              >
+                <DownloadIcon className="size-4 text-cyan-400" />
+                <span>Descargar PorciTech Mobile (APK Android)</span>
+                <CommandShortcut>APK</CommandShortcut>
+              </CommandItem>
               <CommandItem
                 value="copiar correo email portapapeles contacto"
                 onSelect={() => {

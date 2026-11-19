@@ -314,7 +314,7 @@ export function CodeShowcaseCard() {
                   <div className="pl-4">
                     <span className="text-slate-300">fieldSync:</span>{" "}
                     <span className="text-indigo-300">
-                      &quot;Offline-First Queue + UUID Idempotency&quot;
+                      &quot;Outbox FIFO + pg_advisory_xact_lock&quot;
                     </span>
                     <span className="text-slate-400">,</span>
                   </div>

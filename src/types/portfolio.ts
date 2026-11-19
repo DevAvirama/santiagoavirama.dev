@@ -3,6 +3,8 @@ export type ProjectTier = "flagship" | "featured" | "client" | "lab";
 export interface ProjectModule {
   label: string;
   repoUrl: string;
+  liveUrl?: string;
+  downloadUrl?: string;
   tech: string[];
   description: string;
 }
@@ -18,6 +20,7 @@ export interface ProjectItem {
   stack: string[];
   repoUrl?: string;
   liveUrl?: string;
+  mobileAppUrl?: string;
   caseStudySlug?: string;
   modules?: ProjectModule[];
 }

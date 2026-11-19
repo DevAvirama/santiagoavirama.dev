@@ -7,6 +7,8 @@ import {
   ArrowUpRightIcon,
   CalendarIcon,
   Code2Icon,
+  DownloadIcon,
+  GlobeIcon,
   TerminalIcon,
   UserCheckIcon,
 } from "lucide-react";
@@ -158,6 +160,36 @@ export default async function ProjectCaseStudyPage({
                     </Badge>
                   </TechBadge>
                 ))}
+              </StaggerItem>
+            )}
+
+            {(frontmatter.liveUrl || frontmatter.mobileAppUrl) && (
+              <StaggerItem className="relative mt-6 flex flex-wrap gap-3 border-t border-slate-800/80 pt-5">
+                {frontmatter.liveUrl && (
+                  <a
+                    href={frontmatter.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 shadow-[0_0_24px_-5px_rgba(16,185,129,0.5)] transition-all hover:brightness-110"
+                  >
+                    <GlobeIcon className="size-4" />
+                    <span>Abrir Plataforma en Producción</span>
+                    <ArrowUpRightIcon className="size-3.5" />
+                  </a>
+                )}
+
+                {frontmatter.mobileAppUrl && (
+                  <a
+                    href={frontmatter.mobileAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white"
+                  >
+                    <DownloadIcon className="size-4" />
+                    <span>Descargar App Móvil (APK)</span>
+                    <ArrowUpRightIcon className="size-3.5" />
+                  </a>
+                )}
               </StaggerItem>
             )}
 

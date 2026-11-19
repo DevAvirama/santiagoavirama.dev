@@ -12,7 +12,7 @@ export const stackLayers: StackLayer[] = [
       "TypeScript (Strict)",
       "Tailwind CSS",
       "shadcn/ui",
-      "Flutter & Dart",
+      "Flutter & Dart (Riverpod / Clean Arch)",
       "HTML5 Semántico & WAI-ARIA",
       "Framer Motion",
     ],
@@ -72,6 +72,7 @@ export const stackLayers: StackLayer[] = [
     items: [
       "Linux (Arch / Debian / Bash)",
       "Docker & Docker Compose (Multi-stage)",
+      "Microsoft Azure & Caddy (HTTPS/HTTP3)",
       "GitHub Actions (CI/CD)",
       "Git & Monorepos",
       "uv & pnpm",

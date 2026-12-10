@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { GlobalBackdrop } from "@/components/motion/GlobalBackdrop";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { PortfolioChatWidget } from "@/components/chat/PortfolioChatWidget";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import "./globals.css";
@@ -141,6 +142,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <PortfolioChatWidget />
         </MotionProvider>
       </body>
     </html>

@@ -26,8 +26,10 @@ RUN corepack enable
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Desactivar telemetría de Next.js en compilación
+# Desactivar telemetría de Next.js en compilación e inyectar URL pública del RAG en build-time
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_RAG_API_URL=https://portafolio-rag-api-bnoa42plpq-uc.a.run.app
+ENV NEXT_PUBLIC_RAG_API_URL=$NEXT_PUBLIC_RAG_API_URL
 
 RUN pnpm build
 

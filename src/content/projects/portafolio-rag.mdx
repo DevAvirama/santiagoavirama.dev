@@ -40,29 +40,34 @@ El pipeline separa estrictamente la **indexación offline** (ejecutada solo cuan
 ```mermaid
 flowchart TD
     subgraph Offline["1. Pipeline de Indexación Offline (Local / CI)"]
-        MD["Corpus Técnico Curado (corpus/*.md)"]
-        IDX["build_index.py (Ficha YAML + Chunking <= 1800 chars)"]
-        EMB_OFF["Gemini Embedding API (RETRIEVAL_DOCUMENT · 768d)"]
-        JSON[("data/index.json (~300 KB versionado)")]
+        direction TB
+        MD["Corpus Técnico Curado<br/>(corpus/*.md)"]
+        IDX["build_index.py<br/>(Ficha YAML + Chunking <= 1800 chars)"]
+        EMB_OFF["Gemini Embedding API<br/>(RETRIEVAL_DOCUMENT · 768d)"]
+        JSON[("data/index.json<br/>(~360 KB · 32 chunks)")]
         MD --> IDX --> EMB_OFF --> JSON
     end
 
     subgraph GCP["2. Google Cloud Platform (us-central1)"]
-        AR["Artifact Registry (Imagen Multi-Stage No-Root UID 1001)"]
-        SM["Secret Manager (GEMINI_API_KEY versionada)"]
-        SA["Service Account Dedicada (secretAccessor solo sobre GEMINI_API_KEY)"]
-        CR["Cloud Run: portafolio-rag-api (min=0, max=2, FastAPI Async + NumPy RAM)"]
-        JSON --> AR --> CR
+        direction TB
+        AR["Artifact Registry<br/>(Imagen Multi-Stage No-Root UID 1001)"]
+        SM["Secret Manager<br/>(GEMINI_API_KEY versionada)"]
+        SA["Service Account Dedicada<br/>(secretAccessor solo sobre GEMINI_API_KEY)"]
+        CR["Cloud Run: portafolio-rag-api<br/>(min=0, max=2, FastAPI Async + NumPy RAM)"]
+        AR --> CR
         SM -.->|"Inyección en Runtime"| CR
         SA -.->|"Mínimo Privilegio IAM"| CR
     end
 
     subgraph Client["3. Experiencia en santiagoavirama.dev"]
-        UI["PortfolioChatWidget (Next.js 16 · WAI-ARIA · Animación Progresiva)"]
-        GEMINI["Gemini 3.5 Flash-Lite (client.aio + Structured Outputs)"]
-        UI <-->|"HTTPS JSON + CORS + AbortController"| CR
-        CR <-->|"Async TLS (timeout <= 18s)"| GEMINI
+        direction TB
+        UI["PortfolioChatWidget<br/>(Next.js 16 · WAI-ARIA · Animación Progresiva)"]
+        GEMINI["Gemini 3.5 Flash-Lite<br/>(client.aio + Structured Outputs)"]
     end
+
+    JSON --> AR
+    UI <-->|"HTTPS JSON + CORS + AbortController"| CR
+    CR <-->|"Async TLS (timeout <= 18s)"| GEMINI
 ```
 
 ## Decisiones Técnicas Clave

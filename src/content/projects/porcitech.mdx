@@ -52,28 +52,29 @@ El ecosistema opera en una VM de **Microsoft Azure** (`Ubuntu 24.04 LTS`) median
 ```mermaid
 flowchart TD
     subgraph Clientes["Clientes y Operación en Campo"]
-        WebUser["Navegador Web (Admin / Vet / Operario)"]
-        QRUser["Pasaporte Sanitario Público (/trace/id)"]
-        Mob["PorciTech Mobile APK (Flutter Offline-First)"]
-        Cam["Cámara IP Dahua en Granja (RTSP)"]
+        direction TB
+        WebUser["Navegador Web<br/>(Admin / Vet / Operario)"]
+        QRUser["Pasaporte Sanitario Público<br/>(/trace/id)"]
+        Mob["PorciTech Mobile APK<br/>(Flutter Offline-First)"]
+        Cam["Cámara IP Dahua en Granja<br/>(RTSP)"]
     end
 
     subgraph Cloud["Microsoft Azure VM (Red Privada Docker: porcitech-net)"]
-        Caddy["Caddy 2 Reverse Proxy (HTTPS / HTTP3 / Let's Encrypt)"]
-        Front["porcitech-frontend (Next.js 16 Standalone + React 19)"]
-        API["porcitech-api (FastAPI 66 Endpoints + YOLOv8n-seg / ArUco / XGBoost)"]
-        DB[("PostgreSQL 16 + TimescaleDB (17 Tablas + Continuous Aggregates)")]
+        direction TB
+        Caddy["Caddy 2 Reverse Proxy<br/>(HTTPS / HTTP3 / Let's Encrypt)"]
+        Front["porcitech-frontend<br/>(Next.js 16 Standalone + React 19)"]
+        API["porcitech-api<br/>(FastAPI 66 Endpoints + YOLOv8n-seg / ArUco / XGBoost)"]
+        DB[("PostgreSQL 16 + TimescaleDB<br/>(17 Tablas + Continuous Aggregates)")]
+        Caddy --> Front
+        Caddy --> API
+        Front <-->|"SSR Interno http://api:8000"| API
+        API --> DB
     end
 
     WebUser -->|"HTTPS porcitech.me"| Caddy
     QRUser -->|"HTTPS porcitech.me/trace/id"| Caddy
     Mob <-->|"HTTPS api.porcitech.me (Outbox FIFO + UUID)"| Caddy
     Cam -->|"Túnel Inverso SSH Cifrado"| API
-
-    Caddy --> Front
-    Caddy --> API
-    Front <-->|"SSR Interno http://api:8000"| API
-    API --> DB
 ```
 
 ## Decisiones Técnicas Clave

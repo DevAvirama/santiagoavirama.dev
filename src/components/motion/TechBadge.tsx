@@ -14,7 +14,7 @@ interface TechBadgeProps {
 export function TechBadge({ children, className }: TechBadgeProps) {
   return (
     <motion.span
-      className={`inline-block ${className ?? ""}`}
+      className={`inline-block max-w-full break-words ${className ?? ""}`}
       whileHover={{ scale: 1.03 }}
       whileTap={{ scale: 0.98 }}
       transition={hoverTransition}

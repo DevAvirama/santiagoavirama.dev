@@ -123,16 +123,20 @@ export function GlobalBackdrop() {
         }}
       />
 
-      {/* Orbes ambientales laterales desplazados suavemente con el scroll */}
+      {/* Orbes ambientales laterales con radial-gradient puro (0 filter:blur en GPU móvil) */}
       <motion.div
-        className="absolute top-[14%] -left-40 h-[32rem] w-[32rem] rounded-full bg-emerald-500/[0.03] blur-3xl"
+        className="hidden md:block absolute top-[14%] -left-40 h-[32rem] w-[32rem] rounded-full will-change-transform"
         style={{
+          background:
+            "radial-gradient(circle, rgba(16, 185, 129, 0.055) 0%, transparent 70%)",
           transform: shouldReduceMotion ? staticTransform : leftOrbTransform,
         }}
       />
       <motion.div
-        className="absolute top-[48%] -right-40 h-[34rem] w-[34rem] rounded-full bg-cyan-500/[0.03] blur-3xl"
+        className="hidden md:block absolute top-[48%] -right-40 h-[34rem] w-[34rem] rounded-full will-change-transform"
         style={{
+          background:
+            "radial-gradient(circle, rgba(6, 182, 212, 0.055) 0%, transparent 70%)",
           transform: shouldReduceMotion ? staticTransform : rightOrbTransform,
         }}
       />

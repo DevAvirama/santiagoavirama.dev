@@ -40,10 +40,10 @@ export function HeroSection() {
           >
             <StaggerItem
               y={10}
-              className="inline-flex items-center gap-2.5 rounded-full border border-cyan-500/30 bg-slate-900/70 px-3.5 py-1.5 font-mono text-xs text-cyan-200 shadow-[0_0_20px_-5px_rgba(56,189,248,0.3)] backdrop-blur-md"
+              className="inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-cyan-500/30 bg-slate-900/90 px-3.5 py-1.5 font-mono text-[11px] leading-snug text-cyan-200 shadow-[0_0_20px_-5px_rgba(56,189,248,0.3)] sm:rounded-full sm:bg-slate-900/70 sm:text-xs md:backdrop-blur-md"
             >
               <StatusPulse />
-              <span>
+              <span className="min-w-0 break-words">
                 ~/santiagoavirama.dev • Disponible para ingeniería y proyectos a
                 medida
               </span>

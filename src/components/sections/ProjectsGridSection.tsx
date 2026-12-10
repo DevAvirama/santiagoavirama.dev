@@ -59,23 +59,23 @@ export function ProjectsGridSection() {
                   className="flex h-full flex-col justify-between rounded-2xl p-6"
                 >
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex size-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+                    <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                      <div className="flex max-w-full min-w-0 items-start gap-2.5 sm:items-center">
+                        <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 sm:mt-0">
                           <CategoryIcon className="size-4" />
                         </span>
                         <Badge
                           variant="outline"
-                          className={
+                          className={`h-auto min-h-6 max-w-full shrink rounded-2xl px-2.5 py-1 text-left font-mono text-[11px] leading-snug whitespace-normal break-words sm:text-xs ${
                             project.tier === "client"
-                              ? "border-indigo-500/35 bg-indigo-500/15 font-mono text-indigo-300"
-                              : "border-emerald-500/35 bg-emerald-500/15 font-mono text-emerald-300"
-                          }
+                              ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-300"
+                              : "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                          }`}
                         >
                           {project.status}
                         </Badge>
                       </div>
-                      <span className="font-mono text-xs text-slate-400">
+                      <span className="font-mono text-[11px] leading-snug break-words text-slate-400 sm:text-xs">
                         {project.role}
                       </span>
                     </div>

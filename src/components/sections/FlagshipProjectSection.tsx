@@ -68,16 +68,16 @@ export function FlagshipProjectSection() {
           />
 
           <div className="relative flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-6 lg:flex-row lg:items-start">
-            <div className="space-y-2.5">
+            <div className="min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <Badge className="inline-flex items-center gap-1.5 border border-emerald-500/35 bg-emerald-500/15 font-mono text-emerald-300 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)]">
+                <Badge className="inline-flex h-auto min-h-6 max-w-full shrink items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-left font-mono text-[11px] leading-snug whitespace-normal break-words text-emerald-300 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)] sm:text-xs">
                   <StatusPulse
-                    sizeClassName="size-1.5"
+                    sizeClassName="size-1.5 shrink-0"
                     glowClassName="shadow-[0_0_6px_rgba(52,211,153,0.9)]"
                   />
-                  <span>{flagshipProject.status}</span>
+                  <span className="min-w-0 break-words">{flagshipProject.status}</span>
                 </Badge>
-                <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono text-xs text-indigo-300">
+                <span className="max-w-full rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] leading-snug break-words text-indigo-300 sm:text-xs">
                   Rol: {flagshipProject.role}
                 </span>
               </div>

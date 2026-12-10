@@ -72,7 +72,7 @@ export function TechStackSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-10 space-y-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-            05 // Capacidades Técnicas por Capa (Bento Grid)
+            05 // Capacidades Técnicas por Dominio
           </span>
           <h2
             id="stack-heading"
@@ -98,14 +98,11 @@ export function TechStackSection() {
               <StaggerItem key={layer.id} className={bentoSpan}>
                 <SpotlightCard className="flex h-full flex-col justify-between rounded-2xl p-6">
                   <div className="space-y-3.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center">
                       <span
                         className={`inline-flex size-10 items-center justify-center rounded-xl border ${visuals.aura}`}
                       >
                         <LayerIcon className="size-4.5" />
-                      </span>
-                      <span className="rounded-md border border-slate-800 bg-slate-950/70 px-2 py-0.5 font-mono text-[11px] text-slate-400">
-                        LAYER_0{index + 1}
                       </span>
                     </div>
 

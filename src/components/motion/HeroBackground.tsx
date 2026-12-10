@@ -57,7 +57,7 @@ const HERO_ORBS: AmbientOrb[] = [
   {
     id: "hero-orb-emerald",
     className:
-      "absolute -top-28 left-[18%] h-[24rem] w-[24rem] rounded-full bg-emerald-500/[0.04] blur-3xl",
+      "hidden sm:block absolute -top-28 left-[18%] h-[24rem] w-[24rem] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.07)_0%,transparent_70%)] will-change-transform",
     keyframes: [
       "translate3d(0px, 0px, 0px)",
       "translate3d(36px, 22px, 0px)",
@@ -68,7 +68,7 @@ const HERO_ORBS: AmbientOrb[] = [
   {
     id: "hero-orb-cyan",
     className:
-      "absolute -top-16 right-[14%] h-[26rem] w-[26rem] rounded-full bg-cyan-500/[0.04] blur-3xl",
+      "hidden sm:block absolute -top-16 right-[14%] h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.07)_0%,transparent_70%)] will-change-transform",
     keyframes: [
       "translate3d(0px, 0px, 0px)",
       "translate3d(-38px, 26px, 0px)",

@@ -6,6 +6,7 @@ import {
   CheckCircle2Icon,
   Code2Icon,
   FileTextIcon,
+  InfoIcon,
   Loader2Icon,
   RotateCcwIcon,
   ShieldCheckIcon,
@@ -26,6 +27,7 @@ const ACCEPTED_MIME_TYPES = new Set([
   "image/webp",
   "application/pdf",
 ]);
+const RETRYABLE_HTTP_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
 interface QualityMetrics {
   is_blurry: boolean;
@@ -54,6 +56,7 @@ interface ExtractedData {
 }
 
 interface ArithmeticVerification {
+  verification_performed?: boolean;
   is_consistent: boolean;
   has_discrepancy: boolean;
   items_subtotal: number | string;
@@ -72,6 +75,27 @@ interface ExtractionResponse {
   quality_metrics: QualityMetrics;
   extracted_data: ExtractedData | null;
   verification?: ArithmeticVerification | null;
+}
+
+function isValidExtractionResponse(value: unknown): value is ExtractionResponse {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  if (
+    typeof candidate.quality_metrics !== "object" ||
+    candidate.quality_metrics === null
+  ) {
+    return false;
+  }
+  if (!("extracted_data" in candidate)) return false;
+  const ed = candidate.extracted_data;
+  if (ed !== null) {
+    if (typeof ed !== "object") return false;
+    const edObj = ed as Record<string, unknown>;
+    if (typeof edObj.merchant_name !== "string" || !Array.isArray(edObj.items)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /** Coerción numérica defensiva para campos Decimal serializados como string en JSON. */
@@ -159,6 +183,7 @@ async function createSampleInvoiceFile(): Promise<File> {
 
 export function DocScanDemo() {
   const fileInputId = useId();
+  const jsonPanelId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const abortReasonRef = useRef<"timeout" | "superseded" | "unmount" | null>(
@@ -172,7 +197,7 @@ export function DocScanDemo() {
     code?: string | undefined;
     message: string;
   } | null>(null);
-  const [lastFile, setLastFile] = useState<File | null>(null);
+  const [retryableFile, setRetryableFile] = useState<File | null>(null);
   const [showRawJson, setShowRawJson] = useState(false);
 
   useEffect(() => {
@@ -183,11 +208,29 @@ export function DocScanDemo() {
   }, []);
 
   async function submitFile(file: File) {
+    if (abortRef.current) {
+      abortReasonRef.current = "superseded";
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+
+    // Limpieza atómica al iniciar cualquier selección para nunca mezclar facturas previas
+    setSelectedFileName(file.name);
+    setResult(null);
+    setShowRawJson(false);
+    setError(null);
+    setRetryableFile(null);
+
     if (file.size === 0) {
-      setError({ code: "EMPTY_FILE", message: "El archivo seleccionado está vacío." });
+      setLoading(false);
+      setError({
+        code: "EMPTY_FILE",
+        message: "El archivo seleccionado está vacío.",
+      });
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
+      setLoading(false);
       setError({
         code: "FILE_TOO_LARGE",
         message: "El archivo supera el límite máximo de 5 MB.",
@@ -195,16 +238,13 @@ export function DocScanDemo() {
       return;
     }
     if (file.type && !ACCEPTED_MIME_TYPES.has(file.type)) {
+      setLoading(false);
       setError({
         code: "INVALID_FILE_TYPE",
-        message: "Formato no soportado. Usa una imagen JPEG, PNG, WEBP o un archivo PDF.",
+        message:
+          "Formato no soportado. Usa una imagen JPEG, PNG, WEBP o un archivo PDF.",
       });
       return;
-    }
-
-    if (abortRef.current) {
-      abortReasonRef.current = "superseded";
-      abortRef.current.abort();
     }
 
     const controller = new AbortController();
@@ -218,11 +258,7 @@ export function DocScanDemo() {
       }
     }, REQUEST_TIMEOUT_MS);
 
-    setLastFile(file);
-    setSelectedFileName(file.name);
     setLoading(true);
-    setError(null);
-    setResult(null);
 
     try {
       const formData = new FormData();
@@ -234,33 +270,47 @@ export function DocScanDemo() {
         signal: controller.signal,
       });
 
-      const payload = (await response.json().catch(() => null)) as
-        | ExtractionResponse
-        | {
+      // Leer texto sin absorber AbortError si se cancela durante la descarga del cuerpo
+      const rawText = await response.text();
+      if (abortRef.current !== controller) return;
+
+      let payload: unknown = null;
+      if (rawText.trim()) {
+        try {
+          payload = JSON.parse(rawText);
+        } catch {
+          payload = null;
+        }
+      }
+
+      if (!response.ok) {
+        const isRetryable = RETRYABLE_HTTP_STATUSES.has(response.status);
+        if (isRetryable) {
+          setRetryableFile(file);
+        }
+
+        if (payload && typeof payload === "object" && "error" in payload) {
+          const errObj = payload as {
             error?: string;
             blur_score?: number | string;
             message?: string;
-            detail?: { error?: string; message?: string } | string;
-          }
-        | null;
-
-      if (!response.ok) {
-        if (payload && typeof payload === "object" && "error" in payload) {
-          const errCode = payload.error;
+          };
+          const errCode = errObj.error;
           const blurPart =
-            errCode === "IMAGE_TOO_BLURRY" && payload.blur_score !== undefined
-              ? ` (blur_score: ${formatMetric(payload.blur_score, 1)})`
+            errCode === "IMAGE_TOO_BLURRY" && errObj.blur_score !== undefined
+              ? ` (blur_score: ${formatMetric(errObj.blur_score, 1)})`
               : "";
           setError({
             code: errCode,
-            message: `${payload.message || "La imagen fue rechazada por el filtro de calidad."}${blurPart}`,
+            message: `${errObj.message || "La imagen fue rechazada por el filtro de calidad."}${blurPart}`,
           });
           return;
         }
 
         const detail =
           payload && typeof payload === "object" && "detail" in payload
-            ? payload.detail
+            ? (payload as { detail?: { error?: string; message?: string } | string })
+                .detail
             : null;
         if (detail && typeof detail === "object") {
           setError({
@@ -281,14 +331,24 @@ export function DocScanDemo() {
         return;
       }
 
-      if (abortRef.current !== controller) return;
-      setResult(payload as ExtractionResponse);
+      if (!isValidExtractionResponse(payload) || !payload.extracted_data) {
+        setRetryableFile(file);
+        setError({
+          code: "INVALID_SERVER_RESPONSE",
+          message:
+            "El servicio devolvió una respuesta incompleta o con formato inesperado. Pulsa Reintentar.",
+        });
+        return;
+      }
+
+      setResult(payload);
     } catch (err) {
       if (abortRef.current !== controller) return;
       const isAbort = err instanceof DOMException && err.name === "AbortError";
       if (isAbort && abortReasonRef.current !== "timeout") {
         return;
       }
+      setRetryableFile(file);
       setError({
         code: isAbort ? "TIMEOUT" : "NETWORK_ERROR",
         message: isAbort
@@ -309,6 +369,9 @@ export function DocScanDemo() {
       const sampleFile = await createSampleInvoiceFile();
       await submitFile(sampleFile);
     } catch (err) {
+      setResult(null);
+      setShowRawJson(false);
+      setRetryableFile(null);
       setError({
         code: "SAMPLE_ERROR",
         message:
@@ -329,6 +392,11 @@ export function DocScanDemo() {
 
   const extracted = result?.extracted_data ?? null;
   const verification = result?.verification ?? null;
+  const isNoItemsMode =
+    verification !== null &&
+    !verification.has_discrepancy &&
+    (verification.verification_performed === false ||
+      verification.tax_mode === "no_items");
 
   return (
     <section
@@ -376,7 +444,7 @@ export function DocScanDemo() {
         </button>
       </div>
 
-      {/* Selector de archivo + garantía de privacidad */}
+      {/* Selector de archivo accesible + garantía precisa de privacidad */}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <input
@@ -386,11 +454,11 @@ export function DocScanDemo() {
             accept="image/jpeg,image/png,image/webp,application/pdf"
             onChange={handleFileChange}
             disabled={loading}
-            className="sr-only"
+            className="peer sr-only"
           />
           <label
             htmlFor={fileInputId}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-4 py-2.5 font-mono text-xs text-slate-200 transition-colors hover:border-cyan-400/60 hover:text-cyan-200 ${
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-4 py-2.5 font-mono text-xs text-slate-200 transition-colors hover:border-cyan-400/60 hover:text-cyan-200 peer-focus-visible:border-cyan-400 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400 ${
               loading ? "pointer-events-none opacity-50" : ""
             }`}
           >
@@ -406,7 +474,7 @@ export function DocScanDemo() {
 
         <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
           <ShieldCheckIcon className="size-3.5 shrink-0 text-emerald-400" />
-          <span>Efímero en RAM · 0 retención en disco · Logs sin PII</span>
+          <span>Procesamiento efímero sin persistencia · Logs de aplicación sin PII</span>
         </div>
       </div>
 
@@ -419,12 +487,12 @@ export function DocScanDemo() {
         >
           <Loader2Icon className="size-4 shrink-0 animate-spin text-cyan-400" />
           <span>
-            Validando magic bytes, evaluando nitidez OpenCV y ejecutando Structured Outputs en Cloud Run...
+            Validando cabeceras binarias, evaluando nitidez OpenCV y ejecutando Structured Outputs en Cloud Run...
           </span>
         </div>
       )}
 
-      {/* Estado de error con botón reintentar */}
+      {/* Estado de error con botón reintentar solo para fallos transitorios del archivo actual */}
       {error && (
         <div
           role="alert"
@@ -441,14 +509,14 @@ export function DocScanDemo() {
               <p className="leading-relaxed">{error.message}</p>
             </div>
           </div>
-          {lastFile && (
+          {retryableFile && (
             <button
               type="button"
-              onClick={() => void submitFile(lastFile)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-950/60 px-3 py-1.5 font-mono text-[11px] text-amber-200 transition-colors hover:bg-amber-900/60"
+              onClick={() => void submitFile(retryableFile)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-950/60 px-3 py-1.5 font-mono text-[11px] text-amber-200 transition-colors hover:bg-amber-900/60 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
             >
               <RotateCcwIcon className="size-3" />
-              <span>Reintentar</span>
+              <span>Reintentar ({retryableFile.name})</span>
             </button>
           )}
         </div>
@@ -475,18 +543,24 @@ export function DocScanDemo() {
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${
                   verification.has_discrepancy
                     ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                    : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                    : isNoItemsMode
+                      ? "border-slate-700/80 bg-slate-900/80 text-slate-300"
+                      : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                 }`}
               >
                 {verification.has_discrepancy ? (
                   <AlertTriangleIcon className="size-3.5" />
+                ) : isNoItemsMode ? (
+                  <InfoIcon className="size-3.5 text-cyan-400" />
                 ) : (
                   <CheckCircle2Icon className="size-3.5" />
                 )}
                 <span>
                   {verification.has_discrepancy
                     ? `Discrepancia aritmética (${formatMoney(verification.discrepancy_amount, extracted.currency)})`
-                    : `Cuadre Decimal verificado (${verification.tax_mode})`}
+                    : isNoItemsMode
+                      ? "Sin detalle de ítems para verificar suma"
+                      : `Cuadre Decimal verificado (${verification.tax_mode})`}
                 </span>
               </span>
             )}
@@ -525,9 +599,9 @@ export function DocScanDemo() {
                 Subtotal / Impuestos
               </p>
               <p className="mt-1 font-mono text-sm font-semibold text-slate-100">
-                {verification
+                {verification && !isNoItemsMode
                   ? formatMoney(verification.items_subtotal, extracted.currency)
-                  : "—"}
+                  : "Sin desglose"}
               </p>
               <p className="mt-0.5 font-mono text-[11px] text-slate-400">
                 Impuesto:{" "}
@@ -544,7 +618,7 @@ export function DocScanDemo() {
               <p className="mt-1 font-mono text-lg font-bold text-emerald-300">
                 {formatMoney(extracted.total_amount, extracted.currency)}
               </p>
-              {verification && (
+              {verification && !isNoItemsMode && (
                 <p className="mt-0.5 font-mono text-[11px] text-slate-400">
                   Esperado: {formatMoney(verification.expected_total, extracted.currency)}
                 </p>
@@ -598,12 +672,14 @@ export function DocScanDemo() {
             </div>
           )}
 
-          {/* Inspector de JSON crudo */}
+          {/* Inspector accesible de JSON crudo */}
           <div>
             <button
               type="button"
+              aria-expanded={showRawJson}
+              aria-controls={jsonPanelId}
               onClick={() => setShowRawJson((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-cyan-400 transition-colors hover:text-cyan-300"
+              className="inline-flex items-center gap-1.5 rounded-lg px-1 py-0.5 font-mono text-xs text-cyan-400 transition-colors hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
             >
               <Code2Icon className="size-3.5" />
               <span>
@@ -613,7 +689,10 @@ export function DocScanDemo() {
               </span>
             </button>
             {showRawJson && (
-              <pre className="mt-3 max-h-80 overflow-auto rounded-2xl border border-slate-800/90 bg-slate-950/90 p-4 font-mono text-[11px] leading-relaxed text-slate-200">
+              <pre
+                id={jsonPanelId}
+                className="mt-3 max-h-80 overflow-auto rounded-2xl border border-slate-800/90 bg-slate-950/90 p-4 font-mono text-[11px] leading-relaxed text-slate-200"
+              >
                 {JSON.stringify(result, null, 2)}
               </pre>
             )}

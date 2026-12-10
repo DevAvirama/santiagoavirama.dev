@@ -137,7 +137,7 @@ export const featuredProjects: ProjectItem[] = [
     highlights: [
       "Diseño de core_api en Python bajo Arquitectura Hexagonal (Puertos y Adaptadores) con persistencia asíncrona en PostgreSQL (SQLAlchemy Async / asyncpg).",
       "Microservicio doc-scan-api (cv_service) desplegado en Cloud Run con validación de magic bytes, filtro óptico OpenCV, Gemini Multimodal asíncrono (Structured Outputs) y verificación determinista Decimal post-LLM.",
-      "Hardening de demo pública: procesamiento 100 % efímero en RAM, corte ASGI 413 (> 5 MB), rate limiting por IP, logging JSON sin PII en Cloud Logging, contenedor multi-stage no-root y suite Pytest determinista.",
+      "Hardening de demo pública: procesamiento efímero sin persistencia de documentos, cota anti-decompression-bomb (<= 25 MP), corte streaming ASGI 413 (> 5 MB), rate limiting LRU por instancia, logs de aplicación JSON sin PII y contenedor multi-stage no-root (UID 1001).",
     ],
     stack: [
       "Python 3.12",

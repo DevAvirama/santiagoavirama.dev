@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRightIcon,
   BookOpenIcon,
@@ -85,11 +85,28 @@ function renderInlineLinks(text: string) {
 }
 
 /**
- * Formatea la respuesta del asistente separando párrafos y listas con viñetas,
- * aplicando texto justificado con guiones automáticos (`text-justify hyphens-auto`)
- * para evitar ríos visuales en el ancho compacto del panel.
+ * Cursor luminoso tipo Gemini Web mientras el texto va apareciendo.
  */
-function FormattedAssistantText({ content }: { content: string }) {
+function StreamingCursor() {
+  return (
+    <span
+      aria-hidden="true"
+      className="ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse rounded-sm bg-gradient-to-b from-cyan-300 to-indigo-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"
+    />
+  );
+}
+
+/**
+ * Formatea la respuesta del asistente separando párrafos y listas con viñetas,
+ * aplicando texto justificado con guiones automáticos (`text-justify hyphens-auto`).
+ */
+function FormattedAssistantText({
+  content,
+  isStreaming = false,
+}: {
+  content: string;
+  isStreaming?: boolean;
+}) {
   const lines = content.split(/\r?\n/);
   const blocks: Array<
     { type: "paragraph"; text: string } | { type: "list"; items: string[] }
@@ -133,29 +150,124 @@ function FormattedAssistantText({ content }: { content: string }) {
   flushList();
 
   return (
-    <div lang="es" className="space-y-2.5 text-[12.5px] leading-relaxed text-slate-200">
-      {blocks.map((block, idx) =>
-        block.type === "paragraph" ? (
-          <p key={idx} className="text-justify hyphens-auto">
+    <div
+      lang="es"
+      className="space-y-2.5 text-[12.5px] leading-relaxed text-slate-200"
+    >
+      {blocks.map((block, idx) => {
+        const isLastBlock = idx === blocks.length - 1;
+        return block.type === "paragraph" ? (
+          <motion.p
+            key={idx}
+            initial={{ opacity: 0.45 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.22 }}
+            className="text-justify hyphens-auto"
+          >
             {renderInlineLinks(block.text)}
-          </p>
+            {isStreaming && isLastBlock && <StreamingCursor />}
+          </motion.p>
         ) : (
           <ul key={idx} className="space-y-1.5 pl-0.5">
-            {block.items.map((item, itemIdx) => (
-              <li key={itemIdx} className="flex items-start gap-2">
-                <span
-                  aria-hidden="true"
-                  className="mt-2 size-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]"
-                />
-                <span className="flex-1 text-justify hyphens-auto">
-                  {renderInlineLinks(item)}
-                </span>
-              </li>
-            ))}
+            {block.items.map((item, itemIdx) => {
+              const isLastItem =
+                isLastBlock && itemIdx === block.items.length - 1;
+              return (
+                <motion.li
+                  key={itemIdx}
+                  initial={{ opacity: 0.45 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex items-start gap-2"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 size-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]"
+                  />
+                  <span className="flex-1 text-justify hyphens-auto">
+                    {renderInlineLinks(item)}
+                    {isStreaming && isLastItem && <StreamingCursor />}
+                  </span>
+                </motion.li>
+              );
+            })}
           </ul>
-        ),
-      )}
+        );
+      })}
     </div>
+  );
+}
+
+/**
+ * Revelado progresivo por tokens/palabras al estilo Gemini Web:
+ * avanza de forma fluida por bloques de palabras en ~1.1s–1.8s totales,
+ * respeta `prefers-reduced-motion` y no re-anima mensajes históricos al reabrir el panel.
+ */
+function AnimatedAssistantBody({
+  message,
+  shouldAnimate,
+  onProgress,
+  onComplete,
+}: {
+  message: ChatMessage;
+  shouldAnimate: boolean;
+  onProgress: () => void;
+  onComplete: (id: string) => void;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  const skipAnimation = !shouldAnimate || Boolean(prefersReducedMotion);
+
+  const [visibleLength, setVisibleLength] = useState<number>(0);
+
+  useEffect(() => {
+    if (skipAnimation) {
+      return;
+    }
+
+    const total = message.content.length;
+    // Calibra el paso para que respuestas cortas y largas tarden ~1.0s - 1.7s fluidos
+    const stepChars = Math.max(10, Math.ceil(total / 52));
+    let current = 0;
+
+    const timer = window.setInterval(() => {
+      current = Math.min(total, current + stepChars);
+      // Avanzar hasta el próximo espacio cercano para revelar palabras completas sin cortar sílabas
+      while (
+        current < total &&
+        message.content[current] !== " " &&
+        message.content[current] !== "\n"
+      ) {
+        current++;
+      }
+
+      setVisibleLength(current);
+      onProgress();
+
+      if (current >= total) {
+        window.clearInterval(timer);
+        onComplete(message.id);
+      }
+    }, 24);
+
+    return () => window.clearInterval(timer);
+  }, [message.content, message.id, onComplete, onProgress, shouldAnimate, skipAnimation]);
+
+  const isStreaming = !skipAnimation && visibleLength < message.content.length;
+  const displayedText = isStreaming
+    ? message.content.slice(0, Math.max(1, visibleLength))
+    : message.content;
+
+  return (
+    <>
+      {/* Para lectores de pantalla se expone el texto completo una sola vez sin parpadeo */}
+      <span className="sr-only">{stripResidualMarkdown(message.content)}</span>
+      <div aria-hidden="true">
+        <FormattedAssistantText
+          content={displayedText}
+          isStreaming={isStreaming}
+        />
+      </div>
+    </>
   );
 }
 
@@ -163,6 +275,7 @@ export function PortfolioChatWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [animatingId, setAnimatingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(
@@ -173,13 +286,19 @@ export function PortfolioChatWidget() {
   >({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const prefersReducedMotion = useReducedMotion();
   const inputId = useId();
+  const msgSeqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const abortReasonRef = useRef<AbortReason>(null);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
+
+  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+    scrollEndRef.current?.scrollIntoView({ behavior });
+  };
 
   // Gestión de foco accesible al abrir y cerrar el panel
   useEffect(() => {
@@ -201,9 +320,9 @@ export function PortfolioChatWidget() {
 
   useEffect(() => {
     if (open) {
-      scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      scrollToBottom("smooth");
     }
-  }, [messages, loading, error, open]);
+  }, [messages.length, loading, error, open]);
 
   // Abortar únicamente al desmontar el componente completo
   useEffect(() => {
@@ -220,6 +339,7 @@ export function PortfolioChatWidget() {
       abortRef.current = null;
       setLoading(false);
     }
+    setAnimatingId(null);
     setOpen(false);
   }
 
@@ -230,6 +350,7 @@ export function PortfolioChatWidget() {
       abortRef.current = null;
       setLoading(false);
     }
+    setAnimatingId(null);
     setMessages([]);
     setError(null);
     setLastFailedQuestion(null);
@@ -270,6 +391,8 @@ export function PortfolioChatWidget() {
       abortRef.current.abort();
     }
 
+    setAnimatingId(null);
+
     const controller = new AbortController();
     abortRef.current = controller;
     abortReasonRef.current = null;
@@ -282,10 +405,12 @@ export function PortfolioChatWidget() {
     }, REQUEST_TIMEOUT_MS);
 
     if (appendUserMessage) {
+      msgSeqRef.current += 1;
+      const userId = `u-${msgSeqRef.current}`;
       setMessages((prev) => [
         ...prev,
         {
-          id: `u-${Date.now()}`,
+          id: userId,
           role: "user",
           content: question,
           timestamp: formatTime(),
@@ -343,10 +468,13 @@ export function PortfolioChatWidget() {
 
       if (abortRef.current !== controller) return;
 
+      msgSeqRef.current += 1;
+      const assistantId = `a-${msgSeqRef.current}`;
+      setAnimatingId(prefersReducedMotion ? null : assistantId);
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now()}`,
+          id: assistantId,
           role: "assistant",
           content: cleanAnswer,
           timestamp: formatTime(),
@@ -501,10 +629,17 @@ export function PortfolioChatWidget() {
                   const isExpanded = Boolean(expandedSources[msg.id]);
                   const sourcesListId = `sources-${msg.id}`;
                   const isCopied = copiedId === msg.id;
+                  const isMessageAnimating = animatingId === msg.id;
 
                   if (msg.role === "user") {
                     return (
-                      <div key={msg.id} className="ml-8 flex flex-col items-end gap-1">
+                      <motion.div
+                        key={msg.id}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.16 }}
+                        className="ml-8 flex flex-col items-end gap-1"
+                      >
                         <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
                           <span>Tú</span>
                           <span>·</span>
@@ -520,15 +655,25 @@ export function PortfolioChatWidget() {
                         >
                           {msg.content}
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   }
 
                   return (
-                    <div key={msg.id} className="mr-3 flex flex-col items-start gap-1">
+                    <motion.div
+                      key={msg.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="mr-3 flex flex-col items-start gap-1"
+                    >
                       <div className="flex w-full items-center justify-between px-0.5 font-mono text-[10px] text-slate-500">
                         <span className="inline-flex items-center gap-1.5 text-cyan-300/90">
-                          <SparklesIcon className="size-3 text-cyan-400" />
+                          <SparklesIcon
+                            className={`size-3 text-cyan-400 ${
+                              isMessageAnimating ? "animate-spin" : ""
+                            }`}
+                          />
                           <span>IA · RAG</span>
                           <span className="text-slate-600">·</span>
                           <span className="text-slate-500">{msg.timestamp}</span>
@@ -554,67 +699,85 @@ export function PortfolioChatWidget() {
                       </div>
 
                       <div className="w-full space-y-2.5 rounded-2xl rounded-tl-sm border border-slate-800/95 bg-slate-900/85 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-                        <FormattedAssistantText content={msg.content} />
+                        <AnimatedAssistantBody
+                          message={msg}
+                          shouldAnimate={isMessageAnimating}
+                          onProgress={() => scrollToBottom("auto")}
+                          onComplete={(completedId) => {
+                            setAnimatingId((curr) =>
+                              curr === completedId ? null : curr,
+                            );
+                          }}
+                        />
 
-                        {msg.sources && msg.sources.length > 0 && (
-                          <div className="border-t border-slate-800/90 pt-2">
-                            <button
-                              type="button"
-                              aria-expanded={isExpanded}
-                              aria-controls={sourcesListId}
-                              onClick={() => toggleSources(msg.id)}
-                              className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium text-cyan-400 transition-colors hover:text-cyan-300"
+                        {!isMessageAnimating &&
+                          msg.sources &&
+                          msg.sources.length > 0 && (
+                            <motion.div
+                              initial={{ opacity: 0, y: 4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="border-t border-slate-800/90 pt-2"
                             >
-                              <BookOpenIcon className="size-3" />
-                              <span>
-                                Fuentes verificadas ({msg.sources.length})
-                              </span>
-                              <ChevronDownIcon
-                                className={`size-3 transition-transform duration-200 ${
-                                  isExpanded ? "rotate-180" : ""
-                                }`}
-                              />
-                            </button>
-                            {isExpanded && (
-                              <ul
-                                id={sourcesListId}
-                                className="mt-2 space-y-1 font-mono text-[10px] text-slate-300"
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-controls={sourcesListId}
+                                onClick={() => toggleSources(msg.id)}
+                                className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium text-cyan-400 transition-colors hover:text-cyan-300"
                               >
-                                {msg.sources.map((src, idx) => (
-                                  <li
-                                    key={`${msg.id}-${idx}`}
-                                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/80 px-2.5 py-1.5"
-                                  >
-                                    <span className="truncate">
-                                      {src.section}{" "}
-                                      <span className="text-slate-500">
-                                        ({src.source})
+                                <BookOpenIcon className="size-3" />
+                                <span>
+                                  Fuentes verificadas ({msg.sources.length})
+                                </span>
+                                <ChevronDownIcon
+                                  className={`size-3 transition-transform duration-200 ${
+                                    isExpanded ? "rotate-180" : ""
+                                  }`}
+                                />
+                              </button>
+                              {isExpanded && (
+                                <ul
+                                  id={sourcesListId}
+                                  className="mt-2 space-y-1 font-mono text-[10px] text-slate-300"
+                                >
+                                  {msg.sources.map((src, idx) => (
+                                    <li
+                                      key={`${msg.id}-${idx}`}
+                                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/80 px-2.5 py-1.5"
+                                    >
+                                      <span className="truncate">
+                                        {src.section}{" "}
+                                        <span className="text-slate-500">
+                                          ({src.source})
+                                        </span>
                                       </span>
-                                    </span>
-                                    <span className="shrink-0 rounded bg-cyan-500/15 px-1.5 py-0.5 text-cyan-300">
-                                      {Math.round(src.score * 100)}%
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        )}
+                                      <span className="shrink-0 rounded bg-cyan-500/15 px-1.5 py-0.5 text-cyan-300">
+                                        {Math.round(src.score * 100)}%
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </motion.div>
+                          )}
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })
               )}
 
               {loading && (
-                <div
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
                   role="status"
                   aria-live="polite"
                   className="mr-6 flex items-center gap-2.5 rounded-xl border border-cyan-500/25 bg-slate-900/75 px-3.5 py-2.5 font-mono text-[11px] text-cyan-300"
                 >
                   <Loader2Icon className="size-3.5 shrink-0 animate-spin text-cyan-400" />
                   <span>Consultando índice vectorial en Cloud Run...</span>
-                </div>
+                </motion.div>
               )}
 
               {error && (

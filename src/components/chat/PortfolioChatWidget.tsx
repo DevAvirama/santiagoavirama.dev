@@ -42,9 +42,9 @@ const RAG_API_URL = (
 const REQUEST_TIMEOUT_MS = 25_000;
 
 const SUGGESTED_QUESTIONS = [
+  "¿Cómo está construida la IA RAG de este portafolio?",
   "¿Qué arquitectura y base de datos usa PorciTech?",
   "¿Cuál fue el rol de Santiago en PorciTech y Doc-Scan?",
-  "¿Qué formación tiene y está disponible para prácticas?",
 ];
 
 const URL_REGEX = /(https?:\/\/[^\s),]+[^\s.,;!?):])/g;

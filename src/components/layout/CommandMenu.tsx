@@ -122,6 +122,16 @@ export function CommandMenu() {
                 <span>Caso de Estudio: doc-scan-monorepo</span>
                 <CommandShortcut>MDX</CommandShortcut>
               </CommandItem>
+              <CommandItem
+                value="caso de estudio portafolio rag api ia gemini cloud run"
+                onSelect={() =>
+                  runCommand(() => router.push("/proyectos/portafolio-rag"))
+                }
+              >
+                <SparklesIcon className="size-4 text-emerald-400" />
+                <span>Caso de Estudio: Asistente IA RAG (Cloud Run)</span>
+                <CommandShortcut>MDX</CommandShortcut>
+              </CommandItem>
             </CommandGroup>
 
             <CommandSeparator className="bg-slate-800/80" />

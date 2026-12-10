@@ -9,6 +9,7 @@ import {
   LockIcon,
   ServerIcon,
   ShieldCheckIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { featuredProjects } from "@/data/projects";
@@ -17,6 +18,7 @@ import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
 
 function getProjectCategoryIcon(id: string) {
+  if (id.includes("rag")) return SparklesIcon;
   if (id.includes("doc-scan")) return CpuIcon;
   if (id.includes("inclusion")) return ShieldCheckIcon;
   if (id.includes("api")) return ServerIcon;

@@ -96,6 +96,37 @@ export const flagshipProject: ProjectItem = {
 
 export const featuredProjects: ProjectItem[] = [
   {
+    id: "portafolio-rag-api",
+    title: "portafolio-rag-api — Asistente RAG Serverless en Google Cloud Run",
+    tier: "featured",
+    role: "Arquitecto Cloud & Desarrollador Full Stack / AI Engineering",
+    status: "En Producción • Google Cloud Run & Gemini API",
+    summary:
+      "Microservicio RAG asíncrono que impulsa el asistente de IA de este portafolio. Opera con índice vectorial NumPy en memoria (< 1 ms, escala a cero en Cloud Run), Structured Outputs con verificación de citas y seguridad IAM de mínimo privilegio.",
+    highlights: [
+      "Arquitectura RAG liviana sin base vectorial externa (KISS/YAGNI): chunking contextual + embeddings de 768 dimensiones en RAM y escala a 0 instancias en Cloud Run ($0 en reposo).",
+      "Backend FastAPI 100% asíncrono (google-genai client.aio + timeouts acotados) con aislamiento JSON anti-prompt-injection y Structured Outputs que filtran únicamente fuentes citadas.",
+      "Hardening auditado: Secret Manager con Service Account dedicada a nivel de recurso, corte streaming HTTP 413 (> 4 KB), CORS garantizado en errores, contenedor multi-stage no-root (UID 1001) y suite Pytest determinista.",
+    ],
+    stack: [
+      "Python 3.12",
+      "FastAPI Async",
+      "Gemini API",
+      "Structured Outputs",
+      "NumPy",
+      "Google Cloud Run",
+      "Secret Manager & IAM",
+      "Artifact Registry",
+      "Docker (uv)",
+      "Pytest & Ruff",
+      "Next.js 16",
+      "WAI-ARIA",
+    ],
+    repoUrl: "https://github.com/DevAvirama/portafolio-rag-api",
+    liveUrl: "https://portafolio-rag-api-bnoa42plpq-uc.a.run.app/health",
+    caseStudySlug: "portafolio-rag",
+  },
+  {
     id: "doc-scan-monorepo",
     title: "doc-scan-monorepo — Extracción Inteligente de Documentos",
     tier: "featured",

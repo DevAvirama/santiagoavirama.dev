@@ -36,6 +36,12 @@ export function Footer() {
           >
             Caso DocScan
           </Link>
+          <Link
+            href="/proyectos/portafolio-rag"
+            className="text-slate-300 transition-colors hover:text-cyan-400"
+          >
+            Caso IA RAG
+          </Link>
           <a
             href="https://github.com/DevAvirama"
             target="_blank"

@@ -291,13 +291,18 @@ export function PortfolioChatWidget() {
   const msgSeqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const abortReasonRef = useRef<AbortReason>(null);
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
 
   const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
-    scrollEndRef.current?.scrollIntoView({ behavior });
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior,
+    });
   };
 
   // Gestión de foco accesible al abrir y cerrar el panel
@@ -516,7 +521,7 @@ export function PortfolioChatWidget() {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6">
+    <div className="fixed right-3 bottom-3 z-50 max-w-[calc(100vw-1.5rem)] sm:right-6 sm:bottom-6 sm:max-w-[calc(100vw-3rem)]">
       <AnimatePresence mode="wait" initial={false}>
         {open ? (
           <motion.section
@@ -526,35 +531,35 @@ export function PortfolioChatWidget() {
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             aria-label="Asistente técnico del portafolio"
-            className="relative flex h-[min(36rem,calc(100vh-2rem))] w-[calc(100vw-2rem)] max-w-[27rem] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl"
+            className="relative flex h-[min(36rem,calc(100dvh-1.5rem))] max-h-[calc(100dvh-1.5rem)] w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl sm:h-[min(36rem,calc(100dvh-3rem))] sm:max-h-[calc(100dvh-3rem)] sm:w-[min(27rem,calc(100vw-3rem))]"
           >
             {/* Línea de acento luminoso superior */}
             <div
               aria-hidden="true"
-              className="h-[2px] w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500"
+              className="h-[2px] w-full shrink-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500"
             />
 
             {/* Header */}
-            <header className="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/80 px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <span className="relative inline-flex size-8 items-center justify-center rounded-lg border border-cyan-400/40 bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/80 px-4 py-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-cyan-400/40 bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                   <TerminalIcon className="size-4" />
                   <span
                     aria-hidden="true"
                     className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-slate-950"
                   />
                 </span>
-                <div>
-                  <p className="font-mono text-xs font-semibold tracking-tight text-slate-100">
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-xs font-semibold tracking-tight text-slate-100">
                     rag<span className="text-cyan-400">@</span>santiagoavirama
                   </p>
-                  <p className="font-mono text-[10px] text-slate-400">
+                  <p className="truncate font-mono text-[10px] text-slate-400">
                     Cloud Run · Gemini RAG · respuestas verificadas
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
                 {messages.length > 0 && (
                   <button
                     type="button"
@@ -580,11 +585,12 @@ export function PortfolioChatWidget() {
 
             {/* Messages */}
             <div
+              ref={messagesContainerRef}
               role="log"
               aria-live="polite"
               aria-relevant="additions"
               aria-label="Historial de conversación"
-              className="bg-tech-grid flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5"
+              className="bg-tech-grid min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain px-4 py-3.5"
             >
               {messages.length === 0 ? (
                 <div className="space-y-3.5">
@@ -800,13 +806,12 @@ export function PortfolioChatWidget() {
                 </div>
               )}
 
-              <div ref={scrollEndRef} />
             </div>
 
             {/* Input */}
             <form
               onSubmit={handleSubmit}
-              className="border-t border-slate-800/90 bg-slate-900/80 p-3"
+              className="shrink-0 border-t border-slate-800/90 bg-slate-900/80 p-3"
             >
               <div className="flex items-center gap-2">
                 <label htmlFor={inputId} className="sr-only">
@@ -853,16 +858,16 @@ export function PortfolioChatWidget() {
             {/* Halo exterior luminoso */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 opacity-45 blur-md transition-opacity duration-300"
+              className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 opacity-40 blur-md transition-opacity duration-300"
             />
             <button
               ref={triggerRef}
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Abrir asistente de inteligencia artificial del portafolio"
-              className="group relative inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 p-[1.5px] shadow-[0_8px_32px_-4px_rgba(56,189,248,0.55)] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
+              className="group relative inline-flex max-w-full items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 p-[1.5px] shadow-[0_8px_32px_-4px_rgba(56,189,248,0.55)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
             >
-              <span className="inline-flex items-center gap-2.5 rounded-full bg-slate-950/85 px-4 py-2.5 backdrop-blur-md transition-colors group-hover:bg-slate-950/70">
+              <span className="inline-flex items-center gap-2 rounded-full bg-slate-950/85 px-3.5 py-2 backdrop-blur-md transition-colors group-hover:bg-slate-950/70 sm:gap-2.5 sm:px-4 sm:py-2.5">
                 <span className="relative flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.65)]">
                   <SparklesIcon className="size-3.5 stroke-[2.25] transition-transform duration-300 group-hover:rotate-12" />
                 </span>

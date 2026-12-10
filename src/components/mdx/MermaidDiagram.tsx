@@ -144,7 +144,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           </div>
         ) : (
           <div
-            className="flex justify-center overflow-x-auto py-2 [&_svg]:max-w-full"
+            className="overflow-x-auto py-2 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
             dangerouslySetInnerHTML={{ __html: svgContent ?? "" }}
           />
         )}

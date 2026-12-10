@@ -76,12 +76,12 @@ export function LabSection({ repositories }: LabSectionProps) {
           duration={0.55}
           className="glass-card overflow-hidden rounded-2xl"
         >
-          <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/90 px-4 py-3 font-mono text-xs text-slate-400">
-            <div className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-rose-500/70" />
-              <span className="size-2.5 rounded-full bg-amber-400/70" />
-              <span className="size-2.5 rounded-full bg-emerald-400/80" />
-              <span className="ml-2 text-slate-300">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/90 px-4 py-3 font-mono text-xs text-slate-400">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="size-2.5 shrink-0 rounded-full bg-rose-500/70" />
+              <span className="size-2.5 shrink-0 rounded-full bg-amber-400/70" />
+              <span className="size-2.5 shrink-0 rounded-full bg-emerald-400/80" />
+              <span className="ml-2 min-w-0 break-words text-slate-300">
                 <span className="text-cyan-400">santiago@archlinux</span>:
                 <span className="text-indigo-400">~/lab</span>$ gh repo list
                 --topic portfolio-lab

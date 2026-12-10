@@ -93,7 +93,7 @@
     color-scheme: dark;
   }
   body {
-    @apply bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500/25 selection:text-cyan-200;
+    @apply bg-slate-950 text-slate-100 antialiased overflow-x-clip selection:bg-cyan-500/25 selection:text-cyan-200;
   }
 }
 

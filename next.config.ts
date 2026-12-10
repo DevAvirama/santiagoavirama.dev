@@ -1,4 +1,19 @@
+import os from "node:os";
 import type { NextConfig } from "next";
+
+function getAllowedDevOrigins(): string[] {
+  const origins = new Set<string>(["localhost", "127.0.0.1"]);
+  if (process.env.NODE_ENV !== "production") {
+    for (const entries of Object.values(os.networkInterfaces())) {
+      for (const entry of entries ?? []) {
+        if (entry.family === "IPv4" && !entry.internal) {
+          origins.add(entry.address);
+        }
+      }
+    }
+  }
+  return Array.from(origins);
+}
 
 const securityHeaders = [
   {
@@ -21,7 +36,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  allowedDevOrigins: ["localhost", "127.0.0.1", "192.168.1.7"],
+  allowedDevOrigins: getAllowedDevOrigins(),
   turbopack: {
     rules: {
       "*.css": {

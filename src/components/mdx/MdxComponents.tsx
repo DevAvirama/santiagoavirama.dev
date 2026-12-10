@@ -91,7 +91,7 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
         {...(isExternal
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
-        className="font-mono text-sm font-medium text-cyan-400 underline decoration-cyan-500/40 underline-offset-4 transition-colors duration-200 hover:text-emerald-300 hover:decoration-emerald-400/60"
+        className="break-words font-mono text-sm font-medium text-cyan-400 underline decoration-cyan-500/40 underline-offset-4 transition-colors duration-200 hover:text-emerald-300 hover:decoration-emerald-400/60"
         {...props}
       >
         {children}
@@ -188,7 +188,7 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
 
     return (
       <code
-        className="rounded border border-cyan-500/25 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[0.85em] text-cyan-300"
+        className="break-words rounded border border-cyan-500/25 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[0.85em] text-cyan-300"
         {...props}
       >
         {children}

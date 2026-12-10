@@ -122,7 +122,7 @@ export function CodeShowcaseCard() {
           <div
             role="tablist"
             aria-label="Configuración de ingeniería de Santiago Avirama"
-            className="flex border-b border-slate-800/80 bg-slate-950/50 px-2 pt-1.5 font-mono text-xs"
+            className="flex overflow-x-auto border-b border-slate-800/80 bg-slate-950/50 px-2 pt-1.5 font-mono text-xs"
           >
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -155,7 +155,7 @@ export function CodeShowcaseCard() {
           </div>
 
           {/* Cuerpo de código con resaltado de sintaxis */}
-          <div className="relative p-5 font-mono text-xs leading-relaxed sm:text-[13px]">
+          <div className="relative overflow-x-auto p-5 font-mono text-xs leading-relaxed sm:text-[13px]">
             {/* Resaltado sutil del bloque de código en hover (solo opacity) */}
             <motion.span
               aria-hidden="true"

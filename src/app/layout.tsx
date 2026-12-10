@@ -131,6 +131,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      data-scroll-behavior="smooth"
       className={`dark ${inter.variable} ${jetbrainsMono.variable} h-full scroll-smooth`}
     >
       <body className="relative flex min-h-screen flex-col bg-slate-950 font-sans text-slate-100 antialiased">
@@ -138,7 +139,7 @@ export default function RootLayout({
         <MotionProvider>
           <GlobalBackdrop />
           <Navbar />
-          <main id="contenido-principal" className="relative z-10 flex-1">
+          <main id="contenido-principal" className="relative z-10 w-full min-w-0 flex-1 overflow-x-clip">
             {children}
           </main>
           <Footer />

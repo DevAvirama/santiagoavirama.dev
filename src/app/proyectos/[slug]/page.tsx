@@ -13,6 +13,7 @@ import {
   UserCheckIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { DocScanDemo } from "@/components/demo/DocScanDemo";
 import { mdxComponents } from "@/components/mdx/MdxComponents";
 import { Reveal } from "@/components/motion/Reveal";
 import { StaggerGroup } from "@/components/motion/StaggerGroup";
@@ -212,6 +213,8 @@ export default async function ProjectCaseStudyPage({
             )}
           </header>
         </StaggerGroup>
+
+        {slug === "doc-scan" && <DocScanDemo />}
 
         <div className="max-w-none">
           <MDXRemote source={content} components={mdxComponents} />

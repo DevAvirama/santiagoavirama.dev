@@ -79,6 +79,13 @@ flowchart LR
 - **Validación Defensiva de Archivos:** Verificación estricta de cabeceras MIME (`image/jpeg`, `image/png`, `image/webp`) y límite estricto de 5 MB antes de procesar el buffer en memoria volátil, sin almacenar imágenes sensibles en disco.
 - **Automatización de Calidad (CI):** Pipeline en GitHub Actions y hooks de `pre-commit` que ejecutan análisis estático y formateo con **Ruff**, además de suites de pruebas unitarias y asíncronas con **Pytest** (`pytest-asyncio`).
 
+## ADR — Despliegue Serverless de la Demo Pública (`doc-scan-api` en Cloud Run)
+
+- **Aislamiento de servicios (SRP):** `doc-scan-api` corre en un servicio Cloud Run independiente de `portafolio-rag-api`, calibrado para payloads multimodales (`1 GiB RAM`, `1 vCPU`, `concurrency=10`, `timeout=45s`, `min-instances=0`, `max-instances=2`), aislando picos de memoria de OpenCV y permitiendo escalado a cero en reposo.
+- **Defensa en profundidad sobre binarios:** Un middleware ASGI corta flujos HTTP mayores a `5 MB` con `413` antes de cargar el archivo en memoria; luego se inspeccionan los *magic bytes* reales (`JPEG`, `PNG`, `WEBP`, `PDF` + `%%EOF`, bloqueando PDFs cifrados `/Encrypt`) sin confiar en la extensión ni en `Content-Type`.
+- **Separación probabilística vs. determinista:** Gemini Multimodal (`gemini-3.5-flash-lite` vía `client.aio` con timeout de `22 s` y *Structured Outputs*) extrae los campos del documento, pero un validador determinista en Python con aritmética `Decimal` verifica cada línea (`quantity * unit_price`), suma subtotales y contrasta contra `total_amount` (impuesto incluido o discriminado), emitiendo la bandera `has_discrepancy`.
+- **Observabilidad y privacidad por diseño:** Procesamiento 100 % efímero en RAM sin persistencia en disco y *logging* estructurado en JSON hacia Cloud Logging (`blur_score`, `media_type`, `latency_ms`, `has_discrepancy`, `tax_mode`) sin registrar nombres de comercios, NITs ni ítems. En pruebas de producción sobre Cloud Run (`us-central1`), la extracción end-to-end registró `~2.5 s` de latencia con `HTTP/2 200` y CORS validado.
+
 ## Repositorios del Ecosistema
 
 - **Monorepo Completo (`doc-scan-monorepo`):** [https://github.com/DevAvirama/doc-scan-monorepo](https://github.com/DevAvirama/doc-scan-monorepo)

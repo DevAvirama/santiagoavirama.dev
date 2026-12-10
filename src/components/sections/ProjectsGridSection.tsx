@@ -41,7 +41,7 @@ export function ProjectsGridSection() {
           >
             Proyectos Destacados y Casos Reales
           </h2>
-          <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
+          <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-400 sm:text-base">
             Selección curada de microservicios, plataformas institucionales
             accesibles, APIs en producción y entregas a clientes reales.
           </p>
@@ -84,7 +84,7 @@ export function ProjectsGridSection() {
                       {project.title}
                     </h3>
 
-                    <p className="text-sm leading-relaxed text-slate-300">
+                    <p className="text-justify hyphens-auto text-sm leading-relaxed text-slate-300">
                       {project.summary}
                     </p>
 
@@ -92,7 +92,7 @@ export function ProjectsGridSection() {
                       {project.highlights.map((highlight) => (
                         <li key={highlight} className="flex items-start gap-2">
                           <CheckIcon className="mt-0.5 size-3.5 shrink-0 text-cyan-400" />
-                          <span>{highlight}</span>
+                          <span className="text-justify hyphens-auto">{highlight}</span>
                         </li>
                       ))}
                     </ul>
@@ -153,7 +153,11 @@ export function ProjectsGridSection() {
                           className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
                         >
                           <GlobeIcon className="size-3.5" />
-                          <span>Servicio en Producción</span>
+                          <span>
+                            {project.tier === "client"
+                              ? "Sitio en Vivo"
+                              : "Servicio en Producción"}
+                          </span>
                           <ArrowUpRightIcon className="size-3.5" />
                         </a>
                       )}

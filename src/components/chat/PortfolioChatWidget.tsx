@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowUpRightIcon,
   BookOpenIcon,
+  CheckIcon,
   ChevronDownIcon,
+  CopyIcon,
   Loader2Icon,
-  MessageSquareTextIcon,
   RotateCcwIcon,
   SendIcon,
+  SparklesIcon,
   TerminalIcon,
+  Trash2Icon,
   XIcon,
 } from "lucide-react";
 
@@ -23,6 +28,7 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  timestamp: string;
   sources?: SourceItem[];
 }
 
@@ -41,6 +47,118 @@ const SUGGESTED_QUESTIONS = [
   "¿Qué formación tiene y está disponible para prácticas?",
 ];
 
+const URL_REGEX = /(https?:\/\/[^\s),]+[^\s.,;!?):])/g;
+
+function formatTime(): string {
+  return new Date().toLocaleTimeString("es-CO", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function stripResidualMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1");
+}
+
+function renderInlineLinks(text: string) {
+  const cleaned = stripResidualMarkdown(text);
+  const parts = cleaned.split(URL_REGEX);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-0.5 break-all font-mono text-[11px] text-cyan-300 underline decoration-cyan-500/40 underline-offset-2 transition-colors hover:text-cyan-200"
+        >
+          <span>{part.replace(/^https?:\/\/(www\.)?/, "")}</span>
+          <ArrowUpRightIcon className="size-3 shrink-0" />
+        </a>
+      );
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
+  });
+}
+
+/**
+ * Formatea la respuesta del asistente separando párrafos y listas con viñetas,
+ * aplicando texto justificado con guiones automáticos (`text-justify hyphens-auto`)
+ * para evitar ríos visuales en el ancho compacto del panel.
+ */
+function FormattedAssistantText({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+  const blocks: Array<
+    { type: "paragraph"; text: string } | { type: "list"; items: string[] }
+  > = [];
+
+  let paragraphBuffer: string[] = [];
+  let listBuffer: string[] = [];
+
+  const flushParagraph = () => {
+    if (paragraphBuffer.length > 0) {
+      blocks.push({ type: "paragraph", text: paragraphBuffer.join(" ") });
+      paragraphBuffer = [];
+    }
+  };
+
+  const flushList = () => {
+    if (listBuffer.length > 0) {
+      blocks.push({ type: "list", items: listBuffer });
+      listBuffer = [];
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+
+    const bulletMatch = line.match(/^[-*•]\s+(.+)$/);
+    if (bulletMatch?.[1]) {
+      flushParagraph();
+      listBuffer.push(bulletMatch[1].trim());
+    } else {
+      flushList();
+      paragraphBuffer.push(line);
+    }
+  }
+  flushParagraph();
+  flushList();
+
+  return (
+    <div lang="es" className="space-y-2.5 text-[12.5px] leading-relaxed text-slate-200">
+      {blocks.map((block, idx) =>
+        block.type === "paragraph" ? (
+          <p key={idx} className="text-justify hyphens-auto">
+            {renderInlineLinks(block.text)}
+          </p>
+        ) : (
+          <ul key={idx} className="space-y-1.5 pl-0.5">
+            {block.items.map((item, itemIdx) => (
+              <li key={itemIdx} className="flex items-start gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 size-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]"
+                />
+                <span className="flex-1 text-justify hyphens-auto">
+                  {renderInlineLinks(item)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ),
+      )}
+    </div>
+  );
+}
+
 export function PortfolioChatWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -53,6 +171,7 @@ export function PortfolioChatWidget() {
   const [expandedSources, setExpandedSources] = useState<
     Record<string, boolean>
   >({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const inputId = useId();
   const abortRef = useRef<AbortController | null>(null);
@@ -66,14 +185,17 @@ export function PortfolioChatWidget() {
   useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
-      window.requestAnimationFrame(() => {
+      const frame = window.requestAnimationFrame(() => {
         inputRef.current?.focus();
       });
-    } else if (wasOpenRef.current) {
+      return () => window.cancelAnimationFrame(frame);
+    }
+    if (wasOpenRef.current) {
       wasOpenRef.current = false;
-      window.requestAnimationFrame(() => {
+      const frame = window.requestAnimationFrame(() => {
         triggerRef.current?.focus();
       });
+      return () => window.cancelAnimationFrame(frame);
     }
   }, [open]);
 
@@ -81,9 +203,9 @@ export function PortfolioChatWidget() {
     if (open) {
       scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, loading, open]);
+  }, [messages, loading, error, open]);
 
-  // Abortar solo al desmontar el componente completo
+  // Abortar únicamente al desmontar el componente completo
   useEffect(() => {
     return () => {
       abortReasonRef.current = "closed";
@@ -99,6 +221,32 @@ export function PortfolioChatWidget() {
       setLoading(false);
     }
     setOpen(false);
+  }
+
+  function clearConversation() {
+    if (abortRef.current) {
+      abortReasonRef.current = "closed";
+      abortRef.current.abort();
+      abortRef.current = null;
+      setLoading(false);
+    }
+    setMessages([]);
+    setError(null);
+    setLastFailedQuestion(null);
+    setExpandedSources({});
+    inputRef.current?.focus();
+  }
+
+  async function copyAnswer(id: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(stripResidualMarkdown(text));
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((current) => (current === id ? null : current));
+      }, 1800);
+    } catch {
+      // Ignorar si el navegador restringe portapapeles
+    }
   }
 
   useEffect(() => {
@@ -136,7 +284,12 @@ export function PortfolioChatWidget() {
     if (appendUserMessage) {
       setMessages((prev) => [
         ...prev,
-        { id: `u-${Date.now()}`, role: "user", content: question },
+        {
+          id: `u-${Date.now()}`,
+          role: "user",
+          content: question,
+          timestamp: formatTime(),
+        },
       ]);
       setInput("");
     }
@@ -196,6 +349,7 @@ export function PortfolioChatWidget() {
           id: `a-${Date.now()}`,
           role: "assistant",
           content: cleanAnswer,
+          timestamp: formatTime(),
           sources: Array.isArray(data.sources) ? data.sources : [],
         },
       ]);
@@ -204,7 +358,6 @@ export function PortfolioChatWidget() {
 
       const isAbort = err instanceof DOMException && err.name === "AbortError";
       if (isAbort && abortReasonRef.current !== "timeout") {
-        // Cierre voluntario del panel o reemplazo: silenciar sin mostrar falso timeout
         return;
       }
 
@@ -236,206 +389,343 @@ export function PortfolioChatWidget() {
 
   return (
     <div className="fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6">
-      {open ? (
-        <section
-          aria-label="Asistente técnico del portafolio"
-          className="flex h-[32rem] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950/95 shadow-2xl shadow-cyan-950/30 backdrop-blur-md"
-        >
-          {/* Header */}
-          <header className="flex items-center justify-between border-b border-slate-800/80 bg-slate-900/70 px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex size-7 items-center justify-center rounded-md border border-cyan-500/30 bg-slate-950 text-cyan-400">
-                <TerminalIcon className="size-3.5" />
-              </span>
-              <div>
-                <p className="font-mono text-xs font-semibold text-slate-100">
-                  rag<span className="text-cyan-400">@</span>santiagoavirama
-                </p>
-                <p className="font-mono text-[10px] text-slate-400">
-                  Cloud Run · Gemini RAG · grounded
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={closePanel}
-              aria-label="Cerrar asistente técnico"
-              className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100"
-            >
-              <XIcon className="size-4" />
-            </button>
-          </header>
-
-          {/* Messages */}
-          <div
-            role="log"
-            aria-live="polite"
-            aria-relevant="additions"
-            aria-label="Historial de conversación"
-            className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-xs leading-relaxed"
+      <AnimatePresence mode="wait" initial={false}>
+        {open ? (
+          <motion.section
+            key="rag-panel"
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            aria-label="Asistente técnico del portafolio"
+            className="relative flex h-[min(36rem,calc(100vh-2rem))] w-[calc(100vw-2rem)] max-w-[27rem] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl"
           >
-            {messages.length === 0 ? (
-              <div className="space-y-3">
-                <div className="rounded-lg border border-slate-800/80 bg-slate-900/50 p-3 text-slate-300">
-                  Pregunta sobre mi experiencia, arquitectura de{" "}
-                  <span className="font-mono text-cyan-300">PorciTech</span>,{" "}
-                  <span className="font-mono text-cyan-300">Doc-Scan</span>,
-                  stack o disponibilidad para prácticas.
-                </div>
-                <div className="space-y-1.5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                    Consultas sugeridas
+            {/* Línea de acento luminoso superior */}
+            <div
+              aria-hidden="true"
+              className="h-[2px] w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500"
+            />
+
+            {/* Header */}
+            <header className="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/80 px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="relative inline-flex size-8 items-center justify-center rounded-lg border border-cyan-400/40 bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                  <TerminalIcon className="size-4" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-slate-950"
+                  />
+                </span>
+                <div>
+                  <p className="font-mono text-xs font-semibold tracking-tight text-slate-100">
+                    rag<span className="text-cyan-400">@</span>santiagoavirama
                   </p>
-                  {SUGGESTED_QUESTIONS.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => void sendQuestion(q, true)}
-                      disabled={loading}
-                      className="block w-full rounded-lg border border-slate-800 bg-slate-900/40 px-3 py-2 text-left text-slate-300 transition-colors hover:border-cyan-500/50 hover:bg-slate-900 hover:text-cyan-200 disabled:opacity-50"
-                    >
-                      {q}
-                    </button>
-                  ))}
+                  <p className="font-mono text-[10px] text-slate-400">
+                    Cloud Run · Gemini RAG · respuestas verificadas
+                  </p>
                 </div>
               </div>
-            ) : (
-              messages.map((msg) => {
-                const isExpanded = Boolean(expandedSources[msg.id]);
-                const sourcesListId = `sources-${msg.id}`;
-                return (
-                  <div
-                    key={msg.id}
-                    className={
-                      msg.role === "user"
-                        ? "ml-8 rounded-lg border border-cyan-500/30 bg-cyan-950/30 px-3 py-2 text-slate-100"
-                        : "mr-4 space-y-2 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2.5 text-slate-200"
-                    }
-                  >
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
-                    {msg.role === "assistant" &&
-                      msg.sources &&
-                      msg.sources.length > 0 && (
-                        <div className="border-t border-slate-800/80 pt-2">
-                          <button
-                            type="button"
-                            aria-expanded={isExpanded}
-                            aria-controls={sourcesListId}
-                            onClick={() => toggleSources(msg.id)}
-                            className="inline-flex items-center gap-1.5 font-mono text-[10px] text-cyan-400 transition-colors hover:text-cyan-300"
-                          >
-                            <BookOpenIcon className="size-3" />
-                            <span>
-                              Fuentes citadas ({msg.sources.length})
-                            </span>
-                            <ChevronDownIcon
-                              className={`size-3 transition-transform ${
-                                isExpanded ? "rotate-180" : ""
-                              }`}
-                            />
-                          </button>
-                          {isExpanded && (
-                            <ul
-                              id={sourcesListId}
-                              className="mt-1.5 space-y-1 font-mono text-[10px] text-slate-400"
-                            >
-                              {msg.sources.map((src, idx) => (
-                                <li
-                                  key={`${msg.id}-${idx}`}
-                                  className="flex items-center justify-between gap-2 rounded bg-slate-950/70 px-2 py-1"
-                                >
-                                  <span className="truncate">
-                                    {src.section} ({src.source})
-                                  </span>
-                                  <span className="shrink-0 text-cyan-400">
-                                    {Math.round(src.score * 100)}%
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      )}
-                  </div>
-                );
-              })
-            )}
 
-            {loading && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="mr-8 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-2 font-mono text-[11px] text-cyan-300"
-              >
-                <Loader2Icon className="size-3.5 animate-spin" />
-                <span>Consultando índice RAG en Cloud Run...</span>
-              </div>
-            )}
-
-            {error && (
-              <div
-                role="alert"
-                className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-950/20 px-3 py-2 text-amber-200"
-              >
-                <p>{error}</p>
-                {lastFailedQuestion && (
+              <div className="flex items-center gap-1">
+                {messages.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => void sendQuestion(lastFailedQuestion, false)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-950/50 px-2.5 py-1 font-mono text-[11px] text-amber-200 transition-colors hover:bg-amber-900/50"
+                    onClick={clearConversation}
+                    title="Limpiar conversación"
+                    aria-label="Limpiar conversación"
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
                   >
-                    <RotateCcwIcon className="size-3" />
-                    <span>Reintentar</span>
+                    <Trash2Icon className="size-3.5" />
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={closePanel}
+                  title="Cerrar (Esc)"
+                  aria-label="Cerrar asistente técnico"
+                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
+                >
+                  <XIcon className="size-4" />
+                </button>
               </div>
-            )}
+            </header>
 
-            <div ref={scrollEndRef} />
-          </div>
+            {/* Messages */}
+            <div
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+              aria-label="Historial de conversación"
+              className="bg-tech-grid flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5"
+            >
+              {messages.length === 0 ? (
+                <div className="space-y-3.5">
+                  <div
+                    lang="es"
+                    className="rounded-xl border border-slate-800/90 bg-slate-900/70 p-3.5 text-justify hyphens-auto text-[12.5px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+                  >
+                    Consulta de forma directa sobre mi experiencia, decisiones de
+                    arquitectura en{" "}
+                    <span className="font-mono font-medium text-cyan-300">
+                      PorciTech
+                    </span>{" "}
+                    y{" "}
+                    <span className="font-mono font-medium text-cyan-300">
+                      Doc-Scan
+                    </span>
+                    , stack técnico o disponibilidad para prácticas profesionales.
+                    Cada respuesta se respalda únicamente con documentación real
+                    del portafolio.
+                  </div>
 
-          {/* Input */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-slate-800/80 bg-slate-900/60 p-3"
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                      Consultas rápidas sugeridas
+                    </p>
+                    {SUGGESTED_QUESTIONS.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => void sendQuestion(q, true)}
+                        disabled={loading}
+                        className="group flex w-full items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-2.5 text-left text-xs text-slate-200 transition-all hover:border-cyan-400/50 hover:bg-slate-900 hover:text-cyan-200 hover:shadow-[0_0_20px_-8px_rgba(56,189,248,0.4)] focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-50"
+                      >
+                        <span className="leading-snug">{q}</span>
+                        <ArrowUpRightIcon className="size-3.5 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cyan-400" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                messages.map((msg) => {
+                  const isExpanded = Boolean(expandedSources[msg.id]);
+                  const sourcesListId = `sources-${msg.id}`;
+                  const isCopied = copiedId === msg.id;
+
+                  if (msg.role === "user") {
+                    return (
+                      <div key={msg.id} className="ml-8 flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
+                          <span>Tú</span>
+                          <span>·</span>
+                          <span>{msg.timestamp}</span>
+                        </div>
+                        <div
+                          lang="es"
+                          className={`rounded-2xl rounded-tr-sm border border-cyan-500/35 bg-gradient-to-br from-cyan-950/60 to-indigo-950/40 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-100 shadow-sm ${
+                            msg.content.length > 90
+                              ? "text-justify hyphens-auto"
+                              : "text-left"
+                          }`}
+                        >
+                          {msg.content}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div key={msg.id} className="mr-3 flex flex-col items-start gap-1">
+                      <div className="flex w-full items-center justify-between px-0.5 font-mono text-[10px] text-slate-500">
+                        <span className="inline-flex items-center gap-1.5 text-cyan-300/90">
+                          <SparklesIcon className="size-3 text-cyan-400" />
+                          <span>IA · RAG</span>
+                          <span className="text-slate-600">·</span>
+                          <span className="text-slate-500">{msg.timestamp}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void copyAnswer(msg.id, msg.content)}
+                          aria-label="Copiar respuesta"
+                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-slate-400 transition-colors hover:bg-slate-800/80 hover:text-cyan-300"
+                        >
+                          {isCopied ? (
+                            <>
+                              <CheckIcon className="size-3 text-emerald-400" />
+                              <span className="text-emerald-300">Copiado</span>
+                            </>
+                          ) : (
+                            <>
+                              <CopyIcon className="size-3" />
+                              <span>Copiar</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="w-full space-y-2.5 rounded-2xl rounded-tl-sm border border-slate-800/95 bg-slate-900/85 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                        <FormattedAssistantText content={msg.content} />
+
+                        {msg.sources && msg.sources.length > 0 && (
+                          <div className="border-t border-slate-800/90 pt-2">
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-controls={sourcesListId}
+                              onClick={() => toggleSources(msg.id)}
+                              className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium text-cyan-400 transition-colors hover:text-cyan-300"
+                            >
+                              <BookOpenIcon className="size-3" />
+                              <span>
+                                Fuentes verificadas ({msg.sources.length})
+                              </span>
+                              <ChevronDownIcon
+                                className={`size-3 transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              />
+                            </button>
+                            {isExpanded && (
+                              <ul
+                                id={sourcesListId}
+                                className="mt-2 space-y-1 font-mono text-[10px] text-slate-300"
+                              >
+                                {msg.sources.map((src, idx) => (
+                                  <li
+                                    key={`${msg.id}-${idx}`}
+                                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/80 px-2.5 py-1.5"
+                                  >
+                                    <span className="truncate">
+                                      {src.section}{" "}
+                                      <span className="text-slate-500">
+                                        ({src.source})
+                                      </span>
+                                    </span>
+                                    <span className="shrink-0 rounded bg-cyan-500/15 px-1.5 py-0.5 text-cyan-300">
+                                      {Math.round(src.score * 100)}%
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+
+              {loading && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mr-6 flex items-center gap-2.5 rounded-xl border border-cyan-500/25 bg-slate-900/75 px-3.5 py-2.5 font-mono text-[11px] text-cyan-300"
+                >
+                  <Loader2Icon className="size-3.5 shrink-0 animate-spin text-cyan-400" />
+                  <span>Consultando índice vectorial en Cloud Run...</span>
+                </div>
+              )}
+
+              {error && (
+                <div
+                  role="alert"
+                  lang="es"
+                  className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-950/30 px-3.5 py-2.5 text-justify hyphens-auto text-xs text-amber-200"
+                >
+                  <p>{error}</p>
+                  {lastFailedQuestion && (
+                    <button
+                      type="button"
+                      onClick={() => void sendQuestion(lastFailedQuestion, false)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-950/60 px-2.5 py-1 font-mono text-[11px] text-amber-200 transition-colors hover:bg-amber-900/60"
+                    >
+                      <RotateCcwIcon className="size-3" />
+                      <span>Reintentar consulta</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div ref={scrollEndRef} />
+            </div>
+
+            {/* Input */}
+            <form
+              onSubmit={handleSubmit}
+              className="border-t border-slate-800/90 bg-slate-900/80 p-3"
+            >
+              <div className="flex items-center gap-2">
+                <label htmlFor={inputId} className="sr-only">
+                  Escribe una pregunta técnica sobre el portafolio de Santiago
+                  Avirama
+                </label>
+                <input
+                  ref={inputRef}
+                  id={inputId}
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Pregunta sobre proyectos, arquitectura o stack..."
+                  minLength={3}
+                  maxLength={500}
+                  disabled={loading}
+                  className="flex-1 rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 transition-colors focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/30 focus:outline-none disabled:opacity-50"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || input.trim().length < 3}
+                  aria-label="Enviar pregunta"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 shadow-[0_0_20px_-5px_rgba(56,189,248,0.55)] transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
+                >
+                  <SendIcon className="size-3.5 stroke-[2.25]" />
+                </button>
+              </div>
+              {input.length >= 350 && (
+                <p className="mt-1.5 text-right font-mono text-[10px] text-slate-400">
+                  {input.length}/500
+                </p>
+              )}
+            </form>
+          </motion.section>
+        ) : (
+          <motion.div
+            key="rag-trigger"
+            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 8 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="relative"
           >
-            <label htmlFor={inputId} className="sr-only">
-              Escribe una pregunta técnica sobre el portafolio de Santiago Avirama
-            </label>
-            <input
-              ref={inputRef}
-              id={inputId}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Pregunta sobre proyectos o stack..."
-              minLength={3}
-              maxLength={500}
-              disabled={loading}
-              className="flex-1 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500/60 focus:outline-none disabled:opacity-50"
+            {/* Halo exterior luminoso */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 opacity-45 blur-md transition-opacity duration-300"
             />
             <button
-              type="submit"
-              disabled={loading || input.trim().length < 3}
-              aria-label="Enviar pregunta"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/15 text-cyan-300 transition-colors hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+              ref={triggerRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Abrir asistente de inteligencia artificial del portafolio"
+              className="group relative inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 p-[1.5px] shadow-[0_8px_32px_-4px_rgba(56,189,248,0.55)] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
             >
-              <SendIcon className="size-3.5" />
+              <span className="inline-flex items-center gap-2.5 rounded-full bg-slate-950/85 px-4 py-2.5 backdrop-blur-md transition-colors group-hover:bg-slate-950/70">
+                <span className="relative flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.65)]">
+                  <SparklesIcon className="size-3.5 stroke-[2.25] transition-transform duration-300 group-hover:rotate-12" />
+                </span>
+                <span className="flex flex-col items-start leading-none">
+                  <span className="text-xs font-semibold tracking-tight text-white">
+                    Pregúntale a mi IA
+                  </span>
+                  <span className="mt-0.5 font-mono text-[9.5px] text-cyan-300">
+                    RAG · Cloud Run
+                  </span>
+                </span>
+                <span className="relative ml-0.5 flex size-2">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="relative inline-flex size-2 rounded-full bg-emerald-400"
+                  />
+                </span>
+              </span>
             </button>
-          </form>
-        </section>
-      ) : (
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Abrir asistente técnico del portafolio"
-          className="group inline-flex items-center gap-2 rounded-full border border-cyan-500/40 bg-slate-950/90 px-4 py-2.5 font-mono text-xs font-medium text-slate-100 shadow-lg shadow-cyan-950/40 backdrop-blur-md transition-all hover:border-cyan-400 hover:bg-slate-900 hover:text-cyan-200"
-        >
-          <MessageSquareTextIcon className="size-4 text-cyan-400 transition-transform group-hover:scale-110" />
-          <span>Pregúntale al RAG</span>
-        </button>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

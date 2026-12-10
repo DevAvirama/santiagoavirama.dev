@@ -80,7 +80,7 @@ export function TechStackSection() {
           >
             Stack Tecnológico y Ecosistema de Ingeniería
           </h2>
-          <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
+          <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-400 sm:text-base">
             Herramientas y tecnologías organizadas por responsabilidad
             arquitectónica, aplicadas en proyectos reales.
           </p>
@@ -113,7 +113,7 @@ export function TechStackSection() {
                       {layer.title}
                     </h3>
 
-                    <p className="text-xs leading-relaxed text-slate-300">
+                    <p className="text-justify hyphens-auto text-xs leading-relaxed text-slate-300">
                       {layer.description}
                     </p>
                   </div>

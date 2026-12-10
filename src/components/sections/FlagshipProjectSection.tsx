@@ -128,7 +128,7 @@ export function FlagshipProjectSection() {
 
           <div className="relative mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
-              <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="text-justify hyphens-auto text-sm leading-relaxed text-slate-300 sm:text-base">
                 {flagshipProject.summary}
               </p>
 
@@ -141,7 +141,7 @@ export function FlagshipProjectSection() {
                   {flagshipProject.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <CheckCircle2Icon className="mt-0.5 size-4 shrink-0 text-emerald-400" />
-                      <span>{item}</span>
+                      <span className="text-justify hyphens-auto">{item}</span>
                     </li>
                   ))}
                 </ul>
@@ -220,7 +220,7 @@ export function FlagshipProjectSection() {
                               </a>
                             </div>
                           </div>
-                          <p className="text-xs leading-relaxed text-slate-300">
+                          <p className="text-justify hyphens-auto text-xs leading-relaxed text-slate-300">
                             {mod.description}
                           </p>
                         </div>

@@ -119,7 +119,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                       )}
                     </div>
 
-                    <p className="max-w-2xl text-sm text-slate-300">
+                    <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-300">
                       {repo.description}
                     </p>
 

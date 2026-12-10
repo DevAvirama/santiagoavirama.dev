@@ -68,7 +68,7 @@ export function HeroSection() {
             <StaggerItem
               as="p"
               fade={false}
-              className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
+              className="max-w-2xl text-justify hyphens-auto text-base leading-relaxed text-slate-300 sm:text-lg"
             >
               Diseño y construyo sistemas distribuidos completos: desde
               interfaces web accesibles y aplicaciones móviles offline-first

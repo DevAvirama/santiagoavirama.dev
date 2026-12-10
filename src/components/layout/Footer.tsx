@@ -17,7 +17,7 @@ export function Footer() {
               <span className="text-indigo-400">.dev</span>
             </span>
           </div>
-          <p className="max-w-md text-slate-400">
+          <p className="max-w-md text-justify hyphens-auto text-slate-400">
             Desarrollador Full Stack End-to-End. Arquitecturas web, sistemas
             distribuidos, visión artificial y seguridad desde el diseño.
           </p>

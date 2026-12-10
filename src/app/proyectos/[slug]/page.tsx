@@ -143,7 +143,7 @@ export default async function ProjectCaseStudyPage({
             </StaggerItem>
 
             {frontmatter.summary && (
-              <StaggerItem as="p" fade={false} className="relative mt-4 text-base leading-relaxed text-slate-300">
+              <StaggerItem as="p" fade={false} className="relative mt-4 text-justify hyphens-auto text-base leading-relaxed text-slate-300">
                 {frontmatter.summary}
               </StaggerItem>
             )}

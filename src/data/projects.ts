@@ -187,5 +187,6 @@ export const featuredProjects: ProjectItem[] = [
     ],
     stack: ["HTML5", "CSS3", "JavaScript", "Responsive Design"],
     repoUrl: "https://github.com/DevAvirama/DannyWebPage",
+    liveUrl: "https://devavirama.github.io/DannyWebPage/",
   },
 ];

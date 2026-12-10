@@ -42,7 +42,7 @@ export function ContactSection() {
                 ¿Buscas un Ingeniero Full Stack para tu equipo o un proyecto a
                 medida?
               </h2>
-              <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="max-w-xl text-justify hyphens-auto text-sm leading-relaxed text-slate-300 sm:text-base">
                 Estoy disponible para integrarme a equipos de ingeniería de
                 software, así como para diseñar y desarrollar soluciones web,
                 APIs y sistemas a medida con altos estándares de calidad y

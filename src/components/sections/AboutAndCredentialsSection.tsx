@@ -75,7 +75,7 @@ export function AboutAndCredentialsSection() {
           >
             Cómo Trabajo y Respaldo Académico
           </h2>
-          <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
+          <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-400 sm:text-base">
             Ingeniería rigurosa combinada con comunicación clara, liderazgo
             colaborativo y estándares internacionales de seguridad de la
             información.
@@ -101,7 +101,7 @@ export function AboutAndCredentialsSection() {
                   <h3 className="mb-2 text-sm font-semibold text-white">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs leading-relaxed text-slate-300">
+                  <p className="text-justify hyphens-auto text-xs leading-relaxed text-slate-300">
                     {pillar.description}
                   </p>
                 </SpotlightCard>
@@ -141,7 +141,7 @@ export function AboutAndCredentialsSection() {
                         {edu.focus.map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cyan-400" />
-                            <span>{item}</span>
+                            <span className="text-justify hyphens-auto">{item}</span>
                           </li>
                         ))}
                       </ul>

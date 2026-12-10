@@ -36,7 +36,10 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
     </h3>
   ),
   p: ({ children, ...props }: React.ComponentPropsWithoutRef<"p">) => (
-    <p className="my-4 text-base leading-relaxed text-slate-300" {...props}>
+    <p
+      className="my-4 text-justify hyphens-auto text-base leading-relaxed text-slate-300"
+      {...props}
+    >
       {children}
     </p>
   ),
@@ -61,7 +64,10 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
     </Reveal>
   ),
   li: ({ children, ...props }: React.ComponentPropsWithoutRef<"li">) => (
-    <li className="pl-1 leading-relaxed text-slate-300" {...props}>
+    <li
+      className="pl-1 text-justify hyphens-auto leading-relaxed text-slate-300"
+      {...props}
+    >
       {children}
     </li>
   ),
@@ -98,7 +104,7 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
   }: React.ComponentPropsWithoutRef<"blockquote">) => (
     <Reveal amount={0.1} y={12}>
       <blockquote
-        className="my-6 rounded-r-2xl border-l-2 border-cyan-400 bg-slate-900/60 py-3 pr-4 pl-4 text-sm italic text-slate-300 backdrop-blur-md transition-colors duration-200 hover:border-emerald-500/60"
+        className="my-6 rounded-r-2xl border-l-2 border-cyan-400 bg-slate-900/60 py-3 pr-4 pl-4 text-justify hyphens-auto text-sm italic text-slate-300 backdrop-blur-md transition-colors duration-200 hover:border-emerald-500/60"
         {...props}
       >
         {children}

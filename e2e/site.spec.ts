@@ -1,0 +1,112 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const ROUTES = [
+  "/",
+  "/proyectos/porcitech",
+  "/proyectos/doc-scan",
+  "/proyectos/portafolio-rag",
+];
+
+/** Registra las violaciones de CSP (también en modo solo reporte) y los errores de página. */
+async function watchProblems(page: Page) {
+  const problems: string[] = [];
+  await page.exposeFunction("reportProblem", (text: string) => problems.push(text));
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      const report = (window as unknown as { reportProblem: (text: string) => void })
+        .reportProblem;
+      report(`CSP ${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  return problems;
+}
+
+/** Recorre la página para que se cargue lo diferido (diagramas, imágenes). */
+async function scrollThrough(page: Page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 500) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(100);
+  }
+  await page.waitForLoadState("networkidle");
+}
+
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+for (const route of ROUTES) {
+  test(`${route}: responde 200, sin violaciones de CSP ni de accesibilidad`, async ({ page }) => {
+    const problems = await watchProblems(page);
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+    await scrollThrough(page);
+
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+
+  test(`${route}: enlaces y archivos propios existen`, async ({ page, request, baseURL }) => {
+    await page.goto(route);
+    const urls = await page.evaluate(() =>
+      [...document.querySelectorAll("a[href], img[src], source[src], video[poster]")].map(
+        (element) =>
+          new URL(
+            element.getAttribute("href") ??
+              element.getAttribute("src") ??
+              element.getAttribute("poster")!,
+            location.href,
+          ).href,
+      ),
+    );
+    const own = [...new Set(urls)].filter((url) => url.startsWith(baseURL!));
+    const documents = new Map<string, string>();
+
+    for (const url of own) {
+      const { origin, pathname, search, hash } = new URL(url);
+      const target = origin + pathname + search;
+      if (!documents.has(target)) {
+        const response = await request.get(target);
+        expect(response.status(), target).toBe(200);
+        documents.set(target, await response.text());
+      }
+      if (hash) {
+        expect(documents.get(target), url).toContain(`id="${hash.slice(1)}"`);
+      }
+    }
+  });
+}
+
+test("la portada muestra el contacto y el CV", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Contáctame" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Descargar CV" }).first()).toBeVisible();
+});
+
+test("el chat responde sin violar la CSP", async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.route("**/api/chat", (route) =>
+    route.fulfill({ json: { answer: "Respuesta de prueba", sources: [] } }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: /Pregúntale/ }).click();
+  await page.getByRole("textbox").fill("¿Qué es PorciTech?");
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+  await expect(page.locator("p", { hasText: "Respuesta de prueba" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("la vista previa de documentos y el video no violan la CSP", async ({ page }) => {
+  const problems = await watchProblems(page);
+
+  await page.goto("/proyectos/doc-scan");
+  await page.locator('input[type="file"]').setInputFiles("public/porcitech/app-sanidad.webp");
+  await page.waitForLoadState("networkidle");
+
+  await page.goto("/proyectos/porcitech");
+  await page.locator("video").evaluate((video: HTMLVideoElement) => video.load());
+  await page.waitForLoadState("networkidle");
+
+  expect(problems).toEqual([]);
+});

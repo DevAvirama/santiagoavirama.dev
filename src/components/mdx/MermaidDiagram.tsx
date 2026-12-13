@@ -1,17 +1,17 @@
 "use client";
 
 import * as React from "react";
-import mermaid from "mermaid";
 import { Reveal } from "@/components/motion/Reveal";
 
 interface MermaidDiagramProps {
   chart: string;
 }
 
-let isMermaidInitialized = false;
+// Mermaid pesa cientos de KB: se descarga solo cuando el diagrama está cerca.
+let mermaidPromise: Promise<typeof import("mermaid").default> | null = null;
 
-function ensureMermaidInitialized(): void {
-  if (!isMermaidInitialized) {
+function loadMermaid() {
+  mermaidPromise ??= import("mermaid").then(({ default: mermaid }) => {
     mermaid.initialize({
       startOnLoad: false,
       theme: "dark",
@@ -23,8 +23,9 @@ function ensureMermaidInitialized(): void {
         clusterBorder: "#334155",
       },
     });
-    isMermaidInitialized = true;
-  }
+    return mermaid;
+  });
+  return mermaidPromise;
 }
 
 function sanitizeMermaidChart(input: unknown): string {
@@ -55,10 +56,29 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(Boolean(normalizedChart));
 
+  const anchorRef = React.useRef<HTMLDivElement>(null);
+  const [isNear, setIsNear] = React.useState(false);
+
+  React.useEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setIsNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, []);
+
   React.useEffect(() => {
     let isMounted = true;
 
-    if (!normalizedChart) {
+    if (!normalizedChart || !isNear) {
       return () => {
         isMounted = false;
       };
@@ -69,8 +89,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
     async function renderDiagram() {
       try {
-        ensureMermaidInitialized();
-
+        const mermaid = await loadMermaid();
         const { svg } = await mermaid.render(uniqueRenderId, normalizedChart);
 
         if (isMounted) {
@@ -111,7 +130,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
     return () => {
       isMounted = false;
     };
-  }, [baseId, normalizedChart]);
+  }, [baseId, normalizedChart, isNear]);
 
   const scrollerRef = React.useRef<HTMLDivElement>(null);
 
@@ -149,6 +168,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   }
 
   return (
+    <div ref={anchorRef}>
     <Reveal amount={0.1} y={12}>
       <figure className="glass-card my-8 overflow-hidden rounded-2xl p-4 transition-colors duration-200 hover:border-emerald-500/40 sm:p-6">
         <div className="mb-3 flex items-center justify-between border-b border-slate-800/80 pb-2.5 font-mono text-xs text-slate-400">
@@ -178,5 +198,6 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
         )}
       </figure>
     </Reveal>
+    </div>
   );
 }

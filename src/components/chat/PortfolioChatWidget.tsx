@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import {
   ArrowUpRightIcon,
   BookOpenIcon,
@@ -91,7 +91,7 @@ function StreamingCursor() {
   return (
     <span
       aria-hidden="true"
-      className="ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse rounded-sm bg-gradient-to-b from-cyan-300 to-indigo-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"
+      className="ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse motion-reduce:animate-none rounded-sm bg-gradient-to-b from-cyan-300 to-indigo-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"
     />
   );
 }
@@ -157,27 +157,20 @@ function FormattedAssistantText({
       {blocks.map((block, idx) => {
         const isLastBlock = idx === blocks.length - 1;
         return block.type === "paragraph" ? (
-          <motion.p
+          <p
             key={idx}
-            initial={{ opacity: 0.45 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.22 }}
-            
           >
             {renderInlineLinks(block.text)}
             {isStreaming && isLastBlock && <StreamingCursor />}
-          </motion.p>
+          </p>
         ) : (
           <ul key={idx} className="space-y-1.5 pl-0.5">
             {block.items.map((item, itemIdx) => {
               const isLastItem =
                 isLastBlock && itemIdx === block.items.length - 1;
               return (
-                <motion.li
+                <li
                   key={itemIdx}
-                  initial={{ opacity: 0.45 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.2 }}
                   className="flex items-start gap-2"
                 >
                   <span
@@ -188,7 +181,7 @@ function FormattedAssistantText({
                     {renderInlineLinks(item)}
                     {isStreaming && isLastItem && <StreamingCursor />}
                   </span>
-                </motion.li>
+                </li>
               );
             })}
           </ul>
@@ -214,7 +207,7 @@ function AnimatedAssistantBody({
   onProgress: () => void;
   onComplete: (id: string) => void;
 }) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const skipAnimation = !shouldAnimate || Boolean(prefersReducedMotion);
 
   const [visibleLength, setVisibleLength] = useState<number>(0);
@@ -286,7 +279,7 @@ export function PortfolioChatWidget() {
   >({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const inputId = useId();
   const msgSeqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -526,16 +519,11 @@ export function PortfolioChatWidget() {
         open ? "" : "max-lg:top-2.5 max-lg:right-[4.25rem] max-lg:bottom-auto max-lg:z-[45]"
       }`}
     >
-      <AnimatePresence mode="wait" initial={false}>
         {open ? (
-          <motion.section
+          <section
             key="rag-panel"
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
             aria-label="Asistente técnico del portafolio"
-            className="relative flex h-[min(36rem,calc(100dvh-1.5rem))] max-h-[calc(100dvh-1.5rem)] w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl sm:h-[min(36rem,calc(100dvh-3rem))] sm:max-h-[calc(100dvh-3rem)] sm:w-[min(27rem,calc(100vw-3rem))]"
+            className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none relative flex h-[min(36rem,calc(100dvh-1.5rem))] max-h-[calc(100dvh-1.5rem)] w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl sm:h-[min(36rem,calc(100dvh-3rem))] sm:max-h-[calc(100dvh-3rem)] sm:w-[min(27rem,calc(100vw-3rem))]"
           >
             {/* Línea de acento luminoso superior */}
             <div
@@ -626,7 +614,7 @@ export function PortfolioChatWidget() {
                         type="button"
                         onClick={() => void sendQuestion(q, true)}
                         disabled={loading}
-                        className="group flex w-full items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-2.5 text-left text-xs text-slate-200 transition-all hover:border-cyan-400/50 hover:bg-slate-900 hover:text-cyan-200 hover:shadow-[0_0_20px_-8px_rgba(56,189,248,0.4)] focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-50"
+                        className="group flex w-full items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-2.5 text-left text-xs text-slate-200 transition hover:border-cyan-400/50 hover:bg-slate-900 hover:text-cyan-200 hover:shadow-[0_0_20px_-8px_rgba(56,189,248,0.4)] focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-50"
                       >
                         <span className="leading-snug">{q}</span>
                         <ArrowUpRightIcon className="size-3.5 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cyan-400" />
@@ -643,12 +631,9 @@ export function PortfolioChatWidget() {
 
                   if (msg.role === "user") {
                     return (
-                      <motion.div
+                      <div
                         key={msg.id}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.16 }}
-                        className="ml-8 flex flex-col items-end gap-1"
+                        className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none ml-8 flex flex-col items-end gap-1"
                       >
                         <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
                           <span>Tú</span>
@@ -665,17 +650,14 @@ export function PortfolioChatWidget() {
                         >
                           {msg.content}
                         </div>
-                      </motion.div>
+                      </div>
                     );
                   }
 
                   return (
-                    <motion.div
+                    <div
                       key={msg.id}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="mr-3 flex flex-col items-start gap-1"
+                      className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none mr-3 flex flex-col items-start gap-1"
                     >
                       <div className="flex w-full items-center justify-between px-0.5 font-mono text-[10px] text-slate-500">
                         <span className="inline-flex items-center gap-1.5 text-cyan-300/90">
@@ -723,11 +705,8 @@ export function PortfolioChatWidget() {
                         {!isMessageAnimating &&
                           msg.sources &&
                           msg.sources.length > 0 && (
-                            <motion.div
-                              initial={{ opacity: 0, y: 4 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ duration: 0.2 }}
-                              className="border-t border-slate-800/90 pt-2"
+                            <div
+                              className="animate-in fade-in duration-200 border-t border-slate-800/90 pt-2"
                             >
                               <button
                                 type="button"
@@ -769,25 +748,23 @@ export function PortfolioChatWidget() {
                                   ))}
                                 </ul>
                               )}
-                            </motion.div>
+                            </div>
                           )}
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })
               )}
 
               {loading && (
-                <motion.div
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <div
                   role="status"
                   aria-live="polite"
-                  className="mr-6 flex items-center gap-2.5 rounded-xl border border-cyan-500/25 bg-slate-900/75 px-3.5 py-2.5 font-mono text-[11px] text-cyan-300"
+                  className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none mr-6 flex items-center gap-2.5 rounded-xl border border-cyan-500/25 bg-slate-900/75 px-3.5 py-2.5 font-mono text-[11px] text-cyan-300"
                 >
                   <Loader2Icon className="size-3.5 shrink-0 animate-spin text-cyan-400" />
                   <span>Consultando índice vectorial en Cloud Run...</span>
-                </motion.div>
+                </div>
               )}
 
               {error && (
@@ -838,7 +815,7 @@ export function PortfolioChatWidget() {
                   type="submit"
                   disabled={loading || input.trim().length < 3}
                   aria-label="Enviar pregunta"
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
                 >
                   <SendIcon className="size-3.5 stroke-[2.25]" />
                 </button>
@@ -849,14 +826,10 @@ export function PortfolioChatWidget() {
                 </p>
               )}
             </form>
-          </motion.section>
+          </section>
         ) : (
-          <motion.div
+          <div
             key="rag-trigger"
-            initial={{ opacity: 0, scale: 0.9, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 8 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
             className="relative"
           >
             {/* Halo exterior luminoso */}
@@ -885,18 +858,13 @@ export function PortfolioChatWidget() {
                 <span className="relative ml-0.5 flex size-2">
                   <span
                     aria-hidden="true"
-                    className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
-                  />
-                  <span
-                    aria-hidden="true"
                     className="relative inline-flex size-2 rounded-full bg-emerald-400"
                   />
                 </span>
               </span>
             </button>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

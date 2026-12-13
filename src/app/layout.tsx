@@ -6,7 +6,6 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PortfolioChatWidget } from "@/components/chat/PortfolioChatWidget";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ClickTracker } from "@/components/analytics/ClickTracker";
 import { CONTACT } from "@/data/contact";
 import "./globals.css";
@@ -138,7 +137,6 @@ export default function RootLayout({
     >
       <body className="relative flex min-h-screen flex-col bg-slate-950 font-sans text-slate-100 antialiased">
         <JsonLd data={rootStructuredData} />
-        <MotionProvider>
           <GlobalBackdrop />
           <Navbar />
           <main id="contenido-principal" className="relative z-10 w-full min-w-0 flex-1 overflow-x-clip">
@@ -146,7 +144,6 @@ export default function RootLayout({
           </main>
           <Footer />
           <PortfolioChatWidget />
-        </MotionProvider>
         <ClickTracker />
         <Analytics />
       </body>

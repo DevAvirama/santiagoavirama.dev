@@ -16,10 +16,7 @@ import {
   complementaryLearning,
   educationList,
 } from "@/data/credentials";
-import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
-import { StaggerGroup } from "@/components/motion/StaggerGroup";
-import { StaggerItem } from "@/components/motion/StaggerItem";
 import { TechBadge } from "@/components/motion/TechBadge";
 
 const workingPillars = [
@@ -65,7 +62,7 @@ export function AboutAndCredentialsSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mb-10 space-y-2">
+        <div className="mb-10 space-y-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
             03 // Filosofía de Trabajo & Credenciales Verificables
           </span>
@@ -80,13 +77,13 @@ export function AboutAndCredentialsSection() {
             colaborativo y estándares internacionales de seguridad de la
             información.
           </p>
-        </Reveal>
+        </div>
 
-        <StaggerGroup className="mb-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {workingPillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
-              <StaggerItem key={pillar.title}>
+              <div key={pillar.title}>
                 <SpotlightCard className="h-full p-4 pl-6 sm:p-5 sm:pl-6">
                   {/* Barra de acento lateral luminosa */}
                   <span
@@ -105,10 +102,10 @@ export function AboutAndCredentialsSection() {
                     {pillar.description}
                   </p>
                 </SpotlightCard>
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerGroup>
+        </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="space-y-8 lg:col-span-5">
@@ -120,7 +117,7 @@ export function AboutAndCredentialsSection() {
 
               <div className="space-y-4">
                 {educationList.map((edu) => (
-                  <Reveal key={edu.id}>
+                  <div key={edu.id}>
                     <SpotlightCard className="p-5 pl-6">
                       <span
                         aria-hidden="true"
@@ -146,13 +143,13 @@ export function AboutAndCredentialsSection() {
                         ))}
                       </ul>
                     </SpotlightCard>
-                  </Reveal>
+                  </div>
                 ))}
               </div>
             </div>
 
             <Disclosure label="Formación complementaria y habilidades blandas">
-              <Reveal>
+              <div>
                 <SpotlightCard className="divide-y divide-slate-800/70">
                   {complementaryLearning.map((course) => (
                     <div
@@ -181,7 +178,7 @@ export function AboutAndCredentialsSection() {
                     </div>
                   ))}
                 </SpotlightCard>
-              </Reveal>
+              </div>
             </Disclosure>
           </div>
 
@@ -193,7 +190,7 @@ export function AboutAndCredentialsSection() {
 
             <div className="space-y-4">
               {certificationsList.map((cert) => (
-                <Reveal key={cert.id}>
+                <div key={cert.id}>
                   <SpotlightCard className="p-4 pl-6 sm:p-6 sm:pl-7">
                     <span
                       aria-hidden="true"
@@ -239,7 +236,7 @@ export function AboutAndCredentialsSection() {
                           href={cert.credentialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-8 max-lg:h-11 max-lg:justify-center shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 font-mono text-xs font-medium text-cyan-300 transition-all hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-white"
+                          className="inline-flex h-8 max-lg:h-11 max-lg:justify-center shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 font-mono text-xs font-medium text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-white"
                         >
                           <span>Verificar credencial</span>
                           <ExternalLinkIcon className="size-3.5" />
@@ -258,7 +255,7 @@ export function AboutAndCredentialsSection() {
                       ))}
                     </div>
                   </SpotlightCard>
-                </Reveal>
+                </div>
               ))}
             </div>
           </div>

@@ -66,4 +66,5 @@ Esquinas de 12 px en botones y 16 a 24 px en tarjetas. Píldoras para estados y 
 - **Don't** añadir halos de color en reposo.
 - **Don't** usar degradado en texto, salvo el nombre en la portada.
 - **Don't** justificar texto.
+- **Don't** animar por decoración: sin entradas al hacer scroll ni bucles. Solo el recorrido de PorciTech explica con movimiento.
 - **Don't** mostrar métricas o afirmaciones sin respaldo.

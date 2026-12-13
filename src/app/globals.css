@@ -117,3 +117,88 @@
     background-size: 44px 44px;
   }
 }
+
+/* Recorrido de PorciTech: cada paso aparece cuando su conector llega a él. */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.flow-link {
+  position: absolute;
+  background: linear-gradient(to bottom, var(--chart-1), var(--chart-3));
+  top: -1.5rem;
+  left: 2.125rem;
+  width: 2px;
+  height: 1.5rem;
+  transform-origin: top;
+}
+
+@media (min-width: 768px) {
+  .flow-link {
+    background: linear-gradient(to right, var(--chart-1), var(--chart-3));
+    top: 2.125rem;
+    left: -1.5rem;
+    width: 1.5rem;
+    height: 2px;
+    transform-origin: left;
+  }
+}
+
+.porci-flow[data-state="waiting"] :is(.flow-step, .flow-marker) {
+  opacity: 0.15;
+}
+.porci-flow[data-state="waiting"] .flow-link {
+  transform: scale(0);
+}
+.porci-flow[data-state="waiting"] .flow-outline {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.porci-flow[data-state="playing"] {
+  --beat: 650ms;
+}
+.porci-flow[data-state="playing"] .flow-step {
+  animation: flow-step 400ms var(--ease-out-strong) both;
+  animation-delay: calc(var(--step) * var(--beat));
+}
+.porci-flow[data-state="playing"] .flow-link {
+  animation: flow-link 300ms var(--ease-in-out-strong) both;
+  animation-delay: calc(var(--step) * var(--beat) - 300ms);
+}
+.porci-flow[data-state="playing"] .flow-outline {
+  stroke-dasharray: 1;
+  animation: flow-outline 800ms var(--ease-in-out-strong) both;
+  animation-delay: calc(2 * var(--beat) + 200ms);
+}
+.porci-flow[data-state="playing"] .flow-marker {
+  animation: flow-step 300ms var(--ease-out-strong) both;
+  animation-delay: calc(2 * var(--beat) + 100ms);
+}
+
+@keyframes flow-step {
+  from {
+    opacity: 0.15;
+    transform: translateY(6px);
+  }
+}
+@keyframes flow-link {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes flow-outline {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}

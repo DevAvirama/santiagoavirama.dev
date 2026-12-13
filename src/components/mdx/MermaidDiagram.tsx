@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Reveal } from "@/components/motion/Reveal";
 
 interface MermaidDiagramProps {
   chart: string;
@@ -146,7 +145,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
   if (!normalizedChart || errorMessage || (!isLoading && !svgContent)) {
     return (
-      <Reveal amount={0.1} y={12}>
+      <div>
         <figure className="glass-card my-8 overflow-hidden rounded-2xl p-4 transition-colors duration-200 hover:border-emerald-500/40 sm:p-6">
           <div className="mb-3 flex items-center justify-between border-b border-slate-800/80 pb-2.5 font-mono text-xs text-slate-400">
             <span className="text-amber-400">
@@ -163,13 +162,13 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
             <code>{normalizedChart}</code>
           </pre>
         </figure>
-      </Reveal>
+      </div>
     );
   }
 
   return (
     <div ref={anchorRef}>
-    <Reveal amount={0.1} y={12}>
+    <div>
       <figure className="glass-card my-8 overflow-hidden rounded-2xl p-4 transition-colors duration-200 hover:border-emerald-500/40 sm:p-6">
         <div className="mb-3 flex items-center justify-between border-b border-slate-800/80 pb-2.5 font-mono text-xs text-slate-400">
           <span className="text-cyan-400">
@@ -197,7 +196,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           </>
         )}
       </figure>
-    </Reveal>
+    </div>
     </div>
   );
 }

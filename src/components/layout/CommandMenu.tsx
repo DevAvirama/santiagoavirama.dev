@@ -82,7 +82,7 @@ export function CommandMenu() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Comandos... ⌘K: abrir el menú y la paleta de comandos"
-        className="group inline-flex h-9 max-lg:size-11 max-lg:justify-center items-center gap-2.5 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 text-xs text-slate-300 backdrop-blur-md transition-all hover:border-cyan-400/50 hover:bg-slate-900/90 hover:text-white hover:shadow-[0_0_20px_-5px_rgba(34,211,238,0.25)] focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
+        className="group inline-flex h-9 max-lg:size-11 max-lg:justify-center items-center gap-2.5 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 text-xs text-slate-300 backdrop-blur-md transition hover:border-cyan-400/50 hover:bg-slate-900/90 hover:text-white hover:shadow-[0_0_20px_-5px_rgba(34,211,238,0.25)] focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
       >
         <MenuIcon className="size-5 text-cyan-400 lg:hidden" />
         <SearchIcon className="max-lg:hidden size-3.5 text-cyan-400 transition-transform group-hover:scale-105" />

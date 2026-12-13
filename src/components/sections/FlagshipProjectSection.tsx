@@ -13,10 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Disclosure } from "@/components/ui/disclosure";
 import { flagshipProject } from "@/data/projects";
-import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
-import { StaggerGroup } from "@/components/motion/StaggerGroup";
-import { StaggerItem } from "@/components/motion/StaggerItem";
 import { StatusPulse } from "@/components/motion/StatusPulse";
 import { TechBadge } from "@/components/motion/TechBadge";
 
@@ -47,7 +44,7 @@ export function FlagshipProjectSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mb-8 flex flex-col gap-2">
+        <div className="mb-8 flex flex-col gap-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
             01 // Caso de Estudio Insignia (Flagship)
           </span>
@@ -57,9 +54,9 @@ export function FlagshipProjectSection() {
           >
             Ingeniería Distribuida Aplicada al Sector Agroindustrial
           </h2>
-        </Reveal>
+        </div>
 
-        <Reveal duration={0.55}>
+        <div>
           <SpotlightCard className="rounded-3xl p-6 sm:p-8 lg:p-10">
           {/* Resplandor ambiental en la esquina superior derecha */}
           <div
@@ -92,7 +89,7 @@ export function FlagshipProjectSection() {
                   href={flagshipProject.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-linear-to-r from-emerald-400 to-cyan-400 px-4 text-sm font-semibold text-slate-950 transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-linear-to-r from-emerald-400 to-cyan-400 px-4 text-sm font-semibold text-slate-950 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
                 >
                   <GlobeIcon className="size-4" />
                   <span>porcitech.me</span>
@@ -105,7 +102,7 @@ export function FlagshipProjectSection() {
                   href={flagshipProject.mobileAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
                 >
                   <DownloadIcon className="size-4" />
                   <span>App Android (APK)</span>
@@ -116,7 +113,7 @@ export function FlagshipProjectSection() {
               {flagshipProject.caseStudySlug && (
                 <Link
                   href={`/proyectos/${flagshipProject.caseStudySlug}`}
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-4 text-sm font-semibold text-cyan-200 transition-all hover:border-cyan-400/60 hover:bg-cyan-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-4 text-sm font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
                 >
                   <BookOpenIcon className="size-4 text-cyan-300" />
                   <span>Caso de Estudio</span>
@@ -163,11 +160,11 @@ export function FlagshipProjectSection() {
                 <span>Módulos Desacoplados del Ecosistema (4 Repositorios)</span>
               </h4>
 
-              <StaggerGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {modules.map((mod) => {
                   const ModIcon = getModuleIcon(mod.label);
                   return (
-                    <StaggerItem key={mod.label}>
+                    <div key={mod.label}>
                       <SpotlightCard className="group flex h-full flex-col justify-between rounded-2xl p-4">
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -232,14 +229,14 @@ export function FlagshipProjectSection() {
                           ))}
                         </div>
                       </SpotlightCard>
-                    </StaggerItem>
+                    </div>
                   );
                 })}
-              </StaggerGroup>
+              </div>
             </div>
           </div>
           </SpotlightCard>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

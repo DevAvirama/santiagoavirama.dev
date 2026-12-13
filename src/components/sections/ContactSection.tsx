@@ -5,7 +5,6 @@ import {
   MailIcon,
   TerminalIcon,
 } from "lucide-react";
-import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { CopyEmailButton } from "@/components/sections/CopyEmailButton";
 import { CONTACT } from "@/data/contact";
@@ -13,7 +12,7 @@ import { CONTACT } from "@/data/contact";
 const CONTACT_EMAIL = CONTACT.email;
 
 const secondaryCta =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-100 backdrop-blur-md transition-all hover:border-cyan-400/50 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-100 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none";
 
 export function ContactSection() {
   return (
@@ -23,7 +22,7 @@ export function ContactSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal duration={0.55}>
+        <div>
           <SpotlightCard className="rounded-3xl p-8 sm:p-10 lg:p-12">
           {/* Malla de gradiente suave cian/índigo de fondo */}
           <div
@@ -83,7 +82,7 @@ export function ContactSection() {
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
                     data-track="correo"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 text-sm font-semibold text-slate-950 transition-all hover:brightness-110"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 text-sm font-semibold text-slate-950 transition hover:brightness-110"
                 >
                   <MailIcon className="size-4" />
                   <span>Enviar Correo</span>
@@ -118,7 +117,7 @@ export function ContactSection() {
             </div>
           </div>
           </SpotlightCard>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

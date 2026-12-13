@@ -7,10 +7,7 @@ import {
   TerminalIcon,
 } from "lucide-react";
 import type { LabRepository } from "@/types/github";
-import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
-import { StaggerGroup } from "@/components/motion/StaggerGroup";
-import { StaggerItem } from "@/components/motion/StaggerItem";
 import { StatusPulse } from "@/components/motion/StatusPulse";
 import { TerminalCursor } from "@/components/motion/TerminalCursor";
 
@@ -38,9 +35,7 @@ export function LabSection({ repositories }: LabSectionProps) {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal
-          className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
-        >
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
             <span className="font-mono text-xs font-semibold tracking-wider text-emerald-400 uppercase">
               03 // ~/lab • Experimentos Dinámicos (GitHub API ISR)
@@ -70,12 +65,9 @@ export function LabSection({ repositories }: LabSectionProps) {
             <span>Ver todos los repositorios</span>
             <ArrowUpRightIcon className="size-3.5" />
           </a>
-        </Reveal>
+        </div>
 
-        <Reveal
-          duration={0.55}
-          className="glass-card overflow-hidden rounded-2xl"
-        >
+        <div className="glass-card overflow-hidden rounded-2xl">
           <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/90 px-4 py-3 font-mono text-xs text-slate-400">
             <div className="flex min-w-0 items-center gap-2">
               <span className="size-2.5 shrink-0 rounded-full bg-rose-500/70" />
@@ -95,9 +87,9 @@ export function LabSection({ repositories }: LabSectionProps) {
           </div>
 
           {repositories.length > 0 ? (
-            <StaggerGroup className="space-y-3 p-4 sm:p-5">
+            <div className="space-y-3 p-4 sm:p-5">
               {repositories.map((repo) => (
-                <StaggerItem key={repo.id} y={8}>
+                <div key={repo.id}>
                   <SpotlightCard className="flex flex-col justify-between gap-4 rounded-xl p-4 sm:flex-row sm:items-center sm:px-5">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -159,7 +151,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                       href={repo.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-1.5 text-cyan-400 transition-all hover:border-cyan-400/50 hover:text-cyan-300"
+                      className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-1.5 text-cyan-400 transition hover:border-cyan-400/50 hover:text-cyan-300"
                     >
                       <Code2Icon className="size-3.5" />
                       <span>Código</span>
@@ -167,9 +159,9 @@ export function LabSection({ repositories }: LabSectionProps) {
                     </a>
                     </div>
                   </SpotlightCard>
-                </StaggerItem>
+                </div>
               ))}
-            </StaggerGroup>
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
               <TerminalIcon className="size-6 text-cyan-400" />
@@ -189,7 +181,7 @@ export function LabSection({ repositories }: LabSectionProps) {
               </a>
             </div>
           )}
-        </Reveal>
+        </div>
       </div>
     </section>
   );

@@ -74,7 +74,7 @@ export function Footer() {
             href="https://github.com/DevAvirama/santiagoavirama.dev"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1.5 font-mono text-slate-200 transition-all hover:border-cyan-400/50 hover:text-cyan-300"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1.5 font-mono text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300"
           >
             <Code2Icon className="size-3.5 text-cyan-400" />
             <span>Código fuente</span>

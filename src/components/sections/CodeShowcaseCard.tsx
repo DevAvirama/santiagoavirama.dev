@@ -1,18 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { motion, type Variants } from "framer-motion";
 import {
   CpuIcon,
   ShieldCheckIcon,
   TerminalIcon,
   WorkflowIcon,
 } from "lucide-react";
-import {
-  DURATION,
-  EASE_OUT_EXPO,
-  hoverTransition,
-} from "@/components/motion/config";
 import { StatusPulse } from "@/components/motion/StatusPulse";
 import { TerminalCursor } from "@/components/motion/TerminalCursor";
 
@@ -30,23 +24,6 @@ const TABS: TabDefinition[] = [
   { id: "architecture.ts", label: "architecture.ts", badge: "Hexagonal" },
 ];
 
-const haloVariants: Variants = {
-  rest: { opacity: 0.7, transition: hoverTransition },
-  hover: { opacity: 1, transition: hoverTransition },
-};
-
-const windowVariants: Variants = {
-  rest: { y: 0, transition: hoverTransition },
-  hover: { y: -3, transition: hoverTransition },
-};
-
-const codeGlowVariants: Variants = {
-  rest: { opacity: 0, transition: hoverTransition },
-  hover: { opacity: 1, transition: hoverTransition },
-};
-
-const panelTransition = { duration: DURATION.fast, ease: EASE_OUT_EXPO };
-
 function toDomId(tab: TabId): string {
   return tab.replace(".", "-");
 }
@@ -62,35 +39,20 @@ export function CodeShowcaseCard() {
       "aria-labelledby": `tab-${toDomId(tab)}`,
       "aria-hidden": !isActive,
       inert: !isActive,
-      initial: false,
-      animate: isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 },
-      transition: panelTransition,
-      className: `space-y-1.5 [grid-area:1/1] ${isActive ? "" : "pointer-events-none"}`,
+      className: `space-y-1.5 [grid-area:1/1] ${isActive ? "" : "invisible"}`,
     } as const;
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: DURATION.slow, delay: 0.2, ease: EASE_OUT_EXPO }}
-      className="relative mx-auto w-full max-w-xl lg:max-w-none"
-    >
-      <motion.div
-        initial="rest"
-        animate="rest"
-        whileHover="hover"
-        className="relative"
-      >
-        {/* Halo luminoso trasero (solo anima opacity) */}
-        <motion.div
+    <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+      <div className="relative">
+        {/* Halo trasero */}
+        <div
           aria-hidden="true"
-          variants={haloVariants}
-          className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-cyan-500/20 via-indigo-500/20 to-emerald-500/15 blur-2xl"
+          className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-cyan-500/20 via-indigo-500/20 to-emerald-500/15 opacity-70 blur-2xl"
         />
 
-        <motion.div
-          variants={windowVariants}
+        <div
           className="glass-card relative overflow-hidden border border-slate-700/70 bg-slate-900/75 shadow-2xl shadow-slate-950/90"
         >
           {/* Reflejo superior */}
@@ -143,9 +105,7 @@ export function CodeShowcaseCard() {
                 >
                   <span>{tab.label}</span>
                   {isActive && (
-                    <motion.span
-                      layoutId="code-tab-underline"
-                      transition={panelTransition}
+                      <span
                       className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-cyan-400 to-indigo-400"
                     />
                   )}
@@ -156,16 +116,10 @@ export function CodeShowcaseCard() {
 
           {/* Cuerpo de código con resaltado de sintaxis */}
           <div className="relative overflow-x-auto p-5 font-mono text-xs leading-relaxed sm:text-[13px]">
-            {/* Resaltado sutil del bloque de código en hover (solo opacity) */}
-            <motion.span
-              aria-hidden="true"
-              variants={codeGlowVariants}
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-cyan-400/[0.04] via-transparent to-indigo-400/[0.05]"
-            />
             {/* Todas las pestañas se renderizan en el SSR (indexables) y se
                 apilan en la misma celda de grid para un crossfade sin saltos. */}
             <div className="relative grid">
-                <motion.div {...panelProps("stack.ts")}>
+                <div {...panelProps("stack.ts")}>
                   <div className="text-slate-500">
                     {"// Ecosistema Full Stack End-to-End & Visión Artificial"}
                   </div>
@@ -223,9 +177,9 @@ export function CodeShowcaseCard() {
                     <span className="text-slate-400">;</span>
                     {activeTab === "stack.ts" && <TerminalCursor />}
                   </div>
-                </motion.div>
+                </div>
 
-                <motion.div {...panelProps("security.ts")}>
+                <div {...panelProps("security.ts")}>
                   <div className="text-slate-500">
                     {"// Gobernanza TI, Ciberseguridad & Hardening"}
                   </div>
@@ -279,9 +233,9 @@ export function CodeShowcaseCard() {
                     <span className="text-slate-400">;</span>
                     {activeTab === "security.ts" && <TerminalCursor />}
                   </div>
-                </motion.div>
+                </div>
 
-                <motion.div {...panelProps("architecture.ts")}>
+                <div {...panelProps("architecture.ts")}>
                   <div className="text-slate-500">
                     {"// Patrones Distribuídos, Datos & Offline-First"}
                   </div>
@@ -332,7 +286,7 @@ export function CodeShowcaseCard() {
                     <span className="text-slate-400">;</span>
                     {activeTab === "architecture.ts" && <TerminalCursor />}
                   </div>
-                </motion.div>
+                </div>
             </div>
           </div>
 
@@ -359,8 +313,8 @@ export function CodeShowcaseCard() {
               </span>
             </div>
           </div>
-        </motion.div>
-      </motion.div>
-    </motion.div>
+        </div>
+      </div>
+    </div>
   );
 }

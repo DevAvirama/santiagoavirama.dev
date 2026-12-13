@@ -5,7 +5,6 @@ import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
-import { AnimatePresence, motion, type Transition } from "framer-motion"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -30,17 +29,7 @@ function Command({
   )
 }
 
-const dialogTransition: Transition = {
-  duration: 0.35,
-  ease: [0.22, 1, 0.36, 1],
-}
-
-/**
- * Paleta de comandos con transición de apertura/cierre en Framer Motion.
- * Patrón Base UI + Motion: `AnimatePresence` + `Portal keepMounted` +
- * `render={<motion.div />}` para que la salida termine antes de desmontar.
- * Solo anima `opacity` y `transform` (y / scale).
- */
+/** Paleta de comandos. Sin animación: es una acción de teclado frecuente. */
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
@@ -59,36 +48,18 @@ function CommandDialog({
 }) {
   return (
     <DialogPrimitive.Root open={open} {...props}>
-      <AnimatePresence>
-        {open && (
-          <DialogPrimitive.Portal keepMounted data-slot="dialog-portal">
-            <DialogPrimitive.Backdrop
-              data-slot="dialog-overlay"
-              className="fixed inset-0 isolate z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs"
-              render={
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={dialogTransition}
-                />
-              }
-            />
-            <DialogPrimitive.Popup
-              data-slot="dialog-content"
-              className={cn(
-                "fixed top-1/3 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-hidden rounded-xl! bg-popover p-0 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm",
-                className
-              )}
-              render={
-                <motion.div
-                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -4, scale: 0.97 }}
-                  transition={dialogTransition}
-                />
-              }
-            >
+      <DialogPrimitive.Portal data-slot="dialog-portal">
+        <DialogPrimitive.Backdrop
+          data-slot="dialog-overlay"
+          className="fixed inset-0 isolate z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs"
+        />
+        <DialogPrimitive.Popup
+          data-slot="dialog-content"
+          className={cn(
+            "fixed top-1/3 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-hidden rounded-xl! bg-popover p-0 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm",
+            className
+          )}
+        >
               <DialogPrimitive.Title className="sr-only">
                 {title}
               </DialogPrimitive.Title>
@@ -111,10 +82,8 @@ function CommandDialog({
                   <span className="sr-only">Close</span>
                 </DialogPrimitive.Close>
               )}
-            </DialogPrimitive.Popup>
-          </DialogPrimitive.Portal>
-        )}
-      </AnimatePresence>
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   )
 }

@@ -14,7 +14,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Disclosure } from "@/components/ui/disclosure";
 import { featuredProjects } from "@/data/projects";
-import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
 
@@ -26,10 +25,10 @@ function getProjectCategoryIcon(id: string) {
   return GlobeIcon;
 }
 
-function renderProject(project: (typeof featuredProjects)[number], index: number) {
+function renderProject(project: (typeof featuredProjects)[number]) {
             const CategoryIcon = getProjectCategoryIcon(project.id);
             return (
-              <Reveal key={project.id} delay={(index % 2) * 0.08}>
+              <div key={project.id}>
                 <SpotlightCard
                   as="article"
                   className="flex h-full flex-col justify-between rounded-2xl p-6"
@@ -99,7 +98,7 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
                       {project.caseStudySlug && (
                         <Link
                           href={`/proyectos/${project.caseStudySlug}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg max-lg:min-h-11 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/35 transition-all hover:bg-cyan-500/25 hover:text-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg max-lg:min-h-11 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/35 transition hover:bg-cyan-500/25 hover:text-white"
                         >
                           <BookOpenIcon className="size-3.5" />
                           <span>Caso de Estudio MDX</span>
@@ -143,7 +142,7 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
                     </div>
                   </div>
                 </SpotlightCard>
-              </Reveal>
+              </div>
             );
 }
 
@@ -155,7 +154,7 @@ export function ProjectsGridSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mb-10 flex flex-col gap-2">
+        <div className="mb-10 flex flex-col gap-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
             02 // Arquitecturas & Soluciones Entregadas
           </span>
@@ -169,7 +168,7 @@ export function ProjectsGridSection() {
             Selección curada de microservicios, plataformas institucionales
             accesibles, APIs en producción y entregas a clientes reales.
           </p>
-        </Reveal>
+        </div>
 
         {/* Cada tarjeta observa su propio viewport: en móvil (1 columna) ninguna
             depende de que el grid completo alcance el umbral de visibilidad. */}

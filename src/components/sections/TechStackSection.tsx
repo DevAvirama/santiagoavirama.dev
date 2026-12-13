@@ -7,10 +7,7 @@ import {
   ShieldCheckIcon,
 } from "lucide-react";
 import { stackLayers } from "@/data/stack";
-import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
-import { StaggerGroup } from "@/components/motion/StaggerGroup";
-import { StaggerItem } from "@/components/motion/StaggerItem";
 import { TechBadge } from "@/components/motion/TechBadge";
 
 function getLayerVisuals(id: string) {
@@ -70,7 +67,7 @@ export function TechStackSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mb-10 space-y-2">
+        <div className="mb-10 space-y-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
             04 // Capacidades Técnicas por Dominio
           </span>
@@ -84,10 +81,10 @@ export function TechStackSection() {
             Herramientas y tecnologías organizadas por responsabilidad
             arquitectónica, aplicadas en proyectos reales.
           </p>
-        </Reveal>
+        </div>
 
         {/* Cascada LAYER_01 → LAYER_05 */}
-        <StaggerGroup className="grid grid-cols-1 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-6">
           {stackLayers.map((layer, index) => {
             const visuals = getLayerVisuals(layer.id);
             const LayerIcon = visuals.icon;
@@ -95,7 +92,7 @@ export function TechStackSection() {
               index < 2 ? "lg:col-span-3" : "lg:col-span-2";
 
             return (
-              <StaggerItem key={layer.id} className={bentoSpan}>
+              <div key={layer.id} className={bentoSpan}>
                 <SpotlightCard className="flex h-full flex-col justify-between rounded-2xl p-4 sm:p-6">
                   <div className="space-y-3.5">
                     <div className="flex items-center max-sm:hidden">
@@ -126,10 +123,10 @@ export function TechStackSection() {
                     ))}
                   </div>
                 </SpotlightCard>
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerGroup>
+        </div>
       </div>
     </section>
   );

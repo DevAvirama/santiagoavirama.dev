@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Disclosure } from "@/components/ui/disclosure";
+import { ProjectBrief } from "@/components/sections/ProjectBrief";
 import { flagshipProject } from "@/data/projects";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { StatusPulse } from "@/components/motion/StatusPulse";
@@ -125,9 +126,12 @@ export function FlagshipProjectSection() {
 
           <div className="relative mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
-              <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-                {flagshipProject.summary}
-              </p>
+              <ProjectBrief brief={flagshipProject.brief} />
+              {flagshipProject.mobileAppUrl && (
+                <p className="font-mono text-[11px] leading-relaxed text-slate-400">
+                  La APK necesita el servidor encendido; se enciende para las demostraciones.
+                </p>
+              )}
 
               <Disclosure label="Ver hitos de arquitectura y tecnologías">
                 <ul className="space-y-2.5 text-sm text-slate-300">

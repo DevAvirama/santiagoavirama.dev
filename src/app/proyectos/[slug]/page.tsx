@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { DocScanDemo } from "@/components/demo/DocScanDemo";
 import { PorciTechFlow } from "@/components/demo/PorciTechFlow";
+import { PorciTechShots } from "@/components/demo/PorciTechShots";
 import { mdxComponents } from "@/components/mdx/MdxComponents";
 import { TechBadge } from "@/components/motion/TechBadge";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -190,6 +191,11 @@ export default async function ProjectCaseStudyPage({
                     <ArrowUpRightIcon className="size-3.5" />
                   </a>
                 )}
+                {frontmatter.mobileAppUrl && (
+                  <p className="basis-full font-mono text-[11px] text-slate-400">
+                    La APK necesita el servidor encendido; se enciende para las demostraciones.
+                  </p>
+                )}
               </div>
             )}
 
@@ -215,7 +221,12 @@ export default async function ProjectCaseStudyPage({
         </div>
 
         {slug === "doc-scan" && <DocScanDemo />}
-        {slug === "porcitech" && <PorciTechFlow />}
+        {slug === "porcitech" && (
+          <>
+            <PorciTechFlow />
+            <PorciTechShots />
+          </>
+        )}
 
         <div className="max-w-none">
           <MDXRemote source={content} components={mdxComponents} />

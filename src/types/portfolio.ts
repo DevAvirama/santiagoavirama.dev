@@ -16,6 +16,9 @@ export interface ProjectItem {
   role: string;
   status: string;
   summary: string;
+  brief: { problem: string; contribution: string; result: string };
+  /** Aviso junto a los enlaces (p. ej. arranque en frío). */
+  note?: string;
   highlights: string[];
   stack: string[];
   repoUrl?: string;

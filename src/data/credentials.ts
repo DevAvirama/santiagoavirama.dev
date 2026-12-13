@@ -78,6 +78,11 @@ export const certificationsList: CertificationItem[] = [
 
 export const complementaryLearning: ComplementaryCourse[] = [
   {
+    name: "Arquitectura de Software Aplicada (17 h)",
+    issuer: "Platzi",
+    date: "Diciembre 2026",
+  },
+  {
     name: "Redes Informáticas de Internet",
     issuer: "Platzi",
     date: "Mayo–Junio 2026",

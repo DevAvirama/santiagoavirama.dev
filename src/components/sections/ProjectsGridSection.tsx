@@ -14,6 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Disclosure } from "@/components/ui/disclosure";
 import { featuredProjects } from "@/data/projects";
+import { ProjectBrief } from "@/components/sections/ProjectBrief";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
 
@@ -59,9 +60,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                       {project.title}
                     </h3>
 
-                    <p className="text-sm leading-relaxed text-slate-300">
-                      {project.summary}
-                    </p>
+                    <ProjectBrief brief={project.brief} />
 
                   </div>
 
@@ -140,6 +139,9 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                         </a>
                       )}
                     </div>
+                    {project.note && (
+                      <p className="font-mono text-[11px] text-slate-400">{project.note}</p>
+                    )}
                   </div>
                 </SpotlightCard>
               </div>

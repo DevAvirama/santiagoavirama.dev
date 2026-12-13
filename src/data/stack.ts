@@ -58,7 +58,6 @@ export const stackLayers: StackLayer[] = [
       "YOLOv8 (Segmentación & Detección)",
       "OpenCV",
       "Marcadores Fiduciarios ArUco",
-      "XGBoost (Regresión Biométrica)",
       "Google Gemini Vision API (Structured Outputs)",
       "Procesamiento de Flujos RTSP",
       "NumPy",
@@ -68,12 +67,12 @@ export const stackLayers: StackLayer[] = [
     id: "devops-linux-security",
     title: "DevOps, Linux & Ciberseguridad",
     description:
-      "Entornos reproducibles, contenedores endurecidos sin privilegios, automatización CI/CD y auditoría bajo estándares internacionales.",
+      "Entornos reproducibles, contenedores endurecidos sin privilegios, integración continua y auditoría bajo estándares internacionales.",
     items: [
       "Linux (Arch / Debian / Bash)",
       "Docker & Docker Compose (Multi-stage)",
       "Microsoft Azure & Caddy (HTTPS/HTTP3)",
-      "GitHub Actions (CI/CD)",
+      "GitHub Actions (CI)",
       "Git & Monorepos",
       "uv & pnpm",
       "Pytest & Ruff",

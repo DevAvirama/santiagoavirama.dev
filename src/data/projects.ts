@@ -5,12 +5,12 @@ export const flagshipProject: ProjectItem = {
   title: "Ecosistema PorciTech — Plataforma Integral de Gestión Porcina",
   tier: "flagship",
   role: "Scrum Master y Desarrollador Full Stack End-to-End",
-  status: "En Producción • Microsoft Azure (porcitech.me)",
+  status: "Desplegado en Microsoft Azure • Demo a solicitud",
   summary:
-    "Plataforma productiva desplegada en Microsoft Azure para la administración técnica, sanitaria y zootécnica de granjas porcícolas. Integra panel web en Next.js 16, app móvil Android offline-first en Flutter (APK), API transaccional FastAPI sobre PostgreSQL/TimescaleDB y visión artificial biométrica sin contacto.",
+    "Plataforma desplegada en Microsoft Azure para la administración técnica, sanitaria y zootécnica de granjas porcícolas. Integra panel web en Next.js 16, app móvil Android offline-first en Flutter (APK), API transaccional FastAPI sobre PostgreSQL/TimescaleDB y visión artificial biométrica sin contacto.",
   highlights: [
-    "Despliegue en producción en porcitech.me y api.porcitech.me sobre Microsoft Azure con Docker Compose aislado, Caddy 2 (HTTPS/HTTP3 automático) y túnel inverso SSH cifrado para cámaras IP Dahua sin abrir puertos en la granja.",
-    "Estimación biométrica de peso sin contacto mediante YOLOv8n-seg, calibración ArUco multi-diccionario, 12 rasgos morfométricos (7 Momentos de Hu), regresión XGBoost, fallback alométrico de Huxley y soporte multivista/EXIF.",
+    "Despliegue sobre Microsoft Azure (porcitech.me y api.porcitech.me, encendido para demostraciones) con Docker Compose aislado, Caddy 2 (HTTPS/HTTP3 automático) y túnel inverso SSH cifrado para cámaras IP Dahua sin abrir puertos en la granja.",
+    "Estimación de peso sin contacto: segmentación YOLOv8n-seg, escala con marcadores ArUco y ecuación alométrica de Huxley sobre el área dorsal, con soporte multivista/EXIF. El regresor XGBoost sigue desactivado hasta validarlo contra báscula.",
     "API Core FastAPI (66 endpoints /api/v1/, RBAC de 3 roles) sobre 17 tablas en PostgreSQL 16 + TimescaleDB (Continuous Aggregates, vistas LAG() de GMD y vacíos sanitarios), idempotencia atómica (pg_advisory_xact_lock), inventario FEFO y reportes Excel/PDF.",
     "App móvil en Flutter (Clean Architecture + Riverpod 3 + fpdart) con cola Outbox FIFO auto-sincronizable, cámara embebida multivista, escáner QR y APK distribuible para operación en campo.",
   ],
@@ -24,14 +24,12 @@ export const flagshipProject: ProjectItem = {
     "TimescaleDB",
     "YOLOv8n-seg",
     "OpenCV / ArUco",
-    "XGBoost",
     "Flutter (Riverpod)",
     "Docker",
     "Caddy",
     "Microsoft Azure",
   ],
   repoUrl: "https://github.com/DevAvirama/porcitech-nextjs",
-  liveUrl: "https://porcitech.me",
   mobileAppUrl:
     "https://drive.google.com/drive/folders/1n1IvxP3fVUZj60PIBi_VnUuIzRq7y5DD?usp=sharing",
   caseStudySlug: "porcitech",
@@ -39,7 +37,6 @@ export const flagshipProject: ProjectItem = {
     {
       label: "Frontend Web",
       repoUrl: "https://github.com/DevAvirama/porcitech-nextjs",
-      liveUrl: "https://porcitech.me",
       tech: [
         "Next.js 16",
         "React 19",
@@ -70,11 +67,10 @@ export const flagshipProject: ProjectItem = {
         "YOLOv8n-seg",
         "OpenCV / ArUco",
         "Momentos de Hu",
-        "XGBoost",
         "RTSP Watcher",
       ],
       description:
-        "Pipeline biométrico híbrido con segmentación YOLOv8n-seg, calibración ArUco multi-diccionario, 12 rasgos morfométricos + XGBoost, soporte multivista/EXIF y daemon autónomo de vigilancia RTSP.",
+        "Segmentación YOLOv8n-seg, calibración ArUco multi-diccionario y ecuación alométrica de Huxley, con soporte multivista/EXIF y vigilancia RTSP. Extracción de 12 rasgos morfométricos para un regresor XGBoost en laboratorio.",
     },
     {
       label: "App Móvil",
@@ -99,12 +95,12 @@ export const featuredProjects: ProjectItem[] = [
     id: "portafolio-rag-api",
     title: "portafolio-rag-api — Asistente RAG Serverless en Google Cloud Run",
     tier: "featured",
-    role: "Arquitecto Cloud & Desarrollador Full Stack / AI Engineering",
+    role: "Desarrollador Full Stack / Cloud e IA aplicada",
     status: "En Producción • Google Cloud Run & Gemini API",
     summary:
-      "Microservicio RAG asíncrono que impulsa el asistente de IA de este portafolio. Opera con índice vectorial NumPy en memoria (< 1 ms, escala a cero en Cloud Run), Structured Outputs con verificación de citas y seguridad IAM de mínimo privilegio.",
+      "Microservicio RAG asíncrono que impulsa el asistente de IA de este portafolio. Opera con índice vectorial NumPy en memoria (< 1 ms, en Cloud Run), Structured Outputs con verificación de citas y seguridad IAM de mínimo privilegio.",
     highlights: [
-      "Arquitectura RAG liviana sin base vectorial externa (KISS/YAGNI): chunking contextual + embeddings de 768 dimensiones en RAM y escala a 0 instancias en Cloud Run ($0 en reposo).",
+      "Arquitectura RAG liviana sin base vectorial externa (KISS/YAGNI): chunking contextual + embeddings de 768 dimensiones en RAM. Escalable a cero; hoy mantiene 1 instancia mínima, cubierta por créditos de GCP, para evitar el arranque en frío.",
       "Backend FastAPI 100% asíncrono (google-genai client.aio + timeouts acotados) con aislamiento JSON anti-prompt-injection y Structured Outputs que filtran únicamente fuentes citadas.",
       "Hardening auditado: Secret Manager con Service Account dedicada a nivel de recurso, corte streaming HTTP 413 (> 4 KB), CORS garantizado en errores, contenedor multi-stage no-root (UID 1001) y suite Pytest determinista.",
     ],
@@ -130,7 +126,7 @@ export const featuredProjects: ProjectItem[] = [
     id: "doc-scan-monorepo",
     title: "doc-scan-monorepo — Extracción Inteligente de Documentos",
     tier: "featured",
-    role: "Arquitecto de Software y Desarrollador Backend/Full Stack",
+    role: "Desarrollador Backend / Full Stack",
     status: "En Producción • Demo Multimodal en Cloud Run & Gemini API",
     summary:
       "Monorepo políglota para el escaneo, validación de calidad óptica y extracción estructurada de facturas y recibos (imágenes y PDF) con verificación aritmética determinista en producción sobre Google Cloud Run.",
@@ -168,7 +164,7 @@ export const featuredProjects: ProjectItem[] = [
     highlights: [
       "Arquitectura modular en Django 5.2 separando el núcleo de acceso (homeApp) y el dominio de seguimiento e inclusión educativa (inclusionApp).",
       "Endpoints JSON asíncronos para filtrado dinámico multicriterio, consulta de expedientes de aprendices y trazabilidad de actas PIAR.",
-      "Interfaz construida con HTML5 100% semántico, atributos ARIA y soporte estricto de accesibilidad web (a11y) y navegación completa por teclado.",
+      "Interfaz con HTML5 semántico, atributos ARIA y navegación por teclado para mejorar la accesibilidad (a11y).",
     ],
     stack: [
       "Python",
@@ -190,7 +186,7 @@ export const featuredProjects: ProjectItem[] = [
     highlights: [
       "Arquitectura MVC con modelos y migraciones versionadas mediante Sequelize ORM sobre PostgreSQL serverless (Neon.tech).",
       "Autenticación sin estado (stateless) mediante JSON Web Tokens (JWT) y hashing criptográfico de contraseñas con Bcrypt.",
-      "Control reactivo de disponibilidad vehicular y despliegue continuo (CI/CD) en Render Web Services.",
+      "Control reactivo de disponibilidad vehicular y despliegue continuo en Render Web Services.",
     ],
     stack: [
       "Node.js",

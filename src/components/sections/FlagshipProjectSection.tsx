@@ -189,7 +189,7 @@ export function FlagshipProjectSection() {
                                   href={mod.liveUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  aria-label={`Abrir ${mod.label} en producción`}
+                                  aria-label={`Live: abrir ${mod.label}`}
                                   className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-white"
                                 >
                                   <span>Live</span>
@@ -201,7 +201,7 @@ export function FlagshipProjectSection() {
                                   href={mod.downloadUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  aria-label={`Descargar APK de ${mod.label}`}
+                                  aria-label={`APK de ${mod.label}: descargar`}
                                   className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-white"
                                 >
                                   <span>APK</span>
@@ -212,7 +212,7 @@ export function FlagshipProjectSection() {
                                 href={mod.repoUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Abrir repositorio de ${mod.label} en GitHub`}
+                                aria-label={`Repo de ${mod.label} en GitHub`}
                                 className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-950/80 px-2 py-0.5 font-mono text-xs text-cyan-400 transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
                               >
                                 <span>Repo</span>

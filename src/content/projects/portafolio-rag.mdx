@@ -1,8 +1,8 @@
 ---
 title: "portafolio-rag-api — Microservicio RAG Asíncrono Serverless en Google Cloud Run"
-summary: "Arquitectura RAG en memoria desplegada en Google Cloud Run con escala a cero ($0 en reposo), búsqueda vectorial NumPy sub-milisegundo, cliente Gemini asíncrono con Structured Outputs, mínimo privilegio en Secret Manager e interfaz accesible en Next.js 16."
+summary: "Arquitectura RAG en memoria desplegada en Google Cloud Run, búsqueda vectorial NumPy sub-milisegundo, cliente Gemini asíncrono con Structured Outputs, mínimo privilegio en Secret Manager e interfaz accesible en Next.js 16."
 date: "2026-12"
-role: "Arquitecto Cloud & Desarrollador Full Stack / AI Engineering"
+role: "Desarrollador Full Stack / Cloud e IA aplicada"
 liveUrl: "https://santiagoavirama.dev"
 stack:
   - "Python 3.12"
@@ -30,7 +30,7 @@ Integrar un asistente técnico conversacional en un portafolio profesional suele
 
 **portafolio-rag-api** se diseñó aplicando criterio **KISS / YAGNI** y **FinOps serverless**:
 
-1. **Cero costo fijo en reposo (`Scale-to-Zero`):** Para un corpus técnico curado (~25 fragmentos semánticos), el índice precalculado con vectores de `768` dimensiones ocupa ~300 KB en JSON. Cargarlo en RAM durante el `lifespan` de FastAPI permite resolver la búsqueda por similitud coseno en **menos de 1 milisegundo** con NumPy y escalar el servicio a `0` instancias en **Google Cloud Run** cuando no hay visitantes.
+1. **Costo mínimo y escalable a cero:** Para un corpus técnico curado (32 fragmentos semánticos), el índice precalculado con vectores de `768` dimensiones ocupa ~360 KB en JSON. Cargarlo en RAM durante el `lifespan` de FastAPI permite resolver la búsqueda por similitud coseno en **menos de 1 milisegundo** con NumPy. El servicio puede escalar a `0` instancias; mientras lo cubren los créditos de GCP mantiene `1` instancia mínima para evitar que el arranque en frío supere el timeout del chat.
 2. **Respuestas auditables sin alucinaciones:** Cada respuesta exige evidencia explícita del corpus mediante umbral vectorial calibrado, aislamiento JSON contra *prompt injection* y validación con *Structured Outputs* de Pydantic que filtra únicamente los fragmentos realmente citados.
 
 ## Arquitectura Serverless en Google Cloud Platform
@@ -39,7 +39,7 @@ El pipeline separa estrictamente la **indexación offline** (ejecutada solo cuan
 
 ```mermaid
 flowchart TD
-    subgraph Offline["1. Pipeline de Indexación Offline (Local / CI)"]
+    subgraph Offline["1. Pipeline de Indexación Offline (Local)"]
         direction TB
         MD["Corpus Técnico Curado<br/>(corpus/*.md)"]
         IDX["build_index.py<br/>(Ficha YAML + Chunking <= 1800 chars)"]
@@ -53,7 +53,7 @@ flowchart TD
         AR["Artifact Registry<br/>(Imagen Multi-Stage No-Root UID 1001)"]
         SM["Secret Manager<br/>(GEMINI_API_KEY versionada)"]
         SA["Service Account Dedicada<br/>(secretAccessor solo sobre GEMINI_API_KEY)"]
-        CR["Cloud Run: portafolio-rag-api<br/>(min=0, max=2, FastAPI Async + NumPy RAM)"]
+        CR["Cloud Run: portafolio-rag-api<br/>(min=1 con créditos, max=2, FastAPI Async + NumPy RAM)"]
         AR --> CR
         SM -.->|"Inyección en Runtime"| CR
         SA -.->|"Mínimo Privilegio IAM"| CR
@@ -85,7 +85,7 @@ flowchart TD
   - Validación Pydantic con `str_strip_whitespace=True`, `extra="forbid"` y rango `3..500` caracteres (evitando que cadenas de espacios consuman cuota de *embeddings*).
   - *Rate limiting* por IP real detrás del balanceador *Google Front End* (`X-Forwarded-For` evaluado cuando `K_SERVICE` está presente) y preservación explícita de cabeceras `Access-Control-Allow-Origin` incluso en respuestas de error (`413`, `429`, `500`, `502`, `504`).
   - `Dockerfile` *multi-stage* reproducible con `uv sync --frozen --no-dev`, ejecutado bajo usuario sin privilegios (`UID 1001`) y `exec uvicorn` como PID 1 para manejo limpio de señales `SIGTERM`.
-- **Suite Determinista y Frontend Accesible (`WAI-ARIA`):** El backend cuenta con pruebas unitarias y de integración en `pytest` sobre un proveedor asíncrono simulado (`0` consumo de cuota en CI) validando citas, abstenciones, límites `413` y cabeceras CORS en errores `500/502`. En el frontend, `PortfolioChatWidget` implementa gestión completa de foco por teclado, regiones `role="log"` y `role="alert"`, separación entre cierre voluntario del panel y timeout real en `AbortController`, y revelado progresivo por palabras respetando `prefers-reduced-motion`.
+- **Suite Determinista y Frontend Accesible (`WAI-ARIA`):** El backend cuenta con pruebas unitarias y de integración en `pytest` sobre un proveedor asíncrono simulado (sin consumo de cuota) validando citas, abstenciones, límites `413` y cabeceras CORS en errores `500/502`. En el frontend, `PortfolioChatWidget` implementa gestión completa de foco por teclado, regiones `role="log"` y `role="alert"`, separación entre cierre voluntario del panel y timeout real en `AbortController`, y revelado progresivo por palabras respetando `prefers-reduced-motion`.
 
 ## Repositorios
 

@@ -39,7 +39,7 @@ export function ContactSection() {
                 id="contacto-heading"
                 className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
               >
-                ¿Buscas un Ingeniero Full Stack para tu equipo o un proyecto a
+                ¿Buscas un Desarrollador Full Stack para tu equipo o un proyecto a
                 medida?
               </h2>
               <p className="max-w-xl text-justify hyphens-auto text-sm leading-relaxed text-slate-300 sm:text-base">

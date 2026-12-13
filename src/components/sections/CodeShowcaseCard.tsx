@@ -215,8 +215,6 @@ export function CodeShowcaseCard() {
                     <span className="text-indigo-300">&quot;YOLOv8&quot;</span>
                     <span className="text-slate-400">, </span>
                     <span className="text-indigo-300">&quot;OpenCV/ArUco&quot;</span>
-                    <span className="text-slate-400">, </span>
-                    <span className="text-indigo-300">&quot;XGBoost&quot;</span>
                     <span className="text-slate-400">],</span>
                   </div>
                   <div>

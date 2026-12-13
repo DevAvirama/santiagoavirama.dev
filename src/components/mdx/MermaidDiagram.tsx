@@ -15,6 +15,8 @@ function ensureMermaidInitialized(): void {
     mermaid.initialize({
       startOnLoad: false,
       theme: "dark",
+      // Fondo de etiquetas más oscuro: contraste AA con el texto del tema.
+      themeVariables: { edgeLabelBackground: "#1e293b" },
     });
     isMermaidInitialized = true;
   }

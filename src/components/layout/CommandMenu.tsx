@@ -81,7 +81,7 @@ export function CommandMenu() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Abrir paleta de comandos (Ctrl+K o Comando+K)"
+        aria-label="Comandos... ⌘K: abrir la paleta de comandos"
         className="group inline-flex h-9 items-center gap-2.5 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 text-xs text-slate-300 backdrop-blur-md transition-all hover:border-cyan-400/50 hover:bg-slate-900/90 hover:text-white hover:shadow-[0_0_20px_-5px_rgba(34,211,238,0.25)] focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
       >
         <SearchIcon className="size-3.5 text-cyan-400 transition-transform group-hover:scale-105" />
@@ -190,22 +190,6 @@ export function CommandMenu() {
             <CommandSeparator className="bg-slate-800/80" />
 
             <CommandGroup heading="Enlaces y Acciones Rápidas">
-              <CommandItem
-                value="abrir porcitech produccion web demo live porcitech.me"
-                onSelect={() =>
-                  runCommand(() => {
-                    window.open(
-                      "https://porcitech.me",
-                      "_blank",
-                      "noopener,noreferrer",
-                    );
-                  })
-                }
-              >
-                <GlobeIcon className="size-4 text-emerald-400" />
-                <span>Abrir PorciTech en Producción (porcitech.me)</span>
-                <CommandShortcut>Live</CommandShortcut>
-              </CommandItem>
               <CommandItem
                 value="descargar porcitech mobile apk android app drive"
                 onSelect={() =>

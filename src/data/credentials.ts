@@ -9,7 +9,7 @@ export const educationList: EducationItem[] = [
     id: "adso-sena",
     degree: "Tecnólogo en Análisis y Desarrollo de Software (ADSO)",
     institution: "SENA — Centro de Teleinformática y Producción Industrial (CTPI) Regional Cauca",
-    period: "Etapa lectiva finalizada (Dic 2026) · Disponible Etapa Productiva 2027-1",
+    period: "Etapa lectiva finalizada (Dic 2026) · Disponible para empleo o contrato de aprendizaje",
     focus: [
       "Arquitectura y diseño de software escalable",
       "Desarrollo Full Stack (Python, FastAPI, Django, Next.js, Node.js)",

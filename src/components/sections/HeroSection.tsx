@@ -44,8 +44,8 @@ export function HeroSection() {
             >
               <StatusPulse />
               <span className="min-w-0 break-words">
-                ~/santiagoavirama.dev • Disponible para ingeniería y proyectos a
-                medida
+                ~/santiagoavirama.dev • Disponible para empleo o contrato de
+                aprendizaje (SENA 2027-1)
               </span>
             </StaggerItem>
 

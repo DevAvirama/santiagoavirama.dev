@@ -36,7 +36,6 @@ export const metadata: Metadata = {
     "Santiago Avirama",
     "DevAvirama",
     "Desarrollador Full Stack",
-    "Ingeniero de Software",
     "Next.js App Router",
     "TypeScript",
     "Python",

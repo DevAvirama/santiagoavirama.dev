@@ -122,7 +122,17 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                         </span>
                       )}
 
-                      {project.liveUrl && (
+                      {project.liveUrl?.startsWith("/") && (
+                        <Link
+                          href={project.liveUrl}
+                          className="inline-flex items-center gap-1.5 max-lg:min-h-11 font-mono text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
+                        >
+                          <GlobeIcon className="size-3.5" />
+                          <span>Probar la demo</span>
+                        </Link>
+                      )}
+
+                      {project.liveUrl && !project.liveUrl.startsWith("/") && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
@@ -133,7 +143,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                           <span>
                             {project.tier === "client"
                               ? "Sitio en Vivo"
-                              : "Servicio en Producción"}
+                              : "API en vivo (JSON)"}
                           </span>
                           <ArrowUpRightIcon className="size-3.5" />
                         </a>

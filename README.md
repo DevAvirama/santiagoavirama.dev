@@ -13,10 +13,10 @@ Diseñado con una arquitectura moderna, modular y escalable orientada al alto re
 | **Framework Core** | [Next.js](https://nextjs.org/) (App Router, Turbopack) |
 | **Lenguaje** | [TypeScript](https://www.typescriptlang.org/) con modo estricto (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) |
 | **Estilos & UI** | [Tailwind CSS v4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) (Tema Neutral) |
-| **Animaciones & Iconos** | [Framer Motion](https://motion.dev/) + [Lucide Icons](https://lucide.dev/) |
+| **Animación & Iconos** | CSS + [Lucide Icons](https://lucide.dev/) |
 | **Gestor de Paquetes** | [pnpm](https://pnpm.io/) |
 | **Contenerización** | Docker (Multi-stage build compatible con `output: "standalone"`) |
-| **Integración Continua** | GitHub Actions (`tsc`, `eslint`, `build`) |
+| **Integración Continua** | GitHub Actions (`pnpm audit`, `tsc`, `eslint`, `build`, Playwright + axe) |
 
 ---
 
@@ -26,7 +26,7 @@ Diseñado con una arquitectura moderna, modular y escalable orientada al alto re
 santiagoavirama.dev/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml             # Pipeline automatizado de CI (Typecheck, Lint y Build)
+│       └── ci.yml             # CI: auditoría, typecheck, lint, build y pruebas e2e
 ├── public/                    # Recursos estáticos
 ├── src/
 │   ├── app/                   # Next.js App Router (Páginas, Layouts y estilos globales)
@@ -76,6 +76,10 @@ pnpm lint
 
 # Compilación de producción
 pnpm build
+
+# Pruebas en navegador (usan el build anterior)
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
 ---
@@ -103,6 +107,7 @@ El servidor inyecta automáticamente las siguientes cabeceras HTTP de protecció
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=(), payment=()`
+- `Content-Security-Policy-Report-Only` (avisa de las violaciones, todavía no bloquea)
 
 ---
 

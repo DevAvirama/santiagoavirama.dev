@@ -402,7 +402,7 @@ export function DocScanDemo() {
     <section
       id="demo-interactiva"
       aria-labelledby="doc-scan-demo-heading"
-      className="glass-card relative my-10 overflow-hidden rounded-3xl border border-cyan-500/30 p-6 sm:p-8"
+      className="glass-card relative my-10 scroll-mt-20 overflow-hidden rounded-3xl border border-cyan-500/30 p-6 sm:p-8"
     >
       <div
         aria-hidden="true"

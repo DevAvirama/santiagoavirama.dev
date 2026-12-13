@@ -42,6 +42,7 @@ const RAG_API_URL = (
 const REQUEST_TIMEOUT_MS = 25_000;
 
 const SUGGESTED_QUESTIONS = [
+  "¿Cómo puedo contactar a Santiago?",
   "¿Cómo está construida la IA RAG de este portafolio?",
   "¿Qué arquitectura y base de datos usa PorciTech?",
   "¿Cuál fue el rol de Santiago en PorciTech y Doc-Scan?",
@@ -490,7 +491,8 @@ export function PortfolioChatWidget() {
       setError(
         isAbort
           ? "La consulta tardó demasiado (posible arranque en frío de Cloud Run). Pulsa Reintentar."
-          : err instanceof Error
+          : // fetch lanza TypeError cuando falla la red, con un texto en inglés del navegador.
+            err instanceof Error && !(err instanceof TypeError)
             ? err.message
             : "No se pudo conectar con el asistente técnico.",
       );

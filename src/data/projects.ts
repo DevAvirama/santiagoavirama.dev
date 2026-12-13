@@ -131,7 +131,6 @@ export const featuredProjects: ProjectItem[] = [
       "WAI-ARIA",
     ],
     repoUrl: "https://github.com/DevAvirama/portafolio-rag-api",
-    liveUrl: "https://portafolio-rag-api-bnoa42plpq-uc.a.run.app/health",
     caseStudySlug: "portafolio-rag",
   },
   {
@@ -168,7 +167,7 @@ export const featuredProjects: ProjectItem[] = [
       "Docker (uv)",
     ],
     repoUrl: "https://github.com/DevAvirama/doc-scan-monorepo",
-    liveUrl: "https://doc-scan-api-11151434707.us-central1.run.app/health",
+    liveUrl: "/proyectos/doc-scan#demo-interactiva",
     caseStudySlug: "doc-scan",
   },
   {

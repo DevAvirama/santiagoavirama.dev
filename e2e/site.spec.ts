@@ -110,3 +110,21 @@ test("la vista previa de documentos y el video no violan la CSP", async ({ page 
 
   expect(problems).toEqual([]);
 });
+
+test("una ruta inexistente muestra la página 404 en español", async ({ page }) => {
+  const response = await page.goto("/no-existe");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle("Página no encontrada | Santiago Avirama");
+  await expect(page.getByRole("heading", { name: "Esta página no existe" })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
+test("si falla la red, el chat lo explica en español", async ({ page }) => {
+  await page.route("**/api/chat", (route) => route.abort());
+  await page.goto("/");
+  await page.getByRole("button", { name: /Pregúntale/ }).click();
+  await page.getByRole("textbox").fill("¿Qué es PorciTech?");
+  await page.getByRole("button", { name: "Enviar pregunta" }).click();
+  await expect(page.getByText("No se pudo conectar con el asistente técnico.")).toBeVisible();
+});

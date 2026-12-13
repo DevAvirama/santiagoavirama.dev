@@ -14,7 +14,6 @@ export const stackLayers: StackLayer[] = [
       "shadcn/ui",
       "Flutter & Dart (Riverpod / Clean Arch)",
       "HTML5 Semántico & WAI-ARIA",
-      "Framer Motion",
     ],
   },
   {

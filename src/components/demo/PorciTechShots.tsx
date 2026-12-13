@@ -31,10 +31,28 @@ const SHOTS = [
   },
 ];
 
-/** Capturas reales de PorciTech. Cada una abre la imagen a tamaño completo. */
+/** Video y capturas reales de PorciTech. Cada captura abre a tamaño completo. */
 export function PorciTechShots() {
   return (
-    <section aria-label="Capturas de PorciTech" className="mb-10 grid grid-cols-2 items-start gap-4">
+    <section aria-label="Video y capturas de PorciTech" className="mb-10 grid grid-cols-2 items-start gap-4">
+      <figure className="col-span-2">
+        <video
+          controls
+          muted
+          playsInline
+          preload="none"
+          poster="/porcitech/demo-poster.webp"
+          width={1280}
+          height={720}
+          aria-label="Recorrido de un minuto por la plataforma web de PorciTech, con subtítulos en pantalla y sin audio"
+          className="aspect-video h-auto w-full rounded-xl border border-slate-800"
+        >
+          <source src="/porcitech/demo.mp4" type="video/mp4" />
+        </video>
+        <figcaption className="mt-2 font-mono text-[11px] leading-snug text-slate-400">
+          Recorrido por la web en un minuto, sin audio. Datos de demostración.
+        </figcaption>
+      </figure>
       {SHOTS.map((shot) => (
         <figure key={shot.src}>
           <a href={shot.src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-slate-800 transition-colors hover:border-cyan-500/50">

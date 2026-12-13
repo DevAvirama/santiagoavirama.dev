@@ -105,7 +105,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                         {repo.name}
                       </a>
                       {repo.language && (
-                        <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] text-cyan-300">
+                        <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-xs text-cyan-300">
                           {repo.language}
                         </span>
                       )}
@@ -120,7 +120,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                         {repo.topics.map((topic) => (
                           <span
                             key={topic}
-                            className="font-mono text-[11px] text-indigo-400/90"
+                            className="font-mono text-xs text-indigo-400/90"
                           >
                             #{topic}
                           </span>

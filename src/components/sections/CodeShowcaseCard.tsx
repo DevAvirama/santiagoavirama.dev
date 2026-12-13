@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   CpuIcon,
-  ShieldCheckIcon,
   TerminalIcon,
   WorkflowIcon,
 } from "lucide-react";
@@ -71,7 +70,7 @@ export function CodeShowcaseCard() {
                 santiago.config.ts
               </span>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs text-emerald-300">
               <StatusPulse
                 sizeClassName="size-1.5"
                 glowClassName="shadow-[0_0_6px_rgba(52,211,153,0.8)]"
@@ -291,15 +290,11 @@ export function CodeShowcaseCard() {
           </div>
 
           {/* Barra de estado inferior */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-950/80 px-4 py-2.5 font-mono text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-950/80 px-4 py-2.5 font-mono text-xs text-slate-400">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1 text-cyan-400">
                 <TerminalIcon className="size-3" />
                 <span>main*</span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-emerald-400">
-                <ShieldCheckIcon className="size-3" />
-                <span>0 errors</span>
               </span>
             </div>
             <div className="flex items-center gap-3 text-slate-400">

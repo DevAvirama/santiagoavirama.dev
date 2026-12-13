@@ -11,7 +11,7 @@ export function ProjectBrief({ brief }: { brief: ProjectItem["brief"] }) {
     <dl className="space-y-2 text-sm leading-relaxed">
       {ROWS.map(([key, label]) => (
         <div key={key}>
-          <dt className="font-mono text-[11px] tracking-wider text-cyan-400 uppercase">{label}</dt>
+          <dt className="font-mono text-xs tracking-wider text-cyan-400 uppercase">{label}</dt>
           <dd className="text-slate-300">{brief[key]}</dd>
         </div>
       ))}

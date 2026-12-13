@@ -68,14 +68,14 @@ export function FlagshipProjectSection() {
           <div className="relative flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-6 lg:flex-row lg:items-start">
             <div className="min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <Badge className="inline-flex h-auto min-h-6 max-w-full shrink items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-left font-mono text-[11px] leading-snug whitespace-normal break-words text-emerald-300 sm:text-xs">
+                <Badge className="inline-flex h-auto min-h-6 max-w-full shrink items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-left font-mono text-xs leading-snug whitespace-normal break-words text-emerald-300 sm:text-xs">
                   <StatusPulse
                     sizeClassName="size-1.5 shrink-0"
                     glowClassName="shadow-[0_0_6px_rgba(52,211,153,0.9)]"
                   />
                   <span className="min-w-0 break-words">{flagshipProject.status}</span>
                 </Badge>
-                <span className="max-w-full rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] leading-snug break-words text-indigo-300 sm:text-xs">
+                <span className="max-w-full rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 font-mono text-xs leading-snug break-words text-indigo-300 sm:text-xs">
                   Rol: {flagshipProject.role}
                 </span>
               </div>
@@ -128,7 +128,7 @@ export function FlagshipProjectSection() {
             <div className="space-y-6 lg:col-span-5">
               <ProjectBrief brief={flagshipProject.brief} />
               {flagshipProject.mobileAppUrl && (
-                <p className="font-mono text-[11px] leading-relaxed text-slate-400">
+                <p className="font-mono text-xs leading-relaxed text-slate-400">
                   La APK necesita el servidor encendido; se enciende para las demostraciones.
                 </p>
               )}
@@ -148,7 +148,7 @@ export function FlagshipProjectSection() {
                   <TechBadge key={tech}>
                     <Badge
                       variant="outline"
-                      className="border-slate-700/80 bg-slate-950/70 font-mono text-[11px] text-cyan-200"
+                      className="border-slate-700/80 bg-slate-950/70 font-mono text-xs text-cyan-200"
                     >
                       {tech}
                     </Badge>

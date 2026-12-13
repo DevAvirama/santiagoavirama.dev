@@ -74,7 +74,7 @@ function renderInlineLinks(text: string) {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-0.5 break-all font-mono text-[11px] text-cyan-300 underline decoration-cyan-500/40 underline-offset-2 transition-colors hover:text-cyan-200"
+          className="inline-flex items-center gap-0.5 break-all font-mono text-xs text-cyan-300 underline decoration-cyan-500/40 underline-offset-2 transition-colors hover:text-cyan-200"
         >
           <span>{part.replace(/^https?:\/\/(www\.)?/, "")}</span>
           <ArrowUpRightIcon className="size-3 shrink-0" />
@@ -547,7 +547,7 @@ export function PortfolioChatWidget() {
                   <p className="truncate font-mono text-xs font-semibold tracking-tight text-slate-100">
                     rag<span className="text-cyan-400">@</span>santiagoavirama
                   </p>
-                  <p className="truncate font-mono text-[10px] text-slate-400">
+                  <p className="truncate font-mono text-xs text-slate-400">
                     Cloud Run · Gemini RAG · respuestas verificadas
                   </p>
                 </div>
@@ -607,7 +607,7 @@ export function PortfolioChatWidget() {
                   </div>
 
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                    <p className="font-mono text-xs font-medium uppercase tracking-wider text-slate-400">
                       Consultas rápidas sugeridas
                     </p>
                     {SUGGESTED_QUESTIONS.map((q) => (
@@ -637,7 +637,7 @@ export function PortfolioChatWidget() {
                         key={msg.id}
                         className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none ml-8 flex flex-col items-end gap-1"
                       >
-                        <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-500">
+                        <div className="flex items-center gap-1.5 font-mono text-xs text-slate-500">
                           <span>Tú</span>
                           <span>·</span>
                           <span>{msg.timestamp}</span>
@@ -661,7 +661,7 @@ export function PortfolioChatWidget() {
                       key={msg.id}
                       className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none mr-3 flex flex-col items-start gap-1"
                     >
-                      <div className="flex w-full items-center justify-between px-0.5 font-mono text-[10px] text-slate-500">
+                      <div className="flex w-full items-center justify-between px-0.5 font-mono text-xs text-slate-500">
                         <span className="inline-flex items-center gap-1.5 text-cyan-300/90">
                           <SparklesIcon
                             className={`size-3 text-cyan-400 ${
@@ -715,7 +715,7 @@ export function PortfolioChatWidget() {
                                 aria-expanded={isExpanded}
                                 aria-controls={sourcesListId}
                                 onClick={() => toggleSources(msg.id)}
-                                className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium text-cyan-400 transition-colors hover:text-cyan-300"
+                                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300"
                               >
                                 <BookOpenIcon className="size-3" />
                                 <span>
@@ -730,7 +730,7 @@ export function PortfolioChatWidget() {
                               {isExpanded && (
                                 <ul
                                   id={sourcesListId}
-                                  className="mt-2 space-y-1 font-mono text-[10px] text-slate-300"
+                                  className="mt-2 space-y-1 font-mono text-xs text-slate-300"
                                 >
                                   {msg.sources.map((src, idx) => (
                                     <li
@@ -762,7 +762,7 @@ export function PortfolioChatWidget() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none mr-6 flex items-center gap-2.5 rounded-xl border border-cyan-500/25 bg-slate-900/75 px-3.5 py-2.5 font-mono text-[11px] text-cyan-300"
+                  className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none mr-6 flex items-center gap-2.5 rounded-xl border border-cyan-500/25 bg-slate-900/75 px-3.5 py-2.5 font-mono text-xs text-cyan-300"
                 >
                   <Loader2Icon className="size-3.5 shrink-0 animate-spin text-cyan-400" />
                   <span>Consultando índice vectorial en Cloud Run...</span>
@@ -780,7 +780,7 @@ export function PortfolioChatWidget() {
                     <button
                       type="button"
                       onClick={() => void sendQuestion(lastFailedQuestion, false)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-950/60 px-2.5 py-1 font-mono text-[11px] text-amber-200 transition-colors hover:bg-amber-900/60"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-950/60 px-2.5 py-1 font-mono text-xs text-amber-200 transition-colors hover:bg-amber-900/60"
                     >
                       <RotateCcwIcon className="size-3" />
                       <span>Reintentar consulta</span>
@@ -823,7 +823,7 @@ export function PortfolioChatWidget() {
                 </button>
               </div>
               {input.length >= 350 && (
-                <p className="mt-1.5 text-right font-mono text-[10px] text-slate-400">
+                <p className="mt-1.5 text-right font-mono text-xs text-slate-400">
                   {input.length}/500
                 </p>
               )}
@@ -853,7 +853,7 @@ export function PortfolioChatWidget() {
                   <span className="text-xs font-semibold tracking-tight text-white">
                     Pregúntale a mi IA
                   </span>
-                  <span className="mt-0.5 font-mono text-[11px] text-cyan-300 max-lg:hidden">
+                  <span className="mt-0.5 font-mono text-xs text-cyan-300 max-lg:hidden">
                     RAG · Cloud Run
                   </span>
                 </span>

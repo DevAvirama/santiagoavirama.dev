@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { MDXRemoteProps } from "next-mdx-remote/rsc";
+import { ChevronRightIcon } from "lucide-react";
 import { MermaidDiagram } from "@/components/mdx/MermaidDiagram";
 
 function extractTextFromChildren(node: React.ReactNode): string {
@@ -15,11 +16,30 @@ function extractTextFromChildren(node: React.ReactNode): string {
   return "";
 }
 
+export function slugify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
+  Decision: ({ title, open, children }: { title: string; open?: boolean; children?: React.ReactNode }) => (
+    <details open={open} className="group my-3 rounded-2xl border border-slate-800 bg-slate-900/40 px-4">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl py-3 text-base font-semibold text-slate-100 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <ChevronRightIcon className="size-4 shrink-0 text-cyan-400 group-open:rotate-90" />
+        {title}
+      </summary>
+      <div className="pb-1">{children}</div>
+    </details>
+  ),
   h2: ({ children, ...props }: React.ComponentPropsWithoutRef<"h2">) => (
     <div className="mt-12 mb-4 first:mt-0">
       <h2
-        className="border-b border-slate-800/80 pb-3 text-2xl font-bold tracking-tight text-white"
+        id={slugify(extractTextFromChildren(children))}
+        className="scroll-mt-20 border-b border-slate-800/80 pb-3 text-2xl font-bold tracking-tight text-white"
         {...props}
       >
         {children}

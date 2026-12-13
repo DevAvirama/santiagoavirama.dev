@@ -49,7 +49,7 @@ export function PorciTechShots() {
         >
           <source src="/porcitech/demo.mp4" type="video/mp4" />
         </video>
-        <figcaption className="mt-2 font-mono text-[11px] leading-snug text-slate-400">
+        <figcaption className="mt-2 font-mono text-xs leading-snug text-slate-400">
           Recorrido por la web en un minuto, sin audio. Datos de demostración.
         </figcaption>
       </figure>
@@ -65,7 +65,7 @@ export function PorciTechShots() {
               className="h-auto w-full"
             />
           </a>
-          <figcaption className="mt-2 font-mono text-[11px] leading-snug text-slate-400">{shot.caption}</figcaption>
+          <figcaption className="mt-2 font-mono text-xs leading-snug text-slate-400">{shot.caption}</figcaption>
         </figure>
       ))}
     </section>

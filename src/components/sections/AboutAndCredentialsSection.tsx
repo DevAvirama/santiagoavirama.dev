@@ -160,7 +160,7 @@ export function AboutAndCredentialsSection() {
                         <p className="text-xs font-semibold text-white">
                           {course.name}
                         </p>
-                        <p className="font-mono text-[11px] text-slate-400">
+                        <p className="font-mono text-xs text-slate-400">
                           {course.issuer} • {course.date}
                         </p>
                       </div>
@@ -205,14 +205,14 @@ export function AboutAndCredentialsSection() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {cert.status === "verified" ? (
-                            <Badge className="border border-emerald-500/35 bg-emerald-500/15 font-mono text-[11px] text-emerald-300">
+                            <Badge className="border border-emerald-500/35 bg-emerald-500/15 font-mono text-xs text-emerald-300">
                               <CheckCircle2Icon className="mr-1 size-3" />
                               Verificada
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
-                              className="border-amber-500/35 bg-amber-500/15 font-mono text-[11px] text-amber-300"
+                              className="border-amber-500/35 bg-amber-500/15 font-mono text-xs text-amber-300"
                             >
                               <ClockIcon className="mr-1 size-3" />
                               En preparación
@@ -244,16 +244,18 @@ export function AboutAndCredentialsSection() {
                       )}
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-4 max-sm:hidden">
-                      {cert.skills.map((skill) => (
-                        <TechBadge
-                          key={skill}
-                          className="rounded-md border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 font-mono text-[11px] text-slate-200"
-                        >
-                          {skill}
-                        </TechBadge>
-                      ))}
-                    </div>
+                    {cert.status === "verified" && (
+                      <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-4 max-sm:hidden">
+                        {cert.skills.map((skill) => (
+                          <TechBadge
+                            key={skill}
+                            className="rounded-md border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 font-mono text-xs text-slate-200"
+                          >
+                            {skill}
+                          </TechBadge>
+                        ))}
+                      </div>
+                    )}
                   </SpotlightCard>
                 </div>
               ))}

@@ -82,7 +82,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-8 flex max-w-6xl flex-col items-start justify-between gap-2 border-t border-slate-900 pt-6 px-4 font-mono text-[11px] text-slate-400 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div className="mx-auto mt-8 flex max-w-6xl flex-col items-start justify-between gap-2 border-t border-slate-900 pt-6 px-4 font-mono text-xs text-slate-400 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <span>© {currentYear} Santiago Avirama (@DevAvirama). Licencia MIT.</span>
         <span>
           Construido con Next.js App Router, TypeScript estricto & Tailwind CSS v4.

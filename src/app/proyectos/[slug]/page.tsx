@@ -16,10 +16,12 @@ import { Badge } from "@/components/ui/badge";
 import { DocScanDemo } from "@/components/demo/DocScanDemo";
 import { PorciTechFlow } from "@/components/demo/PorciTechFlow";
 import { PorciTechShots } from "@/components/demo/PorciTechShots";
-import { mdxComponents } from "@/components/mdx/MdxComponents";
+import { ProjectBrief } from "@/components/sections/ProjectBrief";
+import { mdxComponents, slugify } from "@/components/mdx/MdxComponents";
 import { TechBadge } from "@/components/motion/TechBadge";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CONTACT } from "@/data/contact";
+import { flagshipProject } from "@/data/projects";
 import { getAllProjectSlugs, getProjectBySlug } from "@/lib/mdx";
 
 interface ProjectCaseStudyPageProps {
@@ -95,6 +97,91 @@ export default async function ProjectCaseStudyPage({
     })),
   };
 
+  const isFlagship = slug === "porcitech";
+  const tableOfContents = [
+    { id: "como-funciona", label: "Cómo funciona" },
+    { id: "la-app", label: "La app" },
+    ...[...content.matchAll(/^## (.+)$/gm)].map((match) => ({
+      id: slugify(match[1] ?? ""),
+      label: (match[1] ?? "").replace(/\s*\(.*\)$/, ""),
+    })),
+    { id: "codigo", label: "Código y descargas" },
+  ];
+
+  // En PorciTech va al final; en los demás casos, en la cabecera.
+  const resources = (
+    <>
+            {frontmatter.stack.length > 0 && (
+              <div className="relative mt-6 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-5">
+                {frontmatter.stack.map((tech) => (
+                  <TechBadge key={tech}>
+                    <Badge
+                      variant="outline"
+                      className="border-slate-700/80 bg-slate-950/80 font-mono text-xs text-cyan-200 transition-colors duration-200 hover:border-emerald-500/40"
+                    >
+                      {tech}
+                    </Badge>
+                  </TechBadge>
+                ))}
+              </div>
+            )}
+
+            {(frontmatter.liveUrl || frontmatter.mobileAppUrl) && (
+              <div className="relative mt-6 flex flex-wrap gap-3 border-t border-slate-800/80 pt-5">
+                {frontmatter.liveUrl && (
+                  <a
+                    href={frontmatter.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 transition hover:brightness-110"
+                  >
+                    <GlobeIcon className="size-4" />
+                    <span>Abrir Plataforma en Producción</span>
+                    <ArrowUpRightIcon className="size-3.5" />
+                  </a>
+                )}
+
+                {frontmatter.mobileAppUrl && (
+                  <a
+                    href={frontmatter.mobileAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white"
+                  >
+                    <DownloadIcon className="size-4" />
+                    <span>Descargar App Móvil (APK)</span>
+                    <ArrowUpRightIcon className="size-3.5" />
+                  </a>
+                )}
+                {frontmatter.mobileAppUrl && (
+                  <p className="basis-full font-mono text-xs text-slate-400">
+                    La APK necesita el servidor encendido. La plataforma web y el servidor se encienden para demostraciones a solicitud.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {frontmatter.repos.length > 0 && (
+              <div className="relative mt-5 flex flex-wrap gap-2.5 border-t border-slate-800/80 pt-5">
+                {frontmatter.repos.map((repo) => (
+                  <a
+                    key={repo.url}
+                    data-track="repo"
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex max-lg:min-h-11 items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/85 px-3 py-1.5 font-mono text-xs font-medium text-cyan-400 transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
+                  >
+                    <Code2Icon className="size-3.5" />
+                    <span>{repo.label}</span>
+                    <ArrowUpRightIcon className="size-3.5" />
+                  </a>
+                ))}
+              </div>
+            )}
+    </>
+  );
+
   return (
     <article className="py-12 sm:py-16">
       <JsonLd data={caseStudyStructuredData} />
@@ -143,79 +230,34 @@ export default async function ProjectCaseStudyPage({
               </h1>
             </div>
 
-            {frontmatter.summary && (
+            {!isFlagship && frontmatter.summary && (
               <p className="relative mt-4 text-base leading-relaxed text-slate-300">
                 {frontmatter.summary}
               </p>
             )}
 
-            {frontmatter.stack.length > 0 && (
-              <div className="relative mt-6 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-5">
-                {frontmatter.stack.map((tech) => (
-                  <TechBadge key={tech}>
-                    <Badge
-                      variant="outline"
-                      className="border-slate-700/80 bg-slate-950/80 font-mono text-[11px] text-cyan-200 transition-colors duration-200 hover:border-emerald-500/40"
-                    >
-                      {tech}
-                    </Badge>
-                  </TechBadge>
-                ))}
-              </div>
-            )}
-
-            {(frontmatter.liveUrl || frontmatter.mobileAppUrl) && (
-              <div className="relative mt-6 flex flex-wrap gap-3 border-t border-slate-800/80 pt-5">
-                {frontmatter.liveUrl && (
-                  <a
-                    href={frontmatter.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 transition hover:brightness-110"
-                  >
-                    <GlobeIcon className="size-4" />
-                    <span>Abrir Plataforma en Producción</span>
-                    <ArrowUpRightIcon className="size-3.5" />
-                  </a>
-                )}
-
-                {frontmatter.mobileAppUrl && (
-                  <a
-                    href={frontmatter.mobileAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white"
-                  >
-                    <DownloadIcon className="size-4" />
-                    <span>Descargar App Móvil (APK)</span>
-                    <ArrowUpRightIcon className="size-3.5" />
-                  </a>
-                )}
-                {frontmatter.mobileAppUrl && (
-                  <p className="basis-full font-mono text-[11px] text-slate-400">
-                    La APK necesita el servidor encendido; se enciende para las demostraciones.
-                  </p>
-                )}
-              </div>
-            )}
-
-            {frontmatter.repos.length > 0 && (
-              <div className="relative mt-5 flex flex-wrap gap-2.5 border-t border-slate-800/80 pt-5">
-                {frontmatter.repos.map((repo) => (
-                  <a
-                    key={repo.url}
-                    data-track="repo"
-                    href={repo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex max-lg:min-h-11 items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/85 px-3 py-1.5 font-mono text-xs font-medium text-cyan-400 transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
-                  >
-                    <Code2Icon className="size-3.5" />
-                    <span>{repo.label}</span>
-                    <ArrowUpRightIcon className="size-3.5" />
-                  </a>
-                ))}
-              </div>
+            {isFlagship ? (
+              <>
+                <div className="relative mt-6 border-t border-slate-800/80 pt-5">
+                  <ProjectBrief brief={flagshipProject.brief} />
+                </div>
+                <nav aria-label="En esta página" className="relative mt-6 border-t border-slate-800/80 pt-4">
+                  <ul className="flex flex-wrap gap-x-5 font-mono text-xs">
+                    {tableOfContents.map((entry) => (
+                      <li key={entry.id}>
+                        <a
+                          href={`#${entry.id}`}
+                          className="inline-flex min-h-8 max-lg:min-h-11 items-center text-cyan-400 hover:text-emerald-300 hover:underline"
+                        >
+                          {entry.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </>
+            ) : (
+              resources
             )}
           </header>
         </div>
@@ -223,14 +265,27 @@ export default async function ProjectCaseStudyPage({
         {slug === "doc-scan" && <DocScanDemo />}
         {slug === "porcitech" && (
           <>
-            <PorciTechFlow />
-            <PorciTechShots />
+            <div id="como-funciona" className="scroll-mt-20">
+              <PorciTechFlow />
+            </div>
+            <div id="la-app" className="scroll-mt-20">
+              <PorciTechShots />
+            </div>
           </>
         )}
 
         <div className="max-w-none">
           <MDXRemote source={content} components={mdxComponents} />
         </div>
+
+        {isFlagship && (
+          <section id="codigo" aria-labelledby="codigo-titulo" className="glass-card mt-12 scroll-mt-20 rounded-3xl p-6 sm:p-8">
+            <h2 id="codigo-titulo" className="text-2xl font-bold tracking-tight text-white">
+              Código, descargas y stack
+            </h2>
+            {resources}
+          </section>
+        )}
 
         <div>
           <footer className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-slate-800/80 pt-8 sm:flex-row sm:items-center">

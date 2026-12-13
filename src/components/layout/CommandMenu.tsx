@@ -87,7 +87,7 @@ export function CommandMenu() {
         <MenuIcon className="size-5 text-cyan-400 lg:hidden" />
         <SearchIcon className="max-lg:hidden size-3.5 text-cyan-400 transition-transform group-hover:scale-105" />
         <span className="hidden font-mono sm:inline-block">Comandos...</span>
-        <kbd className="pointer-events-none max-lg:hidden inline-flex h-5 items-center gap-0.5 rounded border border-slate-700/80 bg-slate-950/90 px-1.5 font-mono text-[10px] font-medium text-cyan-300">
+        <kbd className="pointer-events-none max-lg:hidden inline-flex h-5 items-center gap-0.5 rounded border border-slate-700/80 bg-slate-950/90 px-1.5 font-mono text-xs font-medium text-cyan-300">
           <span className="text-xs">⌘</span>K
         </kbd>
       </button>

@@ -42,7 +42,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                         </span>
                         <Badge
                           variant="outline"
-                          className={`h-auto min-h-6 max-w-full shrink rounded-2xl px-2.5 py-1 text-left font-mono text-[11px] leading-snug whitespace-normal break-words sm:text-xs ${
+                          className={`h-auto min-h-6 max-w-full shrink rounded-2xl px-2.5 py-1 text-left font-mono text-xs leading-snug whitespace-normal break-words sm:text-xs ${
                             project.tier === "client"
                               ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-300"
                               : "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
@@ -51,7 +51,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                           {project.status}
                         </Badge>
                       </div>
-                      <span className="font-mono text-[11px] leading-snug break-words text-slate-400 sm:text-xs">
+                      <span className="font-mono text-xs leading-snug break-words text-slate-400 sm:text-xs">
                         {project.role}
                       </span>
                     </div>
@@ -78,7 +78,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                       {project.stack.map((tech, idx) => (
                         <TechBadge
                           key={tech}
-                          className={`rounded-md border px-2 py-0.5 font-mono text-[11px] ${
+                          className={`rounded-md border px-2 py-0.5 font-mono text-xs ${
                             idx % 3 === 0
                               ? "border-cyan-500/25 bg-cyan-500/10 text-cyan-200"
                               : idx % 3 === 1
@@ -116,7 +116,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                           <ArrowUpRightIcon className="size-3.5" />
                         </a>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-1 font-mono text-[11px] text-slate-400">
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-1 font-mono text-xs text-slate-400">
                           <LockIcon className="size-3 text-slate-500" />
                           <span>Repositorio Institucional CTPI SENA</span>
                         </span>
@@ -150,7 +150,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                       )}
                     </div>
                     {project.note && (
-                      <p className="font-mono text-[11px] text-slate-400">{project.note}</p>
+                      <p className="font-mono text-xs text-slate-400">{project.note}</p>
                     )}
                   </div>
                 </SpotlightCard>

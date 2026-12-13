@@ -116,7 +116,7 @@ export function TechStackSection() {
                     {layer.items.map((item) => (
                       <TechBadge
                         key={item}
-                        className={`rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 font-mono text-[11px] text-slate-200 transition-colors ${visuals.pillHover}`}
+                        className={`rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 font-mono text-xs text-slate-200 transition-colors ${visuals.pillHover}`}
                       >
                         {item}
                       </TechBadge>

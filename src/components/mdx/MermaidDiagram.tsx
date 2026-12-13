@@ -13,13 +13,24 @@ function loadMermaid() {
   mermaidPromise ??= import("mermaid").then(({ default: mermaid }) => {
     mermaid.initialize({
       startOnLoad: false,
-      theme: "dark",
-      // Fondo de etiquetas más oscuro: contraste AA con el texto del tema.
+      theme: "base",
+      // Sin las sombras ni los bordes degradados grises del estilo por defecto.
+      look: "classic",
+      // Paleta de DESIGN.md: superficies azul noche, bordes cian y líneas índigo.
       themeVariables: {
-        edgeLabelBackground: "#1e293b",
-        mainBkg: "#1e293b",
-        clusterBkg: "#0f172a",
+        darkMode: true,
+        background: "#020617",
+        primaryColor: "#0f172a",
+        primaryTextColor: "#f8fafc",
+        primaryBorderColor: "#38bdf8",
+        secondaryColor: "#090e1f",
+        tertiaryColor: "#090e1f",
+        lineColor: "#818cf8",
+        textColor: "#e2e8f0",
+        titleColor: "#38bdf8",
+        clusterBkg: "#090e1f",
         clusterBorder: "#334155",
+        edgeLabelBackground: "#0f172a",
       },
     });
     return mermaid;

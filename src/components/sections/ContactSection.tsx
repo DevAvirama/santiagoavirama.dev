@@ -63,7 +63,7 @@ export function ContactSection() {
 
             <div className="flex flex-col gap-3.5 lg:col-span-5">
               <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-800/90 bg-slate-950/85 p-5 shadow-inner">
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-xs text-slate-400">
                   Correo electrónico directo:
                 </span>
                 <div className="flex flex-wrap items-center justify-between gap-2">

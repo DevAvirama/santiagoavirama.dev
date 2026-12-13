@@ -30,7 +30,7 @@ Integrar un asistente técnico conversacional en un portafolio profesional suele
 
 **portafolio-rag-api** se diseñó aplicando criterio **KISS / YAGNI** y **FinOps serverless**:
 
-1. **Costo mínimo y escalable a cero:** Para un corpus técnico curado (32 fragmentos semánticos), el índice precalculado con vectores de `768` dimensiones ocupa ~360 KB en JSON. Cargarlo en RAM durante el `lifespan` de FastAPI permite resolver la búsqueda por similitud coseno en **menos de 1 milisegundo** con NumPy. El servicio puede escalar a `0` instancias; mientras lo cubren los créditos de GCP mantiene `1` instancia mínima para evitar que el arranque en frío supere el timeout del chat.
+1. **Costo mínimo y escalable a cero:** Para un corpus técnico curado (unos 30 fragmentos semánticos), el índice precalculado con vectores de `768` dimensiones ocupa ~350 KB en JSON. Cargarlo en RAM durante el `lifespan` de FastAPI permite resolver la búsqueda por similitud coseno en **menos de 1 milisegundo** con NumPy. El servicio puede escalar a `0` instancias; mientras lo cubren los créditos de GCP mantiene `1` instancia mínima para evitar que el arranque en frío supere el timeout del chat.
 2. **Respuestas auditables sin alucinaciones:** Cada respuesta exige evidencia explícita del corpus mediante umbral vectorial calibrado, aislamiento JSON contra *prompt injection* y validación con *Structured Outputs* de Pydantic que filtra únicamente los fragmentos realmente citados.
 
 ## Arquitectura Serverless en Google Cloud Platform
@@ -44,7 +44,7 @@ flowchart TD
         MD["Corpus Técnico Curado<br/>(corpus/*.md)"]
         IDX["build_index.py<br/>(Ficha YAML + Chunking <= 1800 chars)"]
         EMB_OFF["Gemini Embedding API<br/>(RETRIEVAL_DOCUMENT · 768d)"]
-        JSON[("data/index.json<br/>(~360 KB · 32 chunks)")]
+        JSON[("data/index.json<br/>(~350 KB · 31 chunks)")]
         MD --> IDX --> EMB_OFF --> JSON
     end
 

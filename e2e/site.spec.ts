@@ -148,3 +148,21 @@ test("con movimiento reducido no se oculta ni se anima nada", async ({ page }) =
   const running = await page.evaluate(() => document.getAnimations().length);
   expect(running).toBe(0);
 });
+
+test("con animaciones, el chat y el menú abren, cierran y devuelven el foco", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+
+  const trigger = page.getByRole("button", { name: /Pregúntale a mi IA/ });
+  const panel = page.getByRole("region", { name: "Asistente técnico del portafolio" });
+  await trigger.click();
+  await expect(panel.locator("input")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  await page.getByRole("button", { name: /abrir el menú/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

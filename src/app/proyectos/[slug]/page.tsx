@@ -18,6 +18,7 @@ import { PorciTechFlow } from "@/components/demo/PorciTechFlow";
 import { PorciTechShots } from "@/components/demo/PorciTechShots";
 import { ProjectBrief } from "@/components/sections/ProjectBrief";
 import { mdxComponents, slugify } from "@/components/mdx/MdxComponents";
+import { Reveal } from "@/components/motion/Reveal";
 import { TechBadge } from "@/components/motion/TechBadge";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CONTACT } from "@/data/contact";
@@ -112,7 +113,7 @@ export default async function ProjectCaseStudyPage({
   const resources = (
     <>
             {frontmatter.stack.length > 0 && (
-              <div className="relative mt-6 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-5">
+              <div style={{ "--enter-delay": "240ms" } as React.CSSProperties} className="enter relative mt-6 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-5">
                 {frontmatter.stack.map((tech) => (
                   <TechBadge key={tech}>
                     <Badge
@@ -127,7 +128,7 @@ export default async function ProjectCaseStudyPage({
             )}
 
             {(frontmatter.liveUrl || frontmatter.mobileAppUrl) && (
-              <div className="relative mt-6 flex flex-wrap gap-3 border-t border-slate-800/80 pt-5">
+              <div style={{ "--enter-delay": "300ms" } as React.CSSProperties} className="enter relative mt-6 flex flex-wrap gap-3 border-t border-slate-800/80 pt-5">
                 {frontmatter.liveUrl && (
                   <a
                     href={frontmatter.liveUrl}
@@ -162,7 +163,7 @@ export default async function ProjectCaseStudyPage({
             )}
 
             {frontmatter.repos.length > 0 && (
-              <div className="relative mt-5 flex flex-wrap gap-2.5 border-t border-slate-800/80 pt-5">
+              <div style={{ "--enter-delay": "360ms" } as React.CSSProperties} className="enter relative mt-5 flex flex-wrap gap-2.5 border-t border-slate-800/80 pt-5">
                 {frontmatter.repos.map((repo) => (
                   <a
                     key={repo.url}
@@ -187,7 +188,7 @@ export default async function ProjectCaseStudyPage({
       <JsonLd data={caseStudyStructuredData} />
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div>
-          <div className="mb-8">
+          <div style={{ "--enter-delay": "0ms" } as React.CSSProperties} className="enter mb-8">
             <Link
               href="/"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2 max-lg:min-h-11 font-mono text-xs text-slate-200 backdrop-blur-md transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
@@ -203,7 +204,7 @@ export default async function ProjectCaseStudyPage({
               className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-cyan-500/20 via-indigo-500/15 to-transparent blur-3xl"
             />
 
-            <div className="relative mb-4 flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400">
+            <div style={{ "--enter-delay": "60ms" } as React.CSSProperties} className="enter relative mb-4 flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-1 text-cyan-300">
                 <TerminalIcon className="size-3.5" />
                 <span>Caso de Estudio de Ingeniería</span>
@@ -224,14 +225,14 @@ export default async function ProjectCaseStudyPage({
               )}
             </div>
 
-            <div>
+            <div style={{ "--enter-delay": "120ms" } as React.CSSProperties} className="enter-slide">
               <h1 className="relative text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
                 {frontmatter.title}
               </h1>
             </div>
 
             {!isFlagship && frontmatter.summary && (
-              <p className="relative mt-4 text-base leading-relaxed text-slate-300">
+              <p style={{ "--enter-delay": "180ms" } as React.CSSProperties} className="enter-slide relative mt-4 text-base leading-relaxed text-slate-300">
                 {frontmatter.summary}
               </p>
             )}
@@ -287,7 +288,7 @@ export default async function ProjectCaseStudyPage({
           </section>
         )}
 
-        <div>
+        <Reveal>
           <footer className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-slate-800/80 pt-8 sm:flex-row sm:items-center">
             <Link
               href="/"
@@ -305,7 +306,7 @@ export default async function ProjectCaseStudyPage({
               <ArrowUpRightIcon className="size-3.5" />
             </Link>
           </footer>
-        </div>
+        </Reveal>
       </div>
     </article>
   );

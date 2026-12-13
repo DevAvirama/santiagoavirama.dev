@@ -34,14 +34,14 @@ export function HeroSection() {
             transform (fade={false}) para quedar 100% visibles desde el SSR.
           */}
           <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-cyan-500/30 bg-slate-900/90 px-3.5 py-1.5 font-mono text-xs leading-snug text-cyan-200 sm:rounded-full sm:bg-slate-900/70 md:backdrop-blur-md">
+            <div style={{ "--enter-delay": "50ms", "--enter-y": "10px" } as React.CSSProperties} className="enter inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-cyan-500/30 bg-slate-900/90 px-3.5 py-1.5 font-mono text-xs leading-snug text-cyan-200 sm:rounded-full sm:bg-slate-900/70 md:backdrop-blur-md">
               <StatusPulse />
               <span className="min-w-0 break-words">
                 Disponible para empleo o contrato de aprendizaje (SENA 2027-1)
               </span>
             </div>
 
-            <div className="space-y-3">
+            <div style={{ "--enter-delay": "110ms" } as React.CSSProperties} className="enter-slide space-y-3">
               <h1
                 id="hero-heading"
                 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
@@ -57,7 +57,7 @@ export function HeroSection() {
               </p>
             </div>
 
-            <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p style={{ "--enter-delay": "170ms" } as React.CSSProperties} className="enter-slide max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
               Mi proyecto principal es{" "}
               <a href="#porcitech" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
                 PorciTech
@@ -68,7 +68,7 @@ export function HeroSection() {
             </p>
 
             {/* Un solo llamado principal; CV y perfiles como secundarios */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div style={{ "--enter-delay": "230ms" } as React.CSSProperties} className="enter flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="#contacto"
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-6 text-sm font-semibold text-slate-950 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
@@ -93,7 +93,7 @@ export function HeroSection() {
               </a>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-300 sm:grid-cols-3">
+            <div style={{ "--enter-delay": "290ms" } as React.CSSProperties} className="enter grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-300 sm:grid-cols-3">
               <div className="flex items-center gap-2 font-mono">
                 <TerminalIcon className="size-4 shrink-0 text-emerald-400" />
                 <span>Arquitectura Hexagonal &amp; Clean Code</span>

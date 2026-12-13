@@ -30,6 +30,22 @@ function toDomId(tab: TabId): string {
 export function CodeShowcaseCard() {
   const [activeTab, setActiveTab] = React.useState<TabId>("stack.ts");
 
+  const tabListRef = React.useRef<HTMLDivElement>(null);
+  const [underline, setUnderline] = React.useState<{ x: number; width: number } | null>(null);
+
+  // El subrayado se desliza hasta la pestaña activa.
+  React.useEffect(() => {
+    const list = tabListRef.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!list || !tab) return;
+    const observer = new ResizeObserver(() => {
+      setUnderline({ x: tab.offsetLeft, width: tab.offsetWidth });
+    });
+    observer.observe(list);
+    observer.observe(tab);
+    return () => observer.disconnect();
+  }, [activeTab]);
+
   const panelProps = (tab: TabId) => {
     const isActive = activeTab === tab;
     return {
@@ -38,19 +54,25 @@ export function CodeShowcaseCard() {
       "aria-labelledby": `tab-${toDomId(tab)}`,
       "aria-hidden": !isActive,
       inert: !isActive,
-      className: `space-y-1.5 [grid-area:1/1] ${isActive ? "" : "invisible"}`,
+      className: `space-y-1.5 [grid-area:1/1] transition-[opacity,translate,visibility] duration-350 motion-reduce:transition-none ${
+        isActive ? "" : "invisible opacity-0 motion-safe:translate-y-1.5"
+      }`,
     } as const;
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-      <div className="relative">
+    <div
+      style={{ "--enter-delay": "200ms", "--enter-time": "550ms" } as React.CSSProperties}
+      className="enter relative mx-auto w-full max-w-xl lg:max-w-none"
+    >
+      <div className="group/code relative">
         {/* Halo trasero */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-cyan-500/20 via-indigo-500/20 to-emerald-500/15 opacity-70 blur-2xl"
+          className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-cyan-500/20 via-indigo-500/20 to-emerald-500/15 opacity-70 blur-2xl transition-opacity duration-350 group-hover/code:opacity-100"
         />
 
+        <div className="relative transition-[translate] duration-350 motion-safe:group-hover/code:-translate-y-[3px]">
         <div
           className="glass-card relative overflow-hidden border border-slate-700/70 bg-slate-900/75 shadow-2xl shadow-slate-950/90"
         >
@@ -81,9 +103,10 @@ export function CodeShowcaseCard() {
 
           {/* Pestañas interactivas */}
           <div
+            ref={tabListRef}
             role="tablist"
             aria-label="Configuración de ingeniería de Santiago Avirama"
-            className="flex overflow-x-auto border-b border-slate-800/80 bg-slate-950/50 px-2 pt-1.5 font-mono text-xs"
+            className="relative flex overflow-x-auto border-b border-slate-800/80 bg-slate-950/50 px-2 pt-1.5 font-mono text-xs"
           >
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -103,18 +126,27 @@ export function CodeShowcaseCard() {
                   }`}
                 >
                   <span>{tab.label}</span>
-                  {isActive && (
-                      <span
-                      className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-cyan-400 to-indigo-400"
-                    />
+                  {isActive && !underline && (
+                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-cyan-400 to-indigo-400" />
                   )}
                 </button>
               );
             })}
+            {underline && (
+              <span
+                aria-hidden="true"
+                style={{ translate: `${underline.x}px`, width: underline.width }}
+                className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-cyan-400 to-indigo-400 transition-[translate,width] duration-350 motion-reduce:transition-none"
+              />
+            )}
           </div>
 
           {/* Cuerpo de código con resaltado de sintaxis */}
           <div className="relative overflow-x-auto p-5 font-mono text-xs leading-relaxed sm:text-[13px]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-cyan-400/[0.04] via-transparent to-indigo-400/[0.05] opacity-0 transition-opacity duration-350 group-hover/code:opacity-100"
+            />
             {/* Todas las pestañas se renderizan en el SSR (indexables) y se
                 apilan en la misma celda de grid para un crossfade sin saltos. */}
             <div className="relative grid">
@@ -308,6 +340,7 @@ export function CodeShowcaseCard() {
               </span>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>

@@ -29,7 +29,7 @@ function Command({
   )
 }
 
-/** Paleta de comandos. Sin animación: es una acción de teclado frecuente. */
+/** Paleta de comandos con apertura y cierre en CSS (Base UI espera la salida). */
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
@@ -51,12 +51,15 @@ function CommandDialog({
       <DialogPrimitive.Portal data-slot="dialog-portal">
         <DialogPrimitive.Backdrop
           data-slot="dialog-overlay"
-          className="fixed inset-0 isolate z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs"
+          className="fixed inset-0 isolate z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs transition-opacity duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-starting-style:opacity-0 data-ending-style:opacity-0"
         />
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
             "fixed top-1/3 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-hidden rounded-xl! bg-popover p-0 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm",
+            "transition-[opacity,translate,scale] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            "data-starting-style:-translate-y-1.5 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
+            "data-ending-style:-translate-y-1 data-ending-style:scale-[0.97] data-ending-style:opacity-0",
             className
           )}
         >

@@ -1,4 +1,5 @@
 import { CursorSpotlight } from "@/components/motion/CursorSpotlight";
+import { ScrollLinked } from "@/components/motion/ScrollLinked";
 
 interface RailCoordinate {
   id: string;
@@ -34,11 +35,14 @@ export function GlobalBackdrop() {
 
       <CursorSpotlight />
 
-      <div className="absolute top-[14%] -left-40 hidden h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.055)_0%,transparent_70%)] md:block" />
-      <div className="absolute top-[48%] -right-40 hidden h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.055)_0%,transparent_70%)] md:block" />
+      <ScrollLinked className="orb-left absolute top-[14%] -left-40 hidden h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.055)_0%,transparent_70%)] md:block" />
+      <ScrollLinked className="orb-right absolute top-[48%] -right-40 hidden h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.055)_0%,transparent_70%)] md:block" />
 
       {/* 3. Rieles arquitectónicos decorativos en el fondo fijo (Desktop xl+) */}
       <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-full max-w-7xl -translate-x-1/2 border-x border-slate-800/45 xl:block">
+        {/* Progreso de lectura en el riel izquierdo */}
+        <ScrollLinked className="rail-progress absolute top-0 bottom-0 -left-px w-[1.5px] origin-top bg-gradient-to-b from-emerald-400/60 via-emerald-500/40 to-cyan-400/50 shadow-[0_0_8px_rgba(16,185,129,0.45)]" />
+
         {/* Marcas de intersección (+) y ticks horizontales */}
         {RAIL_TICKS.map((top) => (
           <div key={top} style={{ top }} className="absolute inset-x-0">

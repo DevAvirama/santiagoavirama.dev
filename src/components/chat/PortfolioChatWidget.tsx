@@ -158,9 +158,7 @@ function FormattedAssistantText({
       {blocks.map((block, idx) => {
         const isLastBlock = idx === blocks.length - 1;
         return block.type === "paragraph" ? (
-          <p
-            key={idx}
-          >
+          <p key={idx} className="stream-in">
             {renderInlineLinks(block.text)}
             {isStreaming && isLastBlock && <StreamingCursor />}
           </p>
@@ -172,7 +170,7 @@ function FormattedAssistantText({
               return (
                 <li
                   key={itemIdx}
-                  className="flex items-start gap-2"
+                  className="stream-in flex items-start gap-2"
                 >
                   <span
                     aria-hidden="true"
@@ -290,6 +288,24 @@ export function PortfolioChatWidget() {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
 
+  // `open` es lo que pidió la persona; `shown`, lo que está en pantalla. Entre
+  // ambos ocurre la animación de salida del elemento anterior.
+  const [shown, setShown] = useState(false);
+  const [hasClosed, setHasClosed] = useState(false);
+  const leaving = open !== shown;
+
+  useEffect(() => {
+    if (open === shown) return;
+    const timer = window.setTimeout(
+      () => {
+        setShown(open);
+        if (!open) setHasClosed(true);
+      },
+      prefersReducedMotion ? 0 : 170,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, shown, prefersReducedMotion]);
+
   const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
     const container = messagesContainerRef.current;
     if (!container) return;
@@ -301,7 +317,7 @@ export function PortfolioChatWidget() {
 
   // Gestión de foco accesible al abrir y cerrar el panel
   useEffect(() => {
-    if (open) {
+    if (shown) {
       wasOpenRef.current = true;
       const frame = window.requestAnimationFrame(() => {
         inputRef.current?.focus();
@@ -315,13 +331,13 @@ export function PortfolioChatWidget() {
       });
       return () => window.cancelAnimationFrame(frame);
     }
-  }, [open]);
+  }, [shown]);
 
   useEffect(() => {
-    if (open) {
+    if (shown) {
       scrollToBottom("smooth");
     }
-  }, [messages.length, loading, error, open]);
+  }, [messages.length, loading, error, shown]);
 
   // Abortar únicamente al desmontar el componente completo
   useEffect(() => {
@@ -518,14 +534,15 @@ export function PortfolioChatWidget() {
   return (
     <div
       className={`fixed right-3 bottom-3 z-50 max-w-[calc(100vw-1.5rem)] sm:right-6 sm:bottom-6 sm:max-w-[calc(100vw-3rem)] ${
-        open ? "" : "max-lg:top-2.5 max-lg:right-[4.25rem] max-lg:bottom-auto max-lg:z-[45]"
+        shown ? "" : "max-lg:top-2.5 max-lg:right-[4.25rem] max-lg:bottom-auto max-lg:z-[45]"
       }`}
     >
-        {open ? (
+        {shown ? (
           <section
+            data-leaving={leaving || undefined}
             key="rag-panel"
             aria-label="Asistente técnico del portafolio"
-            className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none relative flex h-[min(36rem,calc(100dvh-1.5rem))] max-h-[calc(100dvh-1.5rem)] w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl sm:h-[min(36rem,calc(100dvh-3rem))] sm:max-h-[calc(100dvh-3rem)] sm:w-[min(27rem,calc(100vw-3rem))]"
+            className="chat-panel relative flex h-[min(36rem,calc(100dvh-1.5rem))] max-h-[calc(100dvh-1.5rem)] w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl sm:h-[min(36rem,calc(100dvh-3rem))] sm:max-h-[calc(100dvh-3rem)] sm:w-[min(27rem,calc(100vw-3rem))]"
           >
             {/* Línea de acento luminoso superior */}
             <div
@@ -708,7 +725,7 @@ export function PortfolioChatWidget() {
                           msg.sources &&
                           msg.sources.length > 0 && (
                             <div
-                              className="animate-in fade-in duration-200 border-t border-slate-800/90 pt-2"
+                              className="animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none border-t border-slate-800/90 pt-2"
                             >
                               <button
                                 type="button"
@@ -832,7 +849,9 @@ export function PortfolioChatWidget() {
         ) : (
           <div
             key="rag-trigger"
-            className="relative"
+            data-leaving={leaving || undefined}
+            data-returning={hasClosed || undefined}
+            className="chat-trigger relative"
           >
             {/* Halo exterior luminoso */}
             <span
@@ -858,6 +877,10 @@ export function PortfolioChatWidget() {
                   </span>
                 </span>
                 <span className="relative ml-0.5 flex size-2">
+                  <span
+                    aria-hidden="true"
+                    className="absolute hidden h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:inline-flex motion-safe:animate-ping"
+                  />
                   <span
                     aria-hidden="true"
                     className="relative inline-flex size-2 rounded-full bg-emerald-400"

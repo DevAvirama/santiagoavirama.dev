@@ -91,7 +91,7 @@ export function AboutAndCredentialsSection() {
                   {/* Barra de acento lateral luminosa */}
                   <span
                     aria-hidden="true"
-                    className={`absolute top-4 bottom-4 left-0 w-1 rounded-r-full bg-gradient-to-b ${pillar.accentBar} shadow-[0_0_12px_rgba(34,211,238,0.5)]`}
+                    className={`absolute top-4 bottom-4 left-0 w-1 rounded-r-full bg-gradient-to-b ${pillar.accentBar}`}
                   />
                   <div
                     className={`mb-3 inline-flex size-9 items-center justify-center rounded-xl border ${pillar.iconColor}`}
@@ -204,7 +204,7 @@ export function AboutAndCredentialsSection() {
                       aria-hidden="true"
                       className={`absolute top-5 bottom-5 left-0 w-1 rounded-r-full ${
                         cert.status === "verified"
-                          ? "bg-gradient-to-b from-emerald-400 to-cyan-400 shadow-[0_0_12px_rgba(16,185,129,0.5)]"
+                          ? "bg-gradient-to-b from-emerald-400 to-cyan-400"
                           : "bg-gradient-to-b from-amber-400 to-indigo-400"
                       }`}
                     />
@@ -213,7 +213,7 @@ export function AboutAndCredentialsSection() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {cert.status === "verified" ? (
-                            <Badge className="border border-emerald-500/35 bg-emerald-500/15 font-mono text-[11px] text-emerald-300 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)]">
+                            <Badge className="border border-emerald-500/35 bg-emerald-500/15 font-mono text-[11px] text-emerald-300">
                               <CheckCircle2Icon className="mr-1 size-3" />
                               Verificada
                             </Badge>

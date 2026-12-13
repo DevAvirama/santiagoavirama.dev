@@ -17,7 +17,7 @@ function getLayerVisuals(id: string) {
   if (id.includes("frontend") || id.includes("client")) {
     return {
       icon: GlobeIcon,
-      aura: "border-cyan-500/35 bg-cyan-500/15 text-cyan-400 shadow-[0_0_20px_-4px_rgba(34,211,238,0.45)]",
+      aura: "border-cyan-500/35 bg-cyan-500/15 text-cyan-400",
       pillHover: "hover:border-cyan-400/50 hover:text-cyan-200",
       glow: "cyan" as const,
     };
@@ -25,7 +25,7 @@ function getLayerVisuals(id: string) {
   if (id.includes("backend") || id.includes("api")) {
     return {
       icon: ServerIcon,
-      aura: "border-indigo-500/35 bg-indigo-500/15 text-indigo-400 shadow-[0_0_20px_-4px_rgba(129,140,248,0.45)]",
+      aura: "border-indigo-500/35 bg-indigo-500/15 text-indigo-400",
       pillHover: "hover:border-indigo-400/50 hover:text-indigo-200",
       glow: "indigo" as const,
     };
@@ -33,7 +33,7 @@ function getLayerVisuals(id: string) {
   if (id.includes("data") || id.includes("db")) {
     return {
       icon: DatabaseIcon,
-      aura: "border-cyan-500/35 bg-cyan-500/15 text-cyan-300 shadow-[0_0_20px_-4px_rgba(34,211,238,0.4)]",
+      aura: "border-cyan-500/35 bg-cyan-500/15 text-cyan-300",
       pillHover: "hover:border-cyan-400/50 hover:text-cyan-200",
       glow: "cyan" as const,
     };
@@ -41,7 +41,7 @@ function getLayerVisuals(id: string) {
   if (id.includes("ai") || id.includes("vision") || id.includes("cv")) {
     return {
       icon: CpuIcon,
-      aura: "border-indigo-500/35 bg-indigo-500/15 text-indigo-300 shadow-[0_0_20px_-4px_rgba(129,140,248,0.4)]",
+      aura: "border-indigo-500/35 bg-indigo-500/15 text-indigo-300",
       pillHover: "hover:border-indigo-400/50 hover:text-indigo-200",
       glow: "indigo" as const,
     };
@@ -49,14 +49,14 @@ function getLayerVisuals(id: string) {
   if (id.includes("sec") || id.includes("devops") || id.includes("infra")) {
     return {
       icon: ShieldCheckIcon,
-      aura: "border-emerald-500/35 bg-emerald-500/15 text-emerald-400 shadow-[0_0_20px_-4px_rgba(16,185,129,0.45)]",
+      aura: "border-emerald-500/35 bg-emerald-500/15 text-emerald-400",
       pillHover: "hover:border-emerald-400/50 hover:text-emerald-200",
       glow: "emerald" as const,
     };
   }
   return {
     icon: LayersIcon,
-    aura: "border-cyan-500/35 bg-cyan-500/15 text-cyan-400 shadow-[0_0_20px_-4px_rgba(34,211,238,0.4)]",
+    aura: "border-cyan-500/35 bg-cyan-500/15 text-cyan-400",
     pillHover: "hover:border-cyan-400/50 hover:text-cyan-200",
     glow: "cyan" as const,
   };

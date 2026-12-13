@@ -607,7 +607,7 @@ export function PortfolioChatWidget() {
                     <span className="font-mono font-medium text-cyan-300">
                       Doc-Scan
                     </span>
-                    , stack técnico o disponibilidad para prácticas profesionales.
+                    , stack técnico o disponibilidad para empleo o contrato de aprendizaje.
                     Cada respuesta se respalda únicamente con documentación real
                     del portafolio.
                   </div>
@@ -834,7 +834,7 @@ export function PortfolioChatWidget() {
                   type="submit"
                   disabled={loading || input.trim().length < 3}
                   aria-label="Enviar pregunta"
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 shadow-[0_0_20px_-5px_rgba(56,189,248,0.55)] transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
                 >
                   <SendIcon className="size-3.5 stroke-[2.25]" />
                 </button>
@@ -867,7 +867,7 @@ export function PortfolioChatWidget() {
               className="group relative inline-flex max-w-full items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 p-[1.5px] shadow-[0_8px_32px_-4px_rgba(56,189,248,0.55)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
             >
               <span className="inline-flex items-center gap-2 rounded-full bg-slate-950/85 px-3.5 py-2 backdrop-blur-md transition-colors group-hover:bg-slate-950/70 sm:gap-2.5 sm:px-4 sm:py-2.5">
-                <span className="relative flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.65)]">
+                <span className="relative flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950">
                   <SparklesIcon className="size-3.5 stroke-[2.25] transition-transform duration-300 group-hover:rotate-12" />
                 </span>
                 <span className="flex flex-col items-start leading-none">

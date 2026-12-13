@@ -1,18 +1,21 @@
 import Link from "next/link";
 import {
-  ArrowRightIcon,
+  ArrowUpRightIcon,
   Code2Icon,
+  DownloadIcon,
   MailIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   TerminalIcon,
 } from "lucide-react";
 import { CodeShowcaseCard } from "@/components/sections/CodeShowcaseCard";
-import { CommandPaletteTrigger } from "@/components/layout/CommandPaletteTrigger";
 import { HeroBackground } from "@/components/motion/HeroBackground";
 import { StaggerGroup } from "@/components/motion/StaggerGroup";
 import { StaggerItem } from "@/components/motion/StaggerItem";
 import { StatusPulse } from "@/components/motion/StatusPulse";
+import { CONTACT } from "@/data/contact";
+
+const secondaryCta =
+  "glass-card glass-card-hover inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-slate-100 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none";
 
 /**
  * Server Component: todo el texto se emite en el HTML del SSR.
@@ -40,12 +43,11 @@ export function HeroSection() {
           >
             <StaggerItem
               y={10}
-              className="inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-cyan-500/30 bg-slate-900/90 px-3.5 py-1.5 font-mono text-[11px] leading-snug text-cyan-200 shadow-[0_0_20px_-5px_rgba(56,189,248,0.3)] sm:rounded-full sm:bg-slate-900/70 sm:text-xs md:backdrop-blur-md"
+              className="inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-cyan-500/30 bg-slate-900/90 px-3.5 py-1.5 font-mono text-xs leading-snug text-cyan-200 sm:rounded-full sm:bg-slate-900/70 md:backdrop-blur-md"
             >
               <StatusPulse />
               <span className="min-w-0 break-words">
-                ~/santiagoavirama.dev • Disponible para empleo o contrato de
-                aprendizaje (SENA 2027-1)
+                Disponible para empleo o contrato de aprendizaje (SENA 2027-1)
               </span>
             </StaggerItem>
 
@@ -59,7 +61,7 @@ export function HeroSection() {
               <p className="text-lg font-semibold leading-snug text-slate-100 sm:text-xl">
                 Desarrollador Full Stack End-to-End{" "}
                 <span className="text-cyan-400">|</span>{" "}
-                <span className="bg-gradient-to-r from-cyan-300 to-indigo-400 bg-clip-text text-transparent">
+                <span className="text-cyan-300">
                   Arquitecturas Web, IA y Seguridad desde el Diseño
                 </span>
               </p>
@@ -68,44 +70,41 @@ export function HeroSection() {
             <StaggerItem
               as="p"
               fade={false}
-              className="max-w-2xl text-justify hyphens-auto text-base leading-relaxed text-slate-300 sm:text-lg"
+              className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
             >
-              Diseño y construyo sistemas distribuidos completos: desde
-              interfaces web accesibles y aplicaciones móviles offline-first
-              hasta APIs transaccionales, pipelines de visión artificial y
-              despliegues endurecidos en contenedores.
+              Mi proyecto principal es{" "}
+              <a href="#porcitech" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
+                PorciTech
+              </a>
+              , una plataforma de gestión porcina hecha en un equipo de 4: web,
+              API, app móvil sin conexión y estimación de peso por visión
+              artificial.
             </StaggerItem>
 
-            {/* Botonera principal + disparador Ctrl+K */}
+            {/* Un solo llamado principal; CV y perfiles como secundarios */}
             <StaggerItem className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                href="#porcitech"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-5 text-sm font-semibold text-slate-950 shadow-[0_0_25px_-5px_rgba(56,189,248,0.55)] transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
+                href="#contacto"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-6 text-sm font-semibold text-slate-950 transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
               >
-                <SparklesIcon className="size-4" />
-                <span>Explorar PorciTech</span>
-                <ArrowRightIcon className="size-4" />
+                <MailIcon className="size-4" />
+                <span>Contáctame</span>
               </Link>
 
-              <a
-                href="https://github.com/DevAvirama"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-card glass-card-hover inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-slate-100 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
-              >
+              <a href={CONTACT.cvEs} download data-track="cv-es" className={secondaryCta}>
+                <DownloadIcon className="size-4 text-cyan-400" />
+                <span>Descargar CV</span>
+              </a>
+
+              <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" data-track="linkedin" className={secondaryCta}>
+                <span>LinkedIn</span>
+                <ArrowUpRightIcon className="size-4 text-indigo-400" />
+              </a>
+
+              <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" data-track="github" className={secondaryCta}>
                 <Code2Icon className="size-4 text-cyan-400" />
                 <span>GitHub</span>
               </a>
-
-              <Link
-                href="#contacto"
-                className="glass-card glass-card-hover inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
-              >
-                <MailIcon className="size-4 text-indigo-400" />
-                <span>Contacto</span>
-              </Link>
-
-              <CommandPaletteTrigger />
             </StaggerItem>
 
             <StaggerItem className="grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-300 sm:grid-cols-3">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { GlobalBackdrop } from "@/components/motion/GlobalBackdrop";
 import { Navbar } from "@/components/layout/Navbar";
@@ -6,6 +7,8 @@ import { Footer } from "@/components/layout/Footer";
 import { PortfolioChatWidget } from "@/components/chat/PortfolioChatWidget";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { ClickTracker } from "@/components/analytics/ClickTracker";
+import { CONTACT } from "@/data/contact";
 import "./globals.css";
 
 const inter = Inter({
@@ -85,7 +88,7 @@ const rootStructuredData: Record<string, unknown> = {
       name: "Santiago Avirama",
       url: "https://santiagoavirama.dev",
       jobTitle: "Desarrollador Full Stack End-to-End",
-      sameAs: ["https://github.com/DevAvirama"],
+      sameAs: [CONTACT.github, CONTACT.linkedin],
       alumniOf: {
         "@type": "EducationalOrganization",
         name: "Servicio Nacional de Aprendizaje (SENA)",
@@ -144,6 +147,8 @@ export default function RootLayout({
           <Footer />
           <PortfolioChatWidget />
         </MotionProvider>
+        <ClickTracker />
+        <Analytics />
       </body>
     </html>
   );

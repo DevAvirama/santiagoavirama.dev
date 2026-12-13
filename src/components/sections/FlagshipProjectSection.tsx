@@ -70,7 +70,7 @@ export function FlagshipProjectSection() {
           <div className="relative flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-6 lg:flex-row lg:items-start">
             <div className="min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <Badge className="inline-flex h-auto min-h-6 max-w-full shrink items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-left font-mono text-[11px] leading-snug whitespace-normal break-words text-emerald-300 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)] sm:text-xs">
+                <Badge className="inline-flex h-auto min-h-6 max-w-full shrink items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-left font-mono text-[11px] leading-snug whitespace-normal break-words text-emerald-300 sm:text-xs">
                   <StatusPulse
                     sizeClassName="size-1.5 shrink-0"
                     glowClassName="shadow-[0_0_6px_rgba(52,211,153,0.9)]"
@@ -92,7 +92,7 @@ export function FlagshipProjectSection() {
                   href={flagshipProject.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-linear-to-r from-emerald-400 to-cyan-400 px-4 text-sm font-semibold text-slate-950 shadow-[0_0_25px_-5px_rgba(16,185,129,0.5)] transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-linear-to-r from-emerald-400 to-cyan-400 px-4 text-sm font-semibold text-slate-950 transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
                 >
                   <GlobeIcon className="size-4" />
                   <span>porcitech.me</span>
@@ -176,7 +176,7 @@ export function FlagshipProjectSection() {
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="inline-flex size-7 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 shadow-[0_0_12px_-2px_rgba(34,211,238,0.3)]">
+                              <span className="inline-flex size-7 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
                                 <ModIcon className="size-3.5" />
                               </span>
                               <span className="font-mono text-sm font-semibold text-white transition-colors group-hover:text-cyan-300">

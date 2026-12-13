@@ -20,6 +20,7 @@ import { StaggerGroup } from "@/components/motion/StaggerGroup";
 import { StaggerItem } from "@/components/motion/StaggerItem";
 import { TechBadge } from "@/components/motion/TechBadge";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { CONTACT } from "@/data/contact";
 import { getAllProjectSlugs, getProjectBySlug } from "@/lib/mdx";
 
 interface ProjectCaseStudyPageProps {
@@ -81,7 +82,7 @@ export default async function ProjectCaseStudyPage({
       "@type": "Person",
       name: "Santiago Avirama",
       url: "https://santiagoavirama.dev",
-      sameAs: ["https://github.com/DevAvirama"],
+      sameAs: [CONTACT.github, CONTACT.linkedin],
     },
     publisher: {
       "@type": "Person",
@@ -139,7 +140,7 @@ export default async function ProjectCaseStudyPage({
 
             <StaggerItem fade={false}>
               <h1 className="relative text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
-                <span className="text-gradient-tech">{frontmatter.title}</span>
+                {frontmatter.title}
               </h1>
             </StaggerItem>
 
@@ -171,7 +172,7 @@ export default async function ProjectCaseStudyPage({
                     href={frontmatter.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 shadow-[0_0_24px_-5px_rgba(16,185,129,0.5)] transition-all hover:brightness-110"
+                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 transition-all hover:brightness-110"
                   >
                     <GlobeIcon className="size-4" />
                     <span>Abrir Plataforma en Producción</span>
@@ -199,6 +200,7 @@ export default async function ProjectCaseStudyPage({
                 {frontmatter.repos.map((repo) => (
                   <a
                     key={repo.url}
+                    data-track="repo"
                     href={repo.url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -232,7 +234,7 @@ export default async function ProjectCaseStudyPage({
 
             <Link
               href="/#contacto"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 py-2.5 text-xs font-semibold text-slate-950 shadow-[0_0_20px_-5px_rgba(34,211,238,0.45)] transition-all hover:brightness-110"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-all hover:brightness-110"
             >
               <span>Conversar sobre este proyecto</span>
               <ArrowUpRightIcon className="size-3.5" />

@@ -1,14 +1,19 @@
 import {
   ArrowUpRightIcon,
   Code2Icon,
+  DownloadIcon,
   MailIcon,
   TerminalIcon,
 } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { CopyEmailButton } from "@/components/sections/CopyEmailButton";
+import { CONTACT } from "@/data/contact";
 
-const CONTACT_EMAIL = "santyaviramagnf@gmail.com";
+const CONTACT_EMAIL = CONTACT.email;
+
+const secondaryCta =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-100 backdrop-blur-md transition-all hover:border-cyan-400/50 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none";
 
 export function ContactSection() {
   return (
@@ -65,6 +70,7 @@ export function ContactSection() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
+                    data-track="correo"
                     className="break-all font-mono text-sm font-semibold text-cyan-300 transition-colors hover:text-cyan-200 hover:underline"
                   >
                     {CONTACT_EMAIL}
@@ -76,23 +82,39 @@ export function ContactSection() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 text-sm font-semibold text-slate-950 shadow-[0_0_25px_-5px_rgba(34,211,238,0.45)] transition-all hover:brightness-110"
+                    data-track="correo"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 text-sm font-semibold text-slate-950 transition-all hover:brightness-110"
                 >
                   <MailIcon className="size-4" />
                   <span>Enviar Correo</span>
                 </a>
 
-                <a
-                  href="https://github.com/DevAvirama"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-100 backdrop-blur-md transition-all hover:border-cyan-400/50 hover:text-cyan-300"
-                >
+                <a href={CONTACT.cvEs} download data-track="cv-es" className={secondaryCta}>
+                  <DownloadIcon className="size-4 text-cyan-400" />
+                  <span>Descargar CV</span>
+                </a>
+
+                <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" data-track="linkedin" className={secondaryCta}>
+                  <span>LinkedIn</span>
+                  <ArrowUpRightIcon className="size-3.5" />
+                </a>
+
+                <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" data-track="github" className={secondaryCta}>
                   <Code2Icon className="size-4 text-cyan-400" />
-                  <span>GitHub (@DevAvirama)</span>
+                  <span>GitHub</span>
                   <ArrowUpRightIcon className="size-3.5" />
                 </a>
               </div>
+
+              <a
+                href={CONTACT.cvEn}
+                download
+                data-track="cv-en"
+                lang="en"
+                className="self-center py-2 text-xs text-slate-300 underline underline-offset-4 hover:text-cyan-300"
+              >
+                Download resume in English
+              </a>
             </div>
           </div>
           </SpotlightCard>

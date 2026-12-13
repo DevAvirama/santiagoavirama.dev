@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Code2Icon, ExternalLinkIcon, TerminalIcon } from "lucide-react";
+import { CONTACT } from "@/data/contact";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -43,7 +44,25 @@ export function Footer() {
             Caso IA RAG
           </Link>
           <a
-            href="https://github.com/DevAvirama"
+            href={CONTACT.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="linkedin"
+            className="text-slate-300 transition-colors hover:text-cyan-400"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={CONTACT.cvEs}
+            download
+            data-track="cv-es"
+            className="text-slate-300 transition-colors hover:text-cyan-400"
+          >
+            CV (PDF)
+          </a>
+          <a
+            href={CONTACT.github}
+            data-track="github"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-slate-300 transition-colors hover:text-cyan-400"

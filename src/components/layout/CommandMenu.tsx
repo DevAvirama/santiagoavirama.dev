@@ -30,8 +30,9 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
+import { CONTACT } from "@/data/contact";
 
-const CONTACT_EMAIL = "santyaviramagnf@gmail.com";
+const CONTACT_EMAIL = CONTACT.email;
 
 export function CommandMenu() {
   const [open, setOpen] = React.useState(false);
@@ -191,6 +192,42 @@ export function CommandMenu() {
 
             <CommandGroup heading="Enlaces y Acciones Rápidas">
               <CommandItem
+                value="descargar cv hoja de vida pdf"
+                data-track="cv-es"
+                onSelect={() =>
+                  runCommand(() => {
+                    window.open(CONTACT.cvEs, "_blank", "noopener,noreferrer");
+                  })
+                }
+              >
+                <DownloadIcon className="size-4 text-cyan-400" />
+                <span>Descargar CV (PDF, español)</span>
+              </CommandItem>
+              <CommandItem
+                value="download resume english cv"
+                data-track="cv-en"
+                onSelect={() =>
+                  runCommand(() => {
+                    window.open(CONTACT.cvEn, "_blank", "noopener,noreferrer");
+                  })
+                }
+              >
+                <DownloadIcon className="size-4 text-cyan-400" />
+                <span>Download resume (PDF, English)</span>
+              </CommandItem>
+              <CommandItem
+                value="abrir linkedin perfil contacto"
+                data-track="linkedin"
+                onSelect={() =>
+                  runCommand(() => {
+                    window.open(CONTACT.linkedin, "_blank", "noopener,noreferrer");
+                  })
+                }
+              >
+                <ExternalLinkIcon className="size-4 text-cyan-400" />
+                <span>Abrir LinkedIn</span>
+              </CommandItem>
+              <CommandItem
                 value="descargar porcitech mobile apk android app drive"
                 onSelect={() =>
                   runCommand(() => {
@@ -229,7 +266,7 @@ export function CommandMenu() {
                 onSelect={() =>
                   runCommand(() => {
                     window.open(
-                      "https://github.com/DevAvirama",
+                      CONTACT.github,
                       "_blank",
                       "noopener,noreferrer",
                     );

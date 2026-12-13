@@ -18,7 +18,7 @@ export function Navbar() {
           href="/"
           className="group inline-flex items-center gap-2.5 font-mono text-sm font-semibold tracking-tight text-slate-100 transition-colors hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
         >
-          <span className="inline-flex h-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-slate-900/80 px-2 font-mono text-xs font-bold text-cyan-400 shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)] transition-all group-hover:border-cyan-400/60 group-hover:bg-cyan-500/10">
+          <span className="inline-flex h-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-slate-900/80 px-2 font-mono text-xs font-bold text-cyan-400 transition-all group-hover:border-cyan-400/60 group-hover:bg-cyan-500/10">
             {"<SA />"}
           </span>
           <span className="hidden sm:inline-block">

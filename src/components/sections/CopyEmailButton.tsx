@@ -37,7 +37,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
         void handleCopyEmail();
       }}
       aria-live="polite"
-      className="inline-flex items-center gap-1.5 overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
+      className="max-lg:min-h-11 inline-flex items-center gap-1.5 overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

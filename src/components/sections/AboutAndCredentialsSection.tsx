@@ -1,6 +1,5 @@
 import {
   AwardIcon,
-  BookMarkedIcon,
   CheckCircle2Icon,
   ClockIcon,
   ExternalLinkIcon,
@@ -11,6 +10,7 @@ import {
   WorkflowIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   certificationsList,
   complementaryLearning,
@@ -62,7 +62,7 @@ export function AboutAndCredentialsSection() {
     <section
       id="perfil"
       aria-labelledby="perfil-heading"
-      className="scroll-mt-20 py-20"
+      className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-10 space-y-2">
@@ -75,7 +75,7 @@ export function AboutAndCredentialsSection() {
           >
             Cómo Trabajo y Respaldo Académico
           </h2>
-          <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-400 sm:text-base">
+          <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
             Ingeniería rigurosa combinada con comunicación clara, liderazgo
             colaborativo y estándares internacionales de seguridad de la
             información.
@@ -87,21 +87,21 @@ export function AboutAndCredentialsSection() {
             const Icon = pillar.icon;
             return (
               <StaggerItem key={pillar.title}>
-                <SpotlightCard className="h-full p-5 pl-6">
+                <SpotlightCard className="h-full p-4 pl-6 sm:p-5 sm:pl-6">
                   {/* Barra de acento lateral luminosa */}
                   <span
                     aria-hidden="true"
                     className={`absolute top-4 bottom-4 left-0 w-1 rounded-r-full bg-gradient-to-b ${pillar.accentBar}`}
                   />
                   <div
-                    className={`mb-3 inline-flex size-9 items-center justify-center rounded-xl border ${pillar.iconColor}`}
+                    className={`mb-3 inline-flex max-sm:hidden size-9 items-center justify-center rounded-xl border ${pillar.iconColor}`}
                   >
                     <Icon className="size-4" />
                   </div>
-                  <h3 className="mb-2 text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-white sm:mb-2">
                     {pillar.title}
                   </h3>
-                  <p className="text-justify hyphens-auto text-xs leading-relaxed text-slate-300">
+                  <p className="text-xs leading-relaxed text-slate-300 max-sm:hidden">
                     {pillar.description}
                   </p>
                 </SpotlightCard>
@@ -137,11 +137,11 @@ export function AboutAndCredentialsSection() {
                       <p className="mt-0.5 text-xs text-slate-400">
                         {edu.institution}
                       </p>
-                      <ul className="mt-3 space-y-1.5 border-t border-slate-800/80 pt-3 text-xs text-slate-300">
+                      <ul className="mt-3 space-y-1.5 border-t border-slate-800/80 pt-3 text-xs text-slate-300 max-sm:hidden">
                         {edu.focus.map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cyan-400" />
-                            <span className="text-justify hyphens-auto">{item}</span>
+                            <span >{item}</span>
                           </li>
                         ))}
                       </ul>
@@ -151,12 +151,7 @@ export function AboutAndCredentialsSection() {
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-indigo-300 uppercase">
-                <BookMarkedIcon className="size-4 text-indigo-400" />
-                <span>Formación Complementaria & Habilidades Blandas</span>
-              </h3>
-
+            <Disclosure label="Formación complementaria y habilidades blandas">
               <Reveal>
                 <SpotlightCard className="divide-y divide-slate-800/70">
                   {complementaryLearning.map((course) => (
@@ -187,7 +182,7 @@ export function AboutAndCredentialsSection() {
                   ))}
                 </SpotlightCard>
               </Reveal>
-            </div>
+            </Disclosure>
           </div>
 
           <div className="space-y-4 lg:col-span-7">
@@ -199,7 +194,7 @@ export function AboutAndCredentialsSection() {
             <div className="space-y-4">
               {certificationsList.map((cert) => (
                 <Reveal key={cert.id}>
-                  <SpotlightCard className="p-6 pl-7">
+                  <SpotlightCard className="p-4 pl-6 sm:p-6 sm:pl-7">
                     <span
                       aria-hidden="true"
                       className={`absolute top-5 bottom-5 left-0 w-1 rounded-r-full ${
@@ -244,7 +239,7 @@ export function AboutAndCredentialsSection() {
                           href={cert.credentialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 font-mono text-xs font-medium text-cyan-300 transition-all hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-white"
+                          className="inline-flex h-8 max-lg:h-11 max-lg:justify-center shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 font-mono text-xs font-medium text-cyan-300 transition-all hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-white"
                         >
                           <span>Verificar credencial</span>
                           <ExternalLinkIcon className="size-3.5" />
@@ -252,7 +247,7 @@ export function AboutAndCredentialsSection() {
                       )}
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-4">
+                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-4 max-sm:hidden">
                       {cert.skills.map((skill) => (
                         <TechBadge
                           key={skill}

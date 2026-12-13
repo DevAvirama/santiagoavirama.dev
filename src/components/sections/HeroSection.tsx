@@ -124,7 +124,7 @@ export function HeroSection() {
           </StaggerGroup>
 
           {/* Columna derecha (5 cols) */}
-          <div className="lg:col-span-5">
+          <div className="max-lg:hidden lg:col-span-5">
             <CodeShowcaseCard />
           </div>
         </div>

@@ -35,7 +35,7 @@ export function LabSection({ repositories }: LabSectionProps) {
     <section
       id="lab"
       aria-labelledby="lab-heading"
-      className="scroll-mt-20 py-20"
+      className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal
@@ -65,7 +65,7 @@ export function LabSection({ repositories }: LabSectionProps) {
             href="https://github.com/DevAvirama?tab=repositories"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-cyan-400 transition-colors hover:text-cyan-300 hover:underline"
+            className="inline-flex items-center gap-1.5 max-lg:min-h-11 font-mono text-xs text-cyan-400 transition-colors hover:text-cyan-300 hover:underline"
           >
             <span>Ver todos los repositorios</span>
             <ArrowUpRightIcon className="size-3.5" />
@@ -108,7 +108,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                         href={repo.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-base font-semibold text-white transition-colors hover:text-cyan-400"
+                        className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center font-mono text-base font-semibold text-white transition-colors hover:text-cyan-400"
                       >
                         {repo.name}
                       </a>
@@ -119,7 +119,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                       )}
                     </div>
 
-                    <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-300">
+                    <p className="max-w-2xl text-sm text-slate-300">
                       {repo.description}
                     </p>
 
@@ -148,7 +148,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                         href={repo.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-emerald-400 hover:underline"
+                        className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center inline-flex items-center gap-1 text-emerald-400 hover:underline"
                       >
                         <GlobeIcon className="size-3.5" />
                         <span>Demo</span>
@@ -159,7 +159,7 @@ export function LabSection({ repositories }: LabSectionProps) {
                       href={repo.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-1.5 text-cyan-400 transition-all hover:border-cyan-400/50 hover:text-cyan-300"
+                      className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-1.5 text-cyan-400 transition-all hover:border-cyan-400/50 hover:text-cyan-300"
                     >
                       <Code2Icon className="size-3.5" />
                       <span>Código</span>

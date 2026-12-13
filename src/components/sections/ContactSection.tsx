@@ -20,7 +20,7 @@ export function ContactSection() {
     <section
       id="contacto"
       aria-labelledby="contacto-heading"
-      className="scroll-mt-20 py-20"
+      className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal duration={0.55}>
@@ -47,7 +47,7 @@ export function ContactSection() {
                 ¿Buscas un Desarrollador Full Stack para tu equipo o un proyecto a
                 medida?
               </h2>
-              <p className="max-w-xl text-justify hyphens-auto text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
                 Estoy disponible para integrarme a equipos de ingeniería de
                 software, así como para diseñar y desarrollar soluciones web,
                 APIs y sistemas a medida con altos estándares de calidad y
@@ -71,7 +71,7 @@ export function ContactSection() {
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
                     data-track="correo"
-                    className="break-all font-mono text-sm font-semibold text-cyan-300 transition-colors hover:text-cyan-200 hover:underline"
+                    className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center break-all font-mono text-sm font-semibold text-cyan-300 transition-colors hover:text-cyan-200 hover:underline"
                   >
                     {CONTACT_EMAIL}
                   </a>
@@ -111,7 +111,7 @@ export function ContactSection() {
                 download
                 data-track="cv-en"
                 lang="en"
-                className="self-center py-2 text-xs text-slate-300 underline underline-offset-4 hover:text-cyan-300"
+                className="self-center py-2 max-lg:py-3.5 text-xs text-slate-300 underline underline-offset-4 hover:text-cyan-300"
               >
                 Download resume in English
               </a>

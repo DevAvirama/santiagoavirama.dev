@@ -104,7 +104,7 @@ export default async function ProjectCaseStudyPage({
           <StaggerItem className="mb-8">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2 font-mono text-xs text-slate-200 backdrop-blur-md transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2 max-lg:min-h-11 font-mono text-xs text-slate-200 backdrop-blur-md transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
             >
               <ArrowLeftIcon className="size-3.5 text-cyan-400" />
               <span>Volver al portafolio (~/santiagoavirama.dev)</span>
@@ -145,7 +145,7 @@ export default async function ProjectCaseStudyPage({
             </StaggerItem>
 
             {frontmatter.summary && (
-              <StaggerItem as="p" fade={false} className="relative mt-4 text-justify hyphens-auto text-base leading-relaxed text-slate-300">
+              <StaggerItem as="p" fade={false} className="relative mt-4 text-base leading-relaxed text-slate-300">
                 {frontmatter.summary}
               </StaggerItem>
             )}
@@ -172,7 +172,7 @@ export default async function ProjectCaseStudyPage({
                     href={frontmatter.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 transition-all hover:brightness-110"
+                    className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 transition-all hover:brightness-110"
                   >
                     <GlobeIcon className="size-4" />
                     <span>Abrir Plataforma en Producción</span>
@@ -185,7 +185,7 @@ export default async function ProjectCaseStudyPage({
                     href={frontmatter.mobileAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white"
+                    className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white"
                   >
                     <DownloadIcon className="size-4" />
                     <span>Descargar App Móvil (APK)</span>
@@ -204,7 +204,7 @@ export default async function ProjectCaseStudyPage({
                     href={repo.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/85 px-3 py-1.5 font-mono text-xs font-medium text-cyan-400 transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
+                    className="inline-flex max-lg:min-h-11 items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/85 px-3 py-1.5 font-mono text-xs font-medium text-cyan-400 transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
                   >
                     <Code2Icon className="size-3.5" />
                     <span>{repo.label}</span>
@@ -226,7 +226,7 @@ export default async function ProjectCaseStudyPage({
           <footer className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-slate-800/80 pt-8 sm:flex-row sm:items-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs text-cyan-400 transition-colors duration-200 hover:text-emerald-300 hover:underline"
+              className="inline-flex max-lg:min-h-11 items-center gap-2 font-mono text-xs text-cyan-400 transition-colors duration-200 hover:text-emerald-300 hover:underline"
             >
               <ArrowLeftIcon className="size-3.5" />
               <span>Regresar a ~/santiagoavirama.dev</span>
@@ -234,7 +234,7 @@ export default async function ProjectCaseStudyPage({
 
             <Link
               href="/#contacto"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-all hover:brightness-110"
+              className="inline-flex items-center gap-1.5 max-lg:min-h-11 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-all hover:brightness-110"
             >
               <span>Conversar sobre este proyecto</span>
               <ArrowUpRightIcon className="size-3.5" />

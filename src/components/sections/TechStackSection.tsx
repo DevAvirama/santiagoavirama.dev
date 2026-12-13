@@ -67,7 +67,7 @@ export function TechStackSection() {
     <section
       id="stack"
       aria-labelledby="stack-heading"
-      className="scroll-mt-20 py-20"
+      className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-10 space-y-2">
@@ -80,14 +80,14 @@ export function TechStackSection() {
           >
             Stack Tecnológico y Ecosistema de Ingeniería
           </h2>
-          <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-400 sm:text-base">
+          <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
             Herramientas y tecnologías organizadas por responsabilidad
             arquitectónica, aplicadas en proyectos reales.
           </p>
         </Reveal>
 
         {/* Cascada LAYER_01 → LAYER_05 */}
-        <StaggerGroup className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6">
+        <StaggerGroup className="grid grid-cols-1 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-6">
           {stackLayers.map((layer, index) => {
             const visuals = getLayerVisuals(layer.id);
             const LayerIcon = visuals.icon;
@@ -96,9 +96,9 @@ export function TechStackSection() {
 
             return (
               <StaggerItem key={layer.id} className={bentoSpan}>
-                <SpotlightCard className="flex h-full flex-col justify-between rounded-2xl p-6">
+                <SpotlightCard className="flex h-full flex-col justify-between rounded-2xl p-4 sm:p-6">
                   <div className="space-y-3.5">
-                    <div className="flex items-center">
+                    <div className="flex items-center max-sm:hidden">
                       <span
                         className={`inline-flex size-10 items-center justify-center rounded-xl border ${visuals.aura}`}
                       >
@@ -110,12 +110,12 @@ export function TechStackSection() {
                       {layer.title}
                     </h3>
 
-                    <p className="text-justify hyphens-auto text-xs leading-relaxed text-slate-300">
+                    <p className="text-xs leading-relaxed text-slate-300 max-sm:hidden">
                       {layer.description}
                     </p>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-4">
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-3 sm:mt-6 sm:pt-4">
                     {layer.items.map((item) => (
                       <TechBadge
                         key={item}

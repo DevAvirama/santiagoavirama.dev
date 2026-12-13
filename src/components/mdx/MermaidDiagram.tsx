@@ -16,7 +16,12 @@ function ensureMermaidInitialized(): void {
       startOnLoad: false,
       theme: "dark",
       // Fondo de etiquetas más oscuro: contraste AA con el texto del tema.
-      themeVariables: { edgeLabelBackground: "#1e293b" },
+      themeVariables: {
+        edgeLabelBackground: "#1e293b",
+        mainBkg: "#1e293b",
+        clusterBkg: "#0f172a",
+        clusterBorder: "#334155",
+      },
     });
     isMermaidInitialized = true;
   }
@@ -108,6 +113,18 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
     };
   }, [baseId, normalizedChart]);
 
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
+
+  // En pantallas estrechas el SVG no se encoge más allá de ~12 px de letra:
+  // se desplaza de lado y arranca centrado.
+  React.useEffect(() => {
+    const scroller = scrollerRef.current;
+    const svg = scroller?.querySelector("svg");
+    if (!scroller || !svg?.viewBox.baseVal) return;
+    svg.style.minWidth = `${Math.round(svg.viewBox.baseVal.width * 0.75)}px`;
+    scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+  }, [svgContent, isLoading]);
+
   if (!normalizedChart || errorMessage || (!isLoading && !svgContent)) {
     return (
       <Reveal amount={0.1} y={12}>
@@ -145,10 +162,19 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
             <span>Inicializando esquema interactivo...</span>
           </div>
         ) : (
-          <div
-            className="overflow-x-auto py-2 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
-            dangerouslySetInnerHTML={{ __html: svgContent ?? "" }}
-          />
+          <>
+            <p className="mb-2 font-mono text-xs text-slate-400 md:hidden">
+              Desliza hacia los lados para ver el diagrama completo.
+            </p>
+            <div
+              ref={scrollerRef}
+              tabIndex={0}
+              role="group"
+              aria-label="Diagrama de arquitectura, desplazable"
+              className="overflow-x-auto py-2 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
+              dangerouslySetInnerHTML={{ __html: svgContent ?? "" }}
+            />
+          </>
         )}
       </figure>
     </Reveal>

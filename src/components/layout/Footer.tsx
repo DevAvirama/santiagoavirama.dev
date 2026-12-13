@@ -18,13 +18,13 @@ export function Footer() {
               <span className="text-indigo-400">.dev</span>
             </span>
           </div>
-          <p className="max-w-md text-justify hyphens-auto text-slate-400">
+          <p className="max-w-md text-slate-400">
             Desarrollador Full Stack End-to-End. Arquitecturas web, sistemas
             distribuidos, visión artificial y seguridad desde el diseño.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-6 max-lg:gap-x-6 max-lg:gap-y-1 max-lg:[&>a]:inline-flex max-lg:[&>a]:min-h-11 max-lg:[&>a]:items-center">
           <Link
             href="/proyectos/porcitech"
             className="text-slate-300 transition-colors hover:text-cyan-400"

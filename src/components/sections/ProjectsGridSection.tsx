@@ -12,6 +12,7 @@ import {
   SparklesIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Disclosure } from "@/components/ui/disclosure";
 import { featuredProjects } from "@/data/projects";
 import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
@@ -25,34 +26,7 @@ function getProjectCategoryIcon(id: string) {
   return GlobeIcon;
 }
 
-export function ProjectsGridSection() {
-  return (
-    <section
-      id="proyectos"
-      aria-labelledby="proyectos-heading"
-      className="scroll-mt-20 py-20"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mb-10 flex flex-col gap-2">
-          <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-            02 // Arquitecturas & Soluciones Entregadas
-          </span>
-          <h2
-            id="proyectos-heading"
-            className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
-          >
-            Proyectos Destacados y Casos Reales
-          </h2>
-          <p className="max-w-2xl text-justify hyphens-auto text-sm text-slate-400 sm:text-base">
-            Selección curada de microservicios, plataformas institucionales
-            accesibles, APIs en producción y entregas a clientes reales.
-          </p>
-        </Reveal>
-
-        {/* Cada tarjeta observa su propio viewport: en móvil (1 columna) ninguna
-            depende de que el grid completo alcance el umbral de visibilidad. */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {featuredProjects.map((project, index) => {
+function renderProject(project: (typeof featuredProjects)[number], index: number) {
             const CategoryIcon = getProjectCategoryIcon(project.id);
             return (
               <Reveal key={project.id} delay={(index % 2) * 0.08}>
@@ -86,21 +60,22 @@ export function ProjectsGridSection() {
                       {project.title}
                     </h3>
 
-                    <p className="text-justify hyphens-auto text-sm leading-relaxed text-slate-300">
+                    <p className="text-sm leading-relaxed text-slate-300">
                       {project.summary}
                     </p>
 
+                  </div>
+
+                  <div className="mt-6 space-y-4 border-t border-slate-800/80 pt-4">
+                    <Disclosure label="Ver detalle técnico">
                     <ul className="space-y-2 border-t border-slate-800/80 pt-4 text-xs leading-relaxed text-slate-300">
                       {project.highlights.map((highlight) => (
                         <li key={highlight} className="flex items-start gap-2">
                           <CheckIcon className="mt-0.5 size-3.5 shrink-0 text-cyan-400" />
-                          <span className="text-justify hyphens-auto">{highlight}</span>
+                          <span >{highlight}</span>
                         </li>
                       ))}
                     </ul>
-                  </div>
-
-                  <div className="mt-6 space-y-4 border-t border-slate-800/80 pt-4">
                     <div className="flex flex-wrap gap-1.5">
                       {project.stack.map((tech, idx) => (
                         <TechBadge
@@ -118,11 +93,13 @@ export function ProjectsGridSection() {
                       ))}
                     </div>
 
+                    </Disclosure>
+
                     <div className="flex flex-wrap items-center gap-3 pt-1">
                       {project.caseStudySlug && (
                         <Link
                           href={`/proyectos/${project.caseStudySlug}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/35 transition-all hover:bg-cyan-500/25 hover:text-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg max-lg:min-h-11 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/35 transition-all hover:bg-cyan-500/25 hover:text-white"
                         >
                           <BookOpenIcon className="size-3.5" />
                           <span>Caso de Estudio MDX</span>
@@ -134,7 +111,7 @@ export function ProjectsGridSection() {
                           href={project.repoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 hover:underline"
+                          className="inline-flex items-center gap-1.5 max-lg:min-h-11 font-mono text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 hover:underline"
                         >
                           <Code2Icon className="size-3.5" />
                           <span>Repositorio GitHub</span>
@@ -152,7 +129,7 @@ export function ProjectsGridSection() {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
+                          className="inline-flex items-center gap-1.5 max-lg:min-h-11 font-mono text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
                         >
                           <GlobeIcon className="size-3.5" />
                           <span>
@@ -168,8 +145,46 @@ export function ProjectsGridSection() {
                 </SpotlightCard>
               </Reveal>
             );
-          })}
+}
+
+export function ProjectsGridSection() {
+  return (
+    <section
+      id="proyectos"
+      aria-labelledby="proyectos-heading"
+      className="scroll-mt-20 py-12 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Reveal className="mb-10 flex flex-col gap-2">
+          <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
+            02 // Arquitecturas & Soluciones Entregadas
+          </span>
+          <h2
+            id="proyectos-heading"
+            className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
+          >
+            Proyectos Destacados y Casos Reales
+          </h2>
+          <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
+            Selección curada de microservicios, plataformas institucionales
+            accesibles, APIs en producción y entregas a clientes reales.
+          </p>
+        </Reveal>
+
+        {/* Cada tarjeta observa su propio viewport: en móvil (1 columna) ninguna
+            depende de que el grid completo alcance el umbral de visibilidad. */}
+        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+          {featuredProjects.slice(0, 2).map(renderProject)}
         </div>
+
+        <Disclosure
+          label={`Ver otros ${featuredProjects.length - 2} proyectos`}
+          className="mt-6"
+        >
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+            {featuredProjects.slice(2).map(renderProject)}
+          </div>
+        </Disclosure>
       </div>
     </section>
   );

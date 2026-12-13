@@ -421,7 +421,7 @@ export function DocScanDemo() {
           >
             Prueba el Pipeline de Extracción y Verificación Determinista
           </h2>
-          <p className="text-justify hyphens-auto text-sm text-slate-300">
+          <p className="text-sm text-slate-300">
             Sube una imagen (<code className="font-mono text-xs text-cyan-300">JPEG</code>,{" "}
             <code className="font-mono text-xs text-cyan-300">PNG</code>,{" "}
             <code className="font-mono text-xs text-cyan-300">WEBP</code>) o{" "}
@@ -433,7 +433,7 @@ export function DocScanDemo() {
           type="button"
           onClick={() => void handleSampleClick()}
           disabled={loading}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-4 text-xs font-semibold text-slate-950 transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none disabled:opacity-50"
+          className="inline-flex h-10 max-lg:h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-4 text-xs font-semibold text-slate-950 transition-all hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none disabled:opacity-50"
         >
           {loading ? (
             <Loader2Icon className="size-4 animate-spin" />

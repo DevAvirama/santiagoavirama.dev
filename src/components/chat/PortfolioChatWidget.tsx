@@ -98,7 +98,7 @@ function StreamingCursor() {
 
 /**
  * Formatea la respuesta del asistente separando párrafos y listas con viñetas,
- * aplicando texto justificado con guiones automáticos (`text-justify hyphens-auto`).
+ * con el texto alineado a la izquierda.
  */
 function FormattedAssistantText({
   content,
@@ -162,7 +162,7 @@ function FormattedAssistantText({
             initial={{ opacity: 0.45 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.22 }}
-            className="text-justify hyphens-auto"
+            
           >
             {renderInlineLinks(block.text)}
             {isStreaming && isLastBlock && <StreamingCursor />}
@@ -184,7 +184,7 @@ function FormattedAssistantText({
                     aria-hidden="true"
                     className="mt-2 size-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]"
                   />
-                  <span className="flex-1 text-justify hyphens-auto">
+                  <span className="flex-1 ">
                     {renderInlineLinks(item)}
                     {isStreaming && isLastItem && <StreamingCursor />}
                   </span>
@@ -521,7 +521,11 @@ export function PortfolioChatWidget() {
   }
 
   return (
-    <div className="fixed right-3 bottom-3 z-50 max-w-[calc(100vw-1.5rem)] sm:right-6 sm:bottom-6 sm:max-w-[calc(100vw-3rem)]">
+    <div
+      className={`fixed right-3 bottom-3 z-50 max-w-[calc(100vw-1.5rem)] sm:right-6 sm:bottom-6 sm:max-w-[calc(100vw-3rem)] ${
+        open ? "" : "max-lg:top-2.5 max-lg:right-[4.25rem] max-lg:bottom-auto max-lg:z-[45]"
+      }`}
+    >
       <AnimatePresence mode="wait" initial={false}>
         {open ? (
           <motion.section
@@ -596,7 +600,7 @@ export function PortfolioChatWidget() {
                 <div className="space-y-3.5">
                   <div
                     lang="es"
-                    className="rounded-xl border border-slate-800/90 bg-slate-900/70 p-3.5 text-justify hyphens-auto text-[12.5px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+                    className="rounded-xl border border-slate-800/90 bg-slate-900/70 p-3.5 text-[12.5px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
                   >
                     Consulta de forma directa sobre mi experiencia, decisiones de
                     arquitectura en{" "}
@@ -655,7 +659,7 @@ export function PortfolioChatWidget() {
                           lang="es"
                           className={`rounded-2xl rounded-tr-sm border border-cyan-500/35 bg-gradient-to-br from-cyan-950/60 to-indigo-950/40 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-100 shadow-sm ${
                             msg.content.length > 90
-                              ? "text-justify hyphens-auto"
+                              ? ""
                               : "text-left"
                           }`}
                         >
@@ -790,7 +794,7 @@ export function PortfolioChatWidget() {
                 <div
                   role="alert"
                   lang="es"
-                  className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-950/30 px-3.5 py-2.5 text-justify hyphens-auto text-xs text-amber-200"
+                  className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-950/30 px-3.5 py-2.5 text-xs text-amber-200"
                 >
                   <p>{error}</p>
                   {lastFailedQuestion && (
@@ -858,7 +862,7 @@ export function PortfolioChatWidget() {
             {/* Halo exterior luminoso */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 opacity-40 blur-md transition-opacity duration-300"
+              className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 opacity-40 blur-md transition-opacity duration-300 max-lg:hidden"
             />
             <button
               ref={triggerRef}
@@ -866,7 +870,7 @@ export function PortfolioChatWidget() {
               onClick={() => setOpen(true)}
               className="group relative inline-flex max-w-full items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 p-[1.5px] shadow-[0_8px_32px_-4px_rgba(56,189,248,0.55)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
             >
-              <span className="inline-flex items-center gap-2 rounded-full bg-slate-950/85 px-3.5 py-2 backdrop-blur-md transition-colors group-hover:bg-slate-950/70 sm:gap-2.5 sm:px-4 sm:py-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full bg-slate-950/85 px-3.5 py-2 backdrop-blur-md transition-colors max-lg:h-[41px] max-lg:px-3 group-hover:bg-slate-950/70 sm:gap-2.5 sm:px-4 sm:py-2.5">
                 <span className="relative flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950">
                   <SparklesIcon className="size-3.5 stroke-[2.25] transition-transform duration-300 group-hover:rotate-12" />
                 </span>
@@ -874,7 +878,7 @@ export function PortfolioChatWidget() {
                   <span className="text-xs font-semibold tracking-tight text-white">
                     Pregúntale a mi IA
                   </span>
-                  <span className="mt-0.5 font-mono text-[9.5px] text-cyan-300">
+                  <span className="mt-0.5 font-mono text-[11px] text-cyan-300 max-lg:hidden">
                     RAG · Cloud Run
                   </span>
                 </span>

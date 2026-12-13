@@ -1,3 +1,5 @@
+import { CursorSpotlight } from "@/components/motion/CursorSpotlight";
+
 interface RailCoordinate {
   id: string;
   label: string;
@@ -13,7 +15,7 @@ const RAIL_COORDINATES: RailCoordinate[] = [
 
 const RAIL_TICKS = ["12%", "28%", "46%", "62%", "78%", "92%"] as const;
 
-/** Fondo global estático: cuadrícula de puntos y rieles decorativos. */
+/** Fondo global: cuadrícula de puntos, luz del cursor y rieles decorativos. */
 export function GlobalBackdrop() {
   return (
     <div
@@ -29,6 +31,8 @@ export function GlobalBackdrop() {
           backgroundSize: "26px 26px",
         }}
       />
+
+      <CursorSpotlight />
 
       <div className="absolute top-[14%] -left-40 hidden h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.055)_0%,transparent_70%)] md:block" />
       <div className="absolute top-[48%] -right-40 hidden h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.055)_0%,transparent_70%)] md:block" />

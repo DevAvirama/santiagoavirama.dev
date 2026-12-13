@@ -6,7 +6,7 @@ export function TechBadge({
   className?: string;
 }) {
   return (
-    <span className={`inline-block max-w-full break-words ${className ?? ""}`}>
+    <span className={`tech-badge inline-block max-w-full break-words ${className ?? ""}`}>
       {children}
     </span>
   );

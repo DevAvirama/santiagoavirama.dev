@@ -18,6 +18,7 @@ import {
 } from "@/data/credentials";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
+import { Reveal } from "@/components/motion/Reveal";
 
 const workingPillars = [
   {
@@ -62,7 +63,7 @@ export function AboutAndCredentialsSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 space-y-2">
+        <Reveal className="mb-10 space-y-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
             03 // Filosofía de Trabajo & Credenciales Verificables
           </span>
@@ -77,13 +78,13 @@ export function AboutAndCredentialsSection() {
             colaborativo y estándares internacionales de seguridad de la
             información.
           </p>
-        </div>
+        </Reveal>
 
         <div className="mb-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {workingPillars.map((pillar) => {
+          {workingPillars.map((pillar, index) => {
             const Icon = pillar.icon;
             return (
-              <div key={pillar.title}>
+              <Reveal key={pillar.title} delay={index * 60}>
                 <SpotlightCard className="h-full p-4 pl-6 sm:p-5 sm:pl-6">
                   {/* Barra de acento lateral luminosa */}
                   <span
@@ -102,7 +103,7 @@ export function AboutAndCredentialsSection() {
                     {pillar.description}
                   </p>
                 </SpotlightCard>
-              </div>
+              </Reveal>
             );
           })}
         </div>
@@ -117,7 +118,7 @@ export function AboutAndCredentialsSection() {
 
               <div className="space-y-4">
                 {educationList.map((edu) => (
-                  <div key={edu.id}>
+                  <Reveal key={edu.id}>
                     <SpotlightCard className="p-5 pl-6">
                       <span
                         aria-hidden="true"
@@ -143,7 +144,7 @@ export function AboutAndCredentialsSection() {
                         ))}
                       </ul>
                     </SpotlightCard>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -190,7 +191,7 @@ export function AboutAndCredentialsSection() {
 
             <div className="space-y-4">
               {certificationsList.map((cert) => (
-                <div key={cert.id}>
+                <Reveal key={cert.id}>
                   <SpotlightCard className="p-4 pl-6 sm:p-6 sm:pl-7">
                     <span
                       aria-hidden="true"
@@ -257,7 +258,7 @@ export function AboutAndCredentialsSection() {
                       </div>
                     )}
                   </SpotlightCard>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>

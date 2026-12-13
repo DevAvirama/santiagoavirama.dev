@@ -17,6 +17,7 @@ import { flagshipProject } from "@/data/projects";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { StatusPulse } from "@/components/motion/StatusPulse";
 import { TechBadge } from "@/components/motion/TechBadge";
+import { Reveal } from "@/components/motion/Reveal";
 
 function getModuleIcon(label: string) {
   const normalized = label
@@ -45,7 +46,7 @@ export function FlagshipProjectSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-2">
+        <Reveal className="mb-8 flex flex-col gap-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
             01 // Caso de Estudio Insignia (Flagship)
           </span>
@@ -55,9 +56,9 @@ export function FlagshipProjectSection() {
           >
             Ingeniería Distribuida Aplicada al Sector Agroindustrial
           </h2>
-        </div>
+        </Reveal>
 
-        <div>
+        <Reveal>
           <SpotlightCard className="rounded-3xl p-6 sm:p-8 lg:p-10">
           {/* Resplandor ambiental en la esquina superior derecha */}
           <div
@@ -165,10 +166,10 @@ export function FlagshipProjectSection() {
               </h4>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {modules.map((mod) => {
+                {modules.map((mod, index) => {
                   const ModIcon = getModuleIcon(mod.label);
                   return (
-                    <div key={mod.label}>
+                    <Reveal key={mod.label} delay={index * 60}>
                       <SpotlightCard className="group flex h-full flex-col justify-between rounded-2xl p-4">
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -233,14 +234,14 @@ export function FlagshipProjectSection() {
                           ))}
                         </div>
                       </SpotlightCard>
-                    </div>
+                    </Reveal>
                   );
                 })}
               </div>
             </div>
           </div>
           </SpotlightCard>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

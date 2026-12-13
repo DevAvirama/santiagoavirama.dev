@@ -66,5 +66,7 @@ Esquinas de 12 px en botones y 16 a 24 px en tarjetas. Píldoras para estados y 
 - **Don't** añadir halos de color en reposo.
 - **Don't** usar degradado en texto, salvo el nombre en la portada.
 - **Don't** justificar texto.
-- **Don't** animar por decoración: sin entradas al hacer scroll ni bucles. Solo el recorrido de PorciTech explica con movimiento.
+- **Do** movimiento ambiental suave: luces del hero, luz que sigue al cursor, entradas al hacer scroll (una vez, 450 ms), punto de disponibilidad y cursor de terminal.
+- **Do** apagar todo movimiento con `prefers-reduced-motion` y animar con CSS, sin librerías de animación.
+- **Don't** animar lo que se use con teclado ni retrasar el contenido visible al cargar.
 - **Don't** mostrar métricas o afirmaciones sin respaldo.

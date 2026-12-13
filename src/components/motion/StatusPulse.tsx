@@ -20,6 +20,7 @@ export function StatusPulse({
       aria-hidden="true"
       className={`relative inline-flex shrink-0 ${sizeClassName} ${className ?? ""}`}
     >
+      <span className={`status-ping absolute inset-0 rounded-full ${colorClassName}`} />
       <span
         className={`relative inline-flex rounded-full ${sizeClassName} ${colorClassName} ${glowClassName}`}
       />

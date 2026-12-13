@@ -128,3 +128,23 @@ test("si falla la red, el chat lo explica en español", async ({ page }) => {
   await page.getByRole("button", { name: "Enviar pregunta" }).click();
   await expect(page.getByText("No se pudo conectar con el asistente técnico.")).toBeVisible();
 });
+
+test("las entradas al hacer scroll terminan mostrando todo el contenido", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator('[data-reveal="waiting"]').first()).toBeAttached();
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y <= height; y += 500) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(50);
+  }
+  await expect(page.locator('[data-reveal="waiting"]:visible')).toHaveCount(0);
+});
+
+test("con movimiento reducido no se oculta ni se anima nada", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("[data-reveal]")).toHaveCount(0);
+  const running = await page.evaluate(() => document.getAnimations().length);
+  expect(running).toBe(0);
+});

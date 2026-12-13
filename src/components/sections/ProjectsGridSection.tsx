@@ -17,6 +17,7 @@ import { featuredProjects } from "@/data/projects";
 import { ProjectBrief } from "@/components/sections/ProjectBrief";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
+import { Reveal } from "@/components/motion/Reveal";
 
 function getProjectCategoryIcon(id: string) {
   if (id.includes("rag")) return SparklesIcon;
@@ -26,10 +27,10 @@ function getProjectCategoryIcon(id: string) {
   return GlobeIcon;
 }
 
-function renderProject(project: (typeof featuredProjects)[number]) {
+function renderProject(project: (typeof featuredProjects)[number], index: number) {
             const CategoryIcon = getProjectCategoryIcon(project.id);
             return (
-              <div key={project.id}>
+              <Reveal key={project.id} delay={(index % 2) * 80}>
                 <SpotlightCard
                   as="article"
                   className="flex h-full flex-col justify-between rounded-2xl p-6"
@@ -154,7 +155,7 @@ function renderProject(project: (typeof featuredProjects)[number]) {
                     )}
                   </div>
                 </SpotlightCard>
-              </div>
+              </Reveal>
             );
 }
 
@@ -166,7 +167,7 @@ export function ProjectsGridSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col gap-2">
+        <Reveal className="mb-10 flex flex-col gap-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
             02 // Arquitecturas & Soluciones Entregadas
           </span>
@@ -180,7 +181,7 @@ export function ProjectsGridSection() {
             Selección curada de microservicios, plataformas institucionales
             accesibles, APIs en producción y entregas a clientes reales.
           </p>
-        </div>
+        </Reveal>
 
         {/* Cada tarjeta observa su propio viewport: en móvil (1 columna) ninguna
             depende de que el grid completo alcance el umbral de visibilidad. */}

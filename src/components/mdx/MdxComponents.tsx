@@ -2,6 +2,7 @@ import * as React from "react";
 import type { MDXRemoteProps } from "next-mdx-remote/rsc";
 import { ChevronRightIcon } from "lucide-react";
 import { MermaidDiagram } from "@/components/mdx/MermaidDiagram";
+import { Reveal } from "@/components/motion/Reveal";
 
 function extractTextFromChildren(node: React.ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
@@ -36,7 +37,7 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
     </details>
   ),
   h2: ({ children, ...props }: React.ComponentPropsWithoutRef<"h2">) => (
-    <div className="mt-12 mb-4 first:mt-0">
+    <Reveal className="mt-12 mb-4 first:mt-0">
       <h2
         id={slugify(extractTextFromChildren(children))}
         className="scroll-mt-20 border-b border-slate-800/80 pb-3 text-2xl font-bold tracking-tight text-white"
@@ -44,7 +45,7 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
       >
         {children}
       </h2>
-    </div>
+    </Reveal>
   ),
   h3: ({ children, ...props }: React.ComponentPropsWithoutRef<"h3">) => (
     <h3
@@ -63,24 +64,24 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
     </p>
   ),
   ul: ({ children, ...props }: React.ComponentPropsWithoutRef<"ul">) => (
-    <div>
+    <Reveal>
       <ul
         className="my-4 list-disc space-y-2 pl-6 text-base leading-relaxed text-slate-300 marker:text-cyan-400"
         {...props}
       >
         {children}
       </ul>
-    </div>
+    </Reveal>
   ),
   ol: ({ children, ...props }: React.ComponentPropsWithoutRef<"ol">) => (
-    <div>
+    <Reveal>
       <ol
         className="my-4 list-decimal space-y-2 pl-6 text-base leading-relaxed text-slate-300 marker:font-mono marker:text-cyan-400"
         {...props}
       >
         {children}
       </ol>
-    </div>
+    </Reveal>
   ),
   li: ({ children, ...props }: React.ComponentPropsWithoutRef<"li">) => (
     <li
@@ -121,23 +122,23 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
     children,
     ...props
   }: React.ComponentPropsWithoutRef<"blockquote">) => (
-    <div>
+    <Reveal>
       <blockquote
         className="my-6 rounded-r-2xl border-l-2 border-cyan-400 bg-slate-900/60 py-3 pr-4 pl-4 text-sm italic text-slate-300 backdrop-blur-md transition-colors duration-200 hover:border-emerald-500/60"
         {...props}
       >
         {children}
       </blockquote>
-    </div>
+    </Reveal>
   ),
   table: ({ children, ...props }: React.ComponentPropsWithoutRef<"table">) => (
-    <div>
+    <Reveal>
       <div className="my-6 overflow-x-auto rounded-2xl border border-slate-800/90 bg-slate-900/45 backdrop-blur-md transition-colors duration-200 hover:border-emerald-500/40">
         <table className="w-full border-collapse text-left text-sm" {...props}>
           {children}
         </table>
       </div>
-    </div>
+    </Reveal>
   ),
   thead: ({ children, ...props }: React.ComponentPropsWithoutRef<"thead">) => (
     <thead
@@ -180,14 +181,14 @@ export const mdxComponents: NonNullable<MDXRemoteProps["components"]> = {
     }
 
     return (
-      <div>
+      <Reveal>
         <pre
           className="my-6 overflow-x-auto rounded-2xl border border-slate-800/90 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed text-slate-200 shadow-inner transition-colors duration-200 hover:border-emerald-500/40"
           {...props}
         >
           {children}
         </pre>
-      </div>
+      </Reveal>
     );
   },
   code: ({

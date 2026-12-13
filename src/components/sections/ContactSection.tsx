@@ -8,6 +8,7 @@ import {
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { CopyEmailButton } from "@/components/sections/CopyEmailButton";
 import { CONTACT } from "@/data/contact";
+import { Reveal } from "@/components/motion/Reveal";
 
 const CONTACT_EMAIL = CONTACT.email;
 
@@ -22,7 +23,7 @@ export function ContactSection() {
       className="scroll-mt-20 py-12 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div>
+        <Reveal>
           <SpotlightCard className="rounded-3xl p-8 sm:p-10 lg:p-12">
           {/* Malla de gradiente suave cian/índigo de fondo */}
           <div
@@ -117,7 +118,7 @@ export function ContactSection() {
             </div>
           </div>
           </SpotlightCard>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

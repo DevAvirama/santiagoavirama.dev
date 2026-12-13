@@ -43,3 +43,8 @@ next-env.d.ts
 
 # IDE
 .idea/
+
+# herramientas locales de agentes
+.claude/
+.impeccable/
+.playwright-mcp/

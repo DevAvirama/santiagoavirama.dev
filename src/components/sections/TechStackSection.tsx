@@ -72,7 +72,7 @@ export function TechStackSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-10 space-y-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-            05 // Capacidades Técnicas por Dominio
+            04 // Capacidades Técnicas por Dominio
           </span>
           <h2
             id="stack-heading"

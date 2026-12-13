@@ -38,7 +38,7 @@ export function ContactSection() {
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-4 lg:col-span-7">
               <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-                06 // Contacto Directo & Colaboración
+                05 // Contacto Directo & Colaboración
               </span>
               <h2
                 id="contacto-heading"

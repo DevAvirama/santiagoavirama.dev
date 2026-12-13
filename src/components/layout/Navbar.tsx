@@ -4,7 +4,6 @@ import { CommandMenu } from "@/components/layout/CommandMenu";
 const navItems = [
   { label: "PorciTech", href: "/#porcitech" },
   { label: "Proyectos", href: "/#proyectos" },
-  { label: "~/lab", href: "/#lab", isMono: true },
   { label: "Perfil", href: "/#perfil" },
   { label: "Stack", href: "/#stack" },
   { label: "Contacto", href: "/#contacto" },
@@ -35,11 +34,7 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none ${
-                item.isMono
-                  ? "font-mono text-emerald-400/95 hover:bg-emerald-500/10 hover:text-emerald-300"
-                  : "text-slate-300 hover:bg-slate-800/70 hover:text-cyan-300"
-              }`}
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none text-slate-300 hover:bg-slate-800/70 hover:text-cyan-300"
             >
               {item.label}
             </Link>

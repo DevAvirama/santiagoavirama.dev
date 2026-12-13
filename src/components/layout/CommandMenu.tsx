@@ -9,7 +9,6 @@ import {
   CopyIcon,
   DownloadIcon,
   ExternalLinkIcon,
-  FlaskConicalIcon,
   FolderGit2Icon,
   LayersIcon,
   MailIcon,
@@ -123,14 +122,6 @@ export function CommandMenu() {
                 <FolderGit2Icon className="size-4 text-indigo-400" />
                 <span>Ir a #proyectos (Proyectos Destacados)</span>
                 <CommandShortcut>#proyectos</CommandShortcut>
-              </CommandItem>
-              <CommandItem
-                value="ir a lab laboratorio experimentos github"
-                onSelect={() => runCommand(() => router.push("/#lab"))}
-              >
-                <FlaskConicalIcon className="size-4 text-emerald-400" />
-                <span>Ir a ~/lab (Experimentos & Repos)</span>
-                <CommandShortcut>#lab</CommandShortcut>
               </CommandItem>
               <CommandItem
                 value="ir a perfil credenciales certificaciones educacion"

@@ -16,6 +16,7 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface SourceItem {
   doc_title: string;
@@ -41,17 +42,12 @@ const RAG_API_URL = (
 
 const REQUEST_TIMEOUT_MS = 25_000;
 
-const SUGGESTED_QUESTIONS = [
-  "¿Cómo puedo contactar a Santiago?",
-  "¿Cómo está construida la IA RAG de este portafolio?",
-  "¿Qué arquitectura y base de datos usa PorciTech?",
-  "¿Cuál fue el rol de Santiago en PorciTech y Doc-Scan?",
-];
+const SUGGESTED_QUESTIONS = ["qContact", "qRag", "qStack", "qRole"] as const;
 
 const URL_REGEX = /(https?:\/\/[^\s),]+[^\s.,;!?):])/g;
 
-function formatTime(): string {
-  return new Date().toLocaleTimeString("es-CO", {
+function formatTime(locale: string): string {
+  return new Date().toLocaleTimeString(locale === "en" ? "en-US" : "es-CO", {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -108,6 +104,7 @@ function FormattedAssistantText({
   content: string;
   isStreaming?: boolean;
 }) {
+  const locale = useLocale();
   const lines = content.split(/\r?\n/);
   const blocks: Array<
     { type: "paragraph"; text: string } | { type: "list"; items: string[] }
@@ -152,7 +149,7 @@ function FormattedAssistantText({
 
   return (
     <div
-      lang="es"
+      lang={locale}
       className="space-y-2.5 text-[12.5px] leading-relaxed text-slate-200"
     >
       {blocks.map((block, idx) => {
@@ -264,6 +261,8 @@ function AnimatedAssistantBody({
 }
 
 export function PortfolioChatWidget() {
+  const t = useTranslations("Chat");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -428,7 +427,7 @@ export function PortfolioChatWidget() {
           id: userId,
           role: "user",
           content: question,
-          timestamp: formatTime(),
+          timestamp: formatTime(locale),
         },
       ]);
       setInput("");
@@ -442,7 +441,8 @@ export function PortfolioChatWidget() {
       const response = await fetch(`${RAG_API_URL}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        // La API responde en español por defecto.
+        body: JSON.stringify(locale === "en" ? { question, language: "en" } : { question }),
         signal: controller.signal,
       });
 
@@ -450,7 +450,8 @@ export function PortfolioChatWidget() {
         let serverDetail = "";
         try {
           const errBody = (await response.json()) as { detail?: unknown };
-          if (typeof errBody.detail === "string") {
+          // El detalle del servidor viene en español.
+          if (locale === "es" && typeof errBody.detail === "string") {
             serverDetail = errBody.detail;
           }
         } catch {
@@ -460,12 +461,12 @@ export function PortfolioChatWidget() {
         if (response.status === 429) {
           throw new Error(
             serverDetail ||
-              "Demasiadas consultas seguidas. Espera unos segundos e intenta de nuevo.",
+              t("tooMany"),
           );
         }
         throw new Error(
           serverDetail ||
-            `El servicio RAG devolvió HTTP ${response.status}. Intenta nuevamente.`,
+            t("httpError", { status: response.status }),
         );
       }
 
@@ -477,7 +478,7 @@ export function PortfolioChatWidget() {
       const cleanAnswer = (data.answer || "").trim();
       if (!cleanAnswer) {
         throw new Error(
-          "El asistente devolvió una respuesta vacía. Pulsa Reintentar.",
+          t("emptyAnswer"),
         );
       }
 
@@ -492,7 +493,7 @@ export function PortfolioChatWidget() {
           id: assistantId,
           role: "assistant",
           content: cleanAnswer,
-          timestamp: formatTime(),
+          timestamp: formatTime(locale),
           sources: Array.isArray(data.sources) ? data.sources : [],
         },
       ]);
@@ -506,11 +507,11 @@ export function PortfolioChatWidget() {
 
       setError(
         isAbort
-          ? "La consulta tardó demasiado (posible arranque en frío de Cloud Run). Pulsa Reintentar."
+          ? t("timeout")
           : // fetch lanza TypeError cuando falla la red, con un texto en inglés del navegador.
             err instanceof Error && !(err instanceof TypeError)
             ? err.message
-            : "No se pudo conectar con el asistente técnico.",
+            : t("network"),
       );
       setLastFailedQuestion(question);
     } finally {
@@ -541,7 +542,7 @@ export function PortfolioChatWidget() {
           <section
             data-leaving={leaving || undefined}
             key="rag-panel"
-            aria-label="Asistente técnico del portafolio"
+            aria-label={t("panel")}
             className="chat-panel relative flex h-[min(36rem,calc(100dvh-1.5rem))] max-h-[calc(100dvh-1.5rem)] w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950/95 shadow-[0_20px_60px_-10px_rgba(8,145,178,0.35),0_0_0_1px_rgba(56,189,248,0.12)] backdrop-blur-xl sm:h-[min(36rem,calc(100dvh-3rem))] sm:max-h-[calc(100dvh-3rem)] sm:w-[min(27rem,calc(100vw-3rem))]"
           >
             {/* Línea de acento luminoso superior */}
@@ -565,7 +566,7 @@ export function PortfolioChatWidget() {
                     rag<span className="text-cyan-400">@</span>santiagoavirama
                   </p>
                   <p className="truncate font-mono text-xs text-slate-400">
-                    Cloud Run · Gemini RAG · respuestas verificadas
+                    {t("subtitle")}
                   </p>
                 </div>
               </div>
@@ -575,8 +576,8 @@ export function PortfolioChatWidget() {
                   <button
                     type="button"
                     onClick={clearConversation}
-                    title="Limpiar conversación"
-                    aria-label="Limpiar conversación"
+                    title={t("clear")}
+                    aria-label={t("clear")}
                     className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
                   >
                     <Trash2Icon className="size-3.5" />
@@ -585,8 +586,8 @@ export function PortfolioChatWidget() {
                 <button
                   type="button"
                   onClick={closePanel}
-                  title="Cerrar (Esc)"
-                  aria-label="Cerrar asistente técnico"
+                  title={t("closeTitle")}
+                  aria-label={t("close")}
                   className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
                 >
                   <XIcon className="size-4" />
@@ -600,42 +601,33 @@ export function PortfolioChatWidget() {
               role="log"
               aria-live="polite"
               aria-relevant="additions"
-              aria-label="Historial de conversación"
+              aria-label={t("history")}
               className="bg-tech-grid min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain px-4 py-3.5"
             >
               {messages.length === 0 ? (
                 <div className="space-y-3.5">
                   <div
-                    lang="es"
+                    lang={locale}
                     className="rounded-xl border border-slate-800/90 bg-slate-900/70 p-3.5 text-[12.5px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
                   >
-                    Consulta de forma directa sobre mi experiencia, decisiones de
-                    arquitectura en{" "}
-                    <span className="font-mono font-medium text-cyan-300">
-                      PorciTech
-                    </span>{" "}
-                    y{" "}
-                    <span className="font-mono font-medium text-cyan-300">
-                      Doc-Scan
-                    </span>
-                    , stack técnico o disponibilidad para empleo o contrato de aprendizaje.
-                    Cada respuesta se respalda únicamente con documentación real
-                    del portafolio.
+                    {t.rich("intro", {
+                      project: (chunks) => <span className="font-mono font-medium text-cyan-300">{chunks}</span>,
+                    })}
                   </div>
 
                   <div className="space-y-2">
                     <p className="font-mono text-xs font-medium uppercase tracking-wider text-slate-400">
-                      Consultas rápidas sugeridas
+                      {t("suggested")}
                     </p>
-                    {SUGGESTED_QUESTIONS.map((q) => (
+                    {SUGGESTED_QUESTIONS.map((key) => (
                       <button
-                        key={q}
+                        key={key}
                         type="button"
-                        onClick={() => void sendQuestion(q, true)}
+                        onClick={() => void sendQuestion(t(key), true)}
                         disabled={loading}
                         className="group flex w-full items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-2.5 text-left text-xs text-slate-200 transition hover:border-cyan-400/50 hover:bg-slate-900 hover:text-cyan-200 hover:shadow-[0_0_20px_-8px_rgba(56,189,248,0.4)] focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-50"
                       >
-                        <span className="leading-snug">{q}</span>
+                        <span className="leading-snug">{t(key)}</span>
                         <ArrowUpRightIcon className="size-3.5 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cyan-400" />
                       </button>
                     ))}
@@ -655,12 +647,12 @@ export function PortfolioChatWidget() {
                         className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none ml-8 flex flex-col items-end gap-1"
                       >
                         <div className="flex items-center gap-1.5 font-mono text-xs text-slate-500">
-                          <span>Tú</span>
+                          <span>{t("you")}</span>
                           <span>·</span>
                           <span>{msg.timestamp}</span>
                         </div>
                         <div
-                          lang="es"
+                          lang={locale}
                           className={`rounded-2xl rounded-tr-sm border border-cyan-500/35 bg-gradient-to-br from-cyan-950/60 to-indigo-950/40 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-100 shadow-sm ${
                             msg.content.length > 90
                               ? ""
@@ -685,25 +677,25 @@ export function PortfolioChatWidget() {
                               isMessageAnimating ? "animate-spin" : ""
                             }`}
                           />
-                          <span>IA · RAG</span>
+                          <span>{t("ai")}</span>
                           <span className="text-slate-600">·</span>
                           <span className="text-slate-500">{msg.timestamp}</span>
                         </span>
                         <button
                           type="button"
                           onClick={() => void copyAnswer(msg.id, msg.content)}
-                          aria-label="Copiar respuesta"
+                          aria-label={t("copyAnswer")}
                           className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-slate-400 transition-colors hover:bg-slate-800/80 hover:text-cyan-300"
                         >
                           {isCopied ? (
                             <>
                               <CheckIcon className="size-3 text-emerald-400" />
-                              <span className="text-emerald-300">Copiado</span>
+                              <span className="text-emerald-300">{t("copied")}</span>
                             </>
                           ) : (
                             <>
                               <CopyIcon className="size-3" />
-                              <span>Copiar</span>
+                              <span>{t("copy")}</span>
                             </>
                           )}
                         </button>
@@ -736,7 +728,7 @@ export function PortfolioChatWidget() {
                               >
                                 <BookOpenIcon className="size-3" />
                                 <span>
-                                  Fuentes verificadas ({msg.sources.length})
+                                  {t("sources", { count: msg.sources.length })}
                                 </span>
                                 <ChevronDownIcon
                                   className={`size-3 transition-transform duration-200 ${
@@ -782,14 +774,14 @@ export function PortfolioChatWidget() {
                   className="animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none mr-6 flex items-center gap-2.5 rounded-xl border border-cyan-500/25 bg-slate-900/75 px-3.5 py-2.5 font-mono text-xs text-cyan-300"
                 >
                   <Loader2Icon className="size-3.5 shrink-0 animate-spin text-cyan-400" />
-                  <span>Consultando índice vectorial en Cloud Run...</span>
+                  <span>{t("searching")}</span>
                 </div>
               )}
 
               {error && (
                 <div
                   role="alert"
-                  lang="es"
+                  lang={locale}
                   className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-950/30 px-3.5 py-2.5 text-xs text-amber-200"
                 >
                   <p>{error}</p>
@@ -800,7 +792,7 @@ export function PortfolioChatWidget() {
                       className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-950/60 px-2.5 py-1 font-mono text-xs text-amber-200 transition-colors hover:bg-amber-900/60"
                     >
                       <RotateCcwIcon className="size-3" />
-                      <span>Reintentar consulta</span>
+                      <span>{t("retry")}</span>
                     </button>
                   )}
                 </div>
@@ -815,8 +807,7 @@ export function PortfolioChatWidget() {
             >
               <div className="flex items-center gap-2">
                 <label htmlFor={inputId} className="sr-only">
-                  Escribe una pregunta técnica sobre el portafolio de Santiago
-                  Avirama
+                  {t("inputLabel")}
                 </label>
                 <input
                   ref={inputRef}
@@ -824,7 +815,7 @@ export function PortfolioChatWidget() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Pregunta sobre proyectos, arquitectura o stack..."
+                  placeholder={t("placeholder")}
                   minLength={3}
                   maxLength={500}
                   disabled={loading}
@@ -833,7 +824,7 @@ export function PortfolioChatWidget() {
                 <button
                   type="submit"
                   disabled={loading || input.trim().length < 3}
-                  aria-label="Enviar pregunta"
+                  aria-label={t("send")}
                   className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
                 >
                   <SendIcon className="size-3.5 stroke-[2.25]" />
@@ -870,7 +861,7 @@ export function PortfolioChatWidget() {
                 </span>
                 <span className="flex flex-col items-start leading-none">
                   <span className="text-xs font-semibold tracking-tight text-white">
-                    <span className="max-[25rem]:sr-only">Pregúntale a </span>mi IA
+                    <span className="max-[25rem]:sr-only">{t("askPrefix")}</span>{t("askSuffix")}
                   </span>
                   <span className="mt-0.5 font-mono text-xs text-cyan-300 max-lg:hidden">
                     RAG · Cloud Run

@@ -273,3 +273,35 @@ test("una ruta inexistente en /en muestra la página 404 en inglés", async ({ p
   await expect(page).toHaveTitle("Page not found | Santiago Avirama");
   await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
 });
+
+test("el chat en /en pide la respuesta en inglés y no muestra español", async ({ page }) => {
+  const bodies: unknown[] = [];
+  await page.route("**/api/chat", (route) => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({ json: { answer: "Test answer", sources: [] } });
+  });
+
+  await page.goto("/en");
+  await page.getByRole("button", { name: /Ask my AI/ }).click();
+  const panel = page.getByRole("region", { name: "Portfolio technical assistant" });
+  expect(await panel.innerText()).not.toMatch(/[áéíóúñ¿¡]/i);
+  await panel.getByRole("button", { name: "How can I contact Santiago?" }).click();
+  await expect(panel.locator("p", { hasText: "Test answer" })).toBeVisible();
+
+  expect(bodies).toEqual([{ question: "How can I contact Santiago?", language: "en" }]);
+});
+
+test("el chat en español no envía el idioma", async ({ page }) => {
+  const bodies: unknown[] = [];
+  await page.route("**/api/chat", (route) => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({ json: { answer: "Respuesta de prueba", sources: [] } });
+  });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: /Pregúntale/ }).click();
+  await page.getByRole("button", { name: "¿Cómo puedo contactar a Santiago?" }).click();
+  await expect(page.locator("p", { hasText: "Respuesta de prueba" })).toBeVisible();
+
+  expect(bodies).toEqual([{ question: "¿Cómo puedo contactar a Santiago?" }]);
+});

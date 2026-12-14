@@ -1,0 +1,98 @@
+---
+title: "doc-scan-monorepo — Intelligent Document Extraction with Hexagonal Architecture"
+summary: "Distributed monorepo with a transactional API using Hexagonal Architecture, an optical quality control microservice with OpenCV and structured inference with the Gemini API, and a reactive Next.js frontend."
+date: "2026-09"
+role: "Backend / Full Stack Developer"
+stack:
+  - "Python 3.11+"
+  - "FastAPI"
+  - "Hexagonal Architecture"
+  - "SQLAlchemy 2.0 Async"
+  - "PostgreSQL (Supabase)"
+  - "OpenCV"
+  - "Gemini Vision API"
+  - "Next.js / TypeScript"
+  - "Pytest & Ruff"
+  - "Docker Compose"
+repos:
+  - label: "Main Monorepo (doc-scan-monorepo)"
+    url: "https://github.com/DevAvirama/doc-scan-monorepo"
+---
+
+## Context and Problem
+
+Digitizing physical receipts and invoices for accounting usually fails in production for two recurring reasons:
+
+1. **Unnecessary inference costs:** Sending blurry, shaken or unreadable photos straight to multimodal vision models consumes API quota without producing useful data.
+2. **Coupling between business rules and infrastructure:** When persistence logic, AI clients and HTTP controllers are mixed in a single monolithic service, replacing the vision provider or testing domain logic in isolation becomes expensive and fragile.
+
+**doc-scan-monorepo** solves both by separating responsibilities in a polyglot monorepo with a deterministic OpenCV optical quality filter before structured inference, orchestrated from a domain core with Hexagonal Architecture.
+
+## System Architecture
+
+The monorepo contains three containerized applications (`web`, `core_api` and `cv_service`) that communicate through strictly typed HTTP contracts:
+
+```mermaid
+flowchart TD
+    subgraph Cliente["Frontend (apps/web)"]
+        direction TB
+        UI["Next.js + TypeScript UI<br/>(DocScanDemo + Decimal coercion)"]
+    end
+
+    subgraph Core["Domain Core (apps/core_api)"]
+        direction TB
+        API["FastAPI Adapter<br/>(/api/v1/documents)"]
+        UC["Use Cases<br/>(ScanDocument / GetDocument)"]
+        Ports["Domain Ports<br/>(IDocumentRepository / ICVClient)"]
+        Repo["SQLAlchemy Async Repository"]
+        HTTP["HTTPX CV Adapter"]
+        API --> UC --> Ports
+        Ports --> Repo
+        Ports --> HTTP
+    end
+
+    subgraph Vision["Multimodal Microservice (apps/cv_service · Cloud Run)"]
+        direction TB
+        CV_API["FastAPI (/api/extract)<br/>ASGI 5 MB + Magic Bytes"]
+        Lap["OpenCV Blur Check<br/>(Images) · Native PDF"]
+        Gem["Gemini 3.5 Flash-Lite<br/>(client.aio + Structured Outputs)"]
+        Ver["Deterministic Verifier<br/>(Decimal + has_discrepancy)"]
+        CV_API --> Lap --> Gem --> Ver
+    end
+
+    subgraph Datos["Relational Persistence"]
+        direction TB
+        PG[("PostgreSQL / Supabase")]
+    end
+
+    UI -->|"POST multipart/form-data"| API
+    UI -.->|"Ephemeral Cloud Run demo"| CV_API
+    HTTP -->|"Binary image or PDF"| CV_API
+    Repo -->|"Atomic Transaction"| PG
+```
+
+## Key Technical Decisions
+
+- **Hexagonal Architecture (Ports and Adapters) in `core_api`:** The `src/domain/` package contains only pure entities and abstract contracts (`IDocumentRepository`, `ICVClient`) with no dependency on FastAPI, SQLAlchemy or HTTPX. Use cases in `src/application/` orchestrate the flow and delegate technical details to `src/infrastructure/`.
+- **OpenCV Optical Pre-filter in `cv_service`:** Before calling the Gemini API, the microservice calculates the variance of the Laplacian operator (`cv2.Laplacian`) on the grayscale image and normalizes its dimensions (1920px maximum). If the sharpness score is below the configured threshold, it immediately rejects the request with `422 Unprocessable Content (IMAGE_TOO_BLURRY)`, saving latency and token costs.
+- **Structured Outputs and Atomic Transactions:** `cv_service` enforces a typed JSON schema (*Structured Outputs*) to extract merchant, tax ID, date, currency, taxes and items. On receiving the response, `core_api` opens an asynchronous transaction with `asyncpg` and atomically inserts the header into `documents` and the batch into `document_items`.
+- **No N+1 Queries:** Retrieval of single documents and paginated lists uses optimized eager loading (`selectinload` / `JOIN`) and indexes on `created_at` and `document_id`.
+
+## Security and Quality
+
+- **Unprivileged Multi-Stage Containers (Non-Root):** In the local monorepo, `core_api` uses multi-stage builds with `uv` on `python:3.11-slim` (`UID 10001`), while `cv_service` (`doc-scan-api` on Cloud Run) builds its reproducible environment in `/app/.venv` on `python:3.12-slim-bookworm` as `appuser` (`UID 1001`), listening dynamically on `$PORT` (with `PORT=8001` set in `docker-compose.yml`).
+- **Defensive File Validation:** HTTP `413` streaming cutoff (> `5 MB`) at the ASGI level, inspection of real *magic bytes* (`JPEG`, `PNG`, `WEBP`, `PDF`), prior check of dimensions in the binary header (`<= 25 MP` and `<= 8192 px` before decoding with OpenCV) and real structural/encryption validation of PDFs with `pypdf`, without storing processed documents.
+- **Quality Automation (CI):** GitHub Actions pipeline and `pre-commit` hooks that run static analysis and formatting with **Ruff**, plus unit and asynchronous test suites with **Pytest** (`pytest-asyncio`).
+
+## ADR — Serverless Deployment of the Public Demo (`doc-scan-api` on Cloud Run)
+
+- **Service isolation (SRP):** `doc-scan-api` runs in a Cloud Run service separate from `portafolio-rag-api`, sized for multimodal payloads (`1 GiB RAM`, `1 vCPU`, `concurrency=10`, `timeout=45s`, `min-instances=0`, `max-instances=2`), isolating OpenCV memory peaks and allowing scale to zero when idle.
+- **Defense in depth on binaries and memory:** An ASGI middleware cuts HTTP streams larger than `5 MB` with `413` (both by `Content-Length` and in multipart *streaming*) before the file accumulates; then real *magic bytes* and header dimensions (`<= 25 MP`) are validated before `cv2.imdecode`, the image is resized before the Laplacian in `asyncio.to_thread` with a concurrency semaphore, and PDFs get structural/encryption validation with `pypdf`.
+- **Probabilistic vs. deterministic separation:** Gemini Multimodal (`gemini-3.5-flash-lite` via `client.aio` with a `22 s` timeout and *Structured Outputs*) extracts the document fields, but a deterministic Python validator with bounded `Decimal` arithmetic (`<= 10^12`) checks every line (`quantity * unit_price`), adds up subtotals, compares against `total_amount` and explicitly identifies receipts without an item breakdown (`verification_performed=false`).
+- **Observability and privacy by design:** Ephemeral processing with no invoice storage (any temporary buffer is closed immediately), Uvicorn with `--no-access-log` and structured JSON application *logging* to Cloud Logging (`blur_score`, `media_type`, `latency_ms`, `has_discrepancy`, `tax_mode`, route templates) without recording merchant names, tax IDs or items. In production tests on Cloud Run (`us-central1`), end-to-end extraction recorded `1.3 s – 2.5 s` latency with `HTTP/2 200` and validated CORS.
+
+## Ecosystem Repositories
+
+- **Full Monorepo (`doc-scan-monorepo`):** [https://github.com/DevAvirama/doc-scan-monorepo](https://github.com/DevAvirama/doc-scan-monorepo)
+  - `cv_service` specification: `docs/specs/01_cv_service_spec.md`
+  - `core_api` specification: `docs/specs/02_core_api_spec.md`

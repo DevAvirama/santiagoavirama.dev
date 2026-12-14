@@ -213,5 +213,29 @@
     "unit": "Unitario",
     "hideJson": "Ocultar respuesta JSON cruda",
     "showJson": "Inspeccionar respuesta JSON cruda"
+  },
+  "CaseStudy": {
+    "notFound": "Caso de Estudio no encontrado",
+    "howItWorks": "Cómo funciona",
+    "app": "La app",
+    "codeAndDownloads": "Código y descargas",
+    "openPlatform": "Abrir Plataforma en Producción",
+    "downloadApk": "Descargar App Móvil (APK)",
+    "caseStudy": "Caso de Estudio de Ingeniería",
+    "back": "Volver al portafolio (~/santiagoavirama.dev)",
+    "return": "Regresar a ~/santiagoavirama.dev",
+    "discuss": "Conversar sobre este proyecto",
+    "apkNote": "La APK necesita el servidor encendido. La plataforma web y el servidor se encienden para demostraciones a solicitud.",
+    "onThisPage": "En esta página",
+    "codeHeading": "Código, descargas y stack"
+  },
+  "Diagram": {
+    "empty": "El motor Mermaid devolvió un diagrama vacío para esta entrada.",
+    "error": "Error al renderizar la sintaxis del diagrama Mermaid.",
+    "fallback": "// Diagrama de Arquitectura del Sistema (Fallback de Código)",
+    "title": "// Diagrama de Arquitectura del Sistema",
+    "loading": "Inicializando esquema interactivo...",
+    "swipe": "Desliza hacia los lados para ver el diagrama completo.",
+    "scroll": "Diagrama de arquitectura, desplazable"
   }
 }

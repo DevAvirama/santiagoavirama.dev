@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Reveal } from "@/components/motion/Reveal";
 
 interface MermaidDiagramProps {
@@ -51,6 +52,7 @@ function sanitizeMermaidChart(input: unknown): string {
 }
 
 export function MermaidDiagram({ chart }: MermaidDiagramProps) {
+  const t = useTranslations("Diagram");
   const rawId = React.useId();
   const baseId = React.useMemo(
     () => rawId.replace(/[^a-zA-Z0-9]/g, "") || "diagram",
@@ -109,19 +111,13 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
             setErrorMessage(null);
           } else {
             setSvgContent(null);
-            setErrorMessage(
-              "El motor Mermaid devolvió un diagrama vacío para esta entrada.",
-            );
+            setErrorMessage("empty");
           }
         }
       } catch (err) {
         if (isMounted) {
-          const msg =
-            err instanceof Error
-              ? err.message
-              : "Error al renderizar la sintaxis del diagrama Mermaid.";
           setSvgContent(null);
-          setErrorMessage(msg);
+          setErrorMessage(err instanceof Error ? err.message : "error");
         }
       } finally {
         if (typeof document !== "undefined") {
@@ -161,13 +157,13 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
         <figure className="glass-card my-8 overflow-hidden rounded-2xl p-4 transition-colors duration-200 hover:border-emerald-500/40 sm:p-6">
           <div className="mb-3 flex items-center justify-between border-b border-slate-800/80 pb-2.5 font-mono text-xs text-slate-400">
             <span className="text-amber-400">
-              {"// Diagrama de Arquitectura del Sistema (Fallback de Código)"}
+              {t("fallback")}
             </span>
             <span className="text-indigo-300">Mermaid.js</span>
           </div>
           {errorMessage && (
             <p className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-300">
-              {errorMessage}
+              {errorMessage === "empty" || errorMessage === "error" ? t(errorMessage) : errorMessage}
             </p>
           )}
           <pre className="overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed text-slate-200 [font-variant-ligatures:none]">
@@ -184,24 +180,24 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
       <figure className="glass-card my-8 overflow-hidden rounded-2xl p-4 transition-colors duration-200 hover:border-emerald-500/40 sm:p-6">
         <div className="mb-3 flex items-center justify-between border-b border-slate-800/80 pb-2.5 font-mono text-xs text-slate-400">
           <span className="text-cyan-400">
-            {"// Diagrama de Arquitectura del Sistema"}
+            {t("title")}
           </span>
           <span className="text-indigo-300">Mermaid.js</span>
         </div>
         {isLoading ? (
           <div className="flex h-44 items-center justify-center font-mono text-xs text-slate-400">
-            <span>Inicializando esquema interactivo...</span>
+            <span>{t("loading")}</span>
           </div>
         ) : (
           <>
             <p className="mb-2 font-mono text-xs text-slate-400 md:hidden">
-              Desliza hacia los lados para ver el diagrama completo.
+              {t("swipe")}
             </p>
             <div
               ref={scrollerRef}
               tabIndex={0}
               role="group"
-              aria-label="Diagrama de arquitectura, desplazable"
+              aria-label={t("scroll")}
               className="overflow-x-auto py-2 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
               dangerouslySetInnerHTML={{ __html: svgContent ?? "" }}
             />

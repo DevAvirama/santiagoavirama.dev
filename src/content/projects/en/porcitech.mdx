@@ -1,0 +1,121 @@
+---
+title: "PorciTech Ecosystem — Complete Pig Farm Management and Biometrics Platform"
+summary: "A 4-module ecosystem deployed on Microsoft Azure (Next.js 16 web, FastAPI API, YOLOv8n-seg/ArUco computer vision and an offline-first Flutter mobile app with APK) for livestock traceability and contactless weighing."
+date: "2026-12"
+role: "Scrum Master and End-to-End Full Stack Developer"
+mobileAppUrl: "https://drive.google.com/drive/folders/1n1IvxP3fVUZj60PIBi_VnUuIzRq7y5DD?usp=sharing"
+stack:
+  - "Next.js 16"
+  - "React 19"
+  - "Tailwind CSS v4"
+  - "FastAPI"
+  - "PostgreSQL 16 / TimescaleDB"
+  - "YOLOv8n-seg"
+  - "OpenCV / ArUco"
+  - "Flutter (Riverpod 3)"
+  - "Docker"
+  - "Caddy 2 (HTTPS/HTTP3)"
+  - "Microsoft Azure"
+repos:
+  - label: "Orchestration & Docs (CODIGO_FUENTE_PORCITECH)"
+    url: "https://github.com/DevAvirama/CODIGO_FUENTE_PORCITECH"
+  - label: "Web Frontend (porcitech-nextjs)"
+    url: "https://github.com/DevAvirama/porcitech-nextjs"
+  - label: "Core API (api_porcitech)"
+    url: "https://github.com/DevAvirama/api_porcitech"
+  - label: "Computer Vision (Vision_Artificial)"
+    url: "https://github.com/DevAvirama/Vision_Artificial"
+  - label: "Mobile App (porcitech_mobile)"
+    url: "https://github.com/DevAvirama/porcitech_mobile"
+---
+
+## Context and Problem
+
+In traditional pig farming (and particularly in the beneficiary production unit, La Rejoya farm of the SENA Agricultural Center, Cauca), tracking average daily gain (ADG), health traceability and reproduction faces two critical obstacles:
+
+1. **Stress and biological risk in manual weighing:** Driving animals to mechanical scales causes acute stress, temporary weight loss, physical injuries and ergonomic risks for workers.
+2. **No connectivity in rural areas:** Production barns usually lack stable internet coverage, which leads to paper records that get lost, duplicated data and late transcriptions.
+
+**PorciTech (v4.1.0)** digitizes farm operation end to end, combining a web platform deployed on Azure, **offline-first** Android capture in the pen and contactless computer vision inference.
+
+## Deployment Architecture (Microsoft Azure)
+
+The ecosystem runs on a **Microsoft Azure** VM (`Ubuntu 24.04 LTS`) with **Docker Compose** on a private bridge network (`porcitech-net`) where neither the database, the API nor Next.js expose public ports directly. **Caddy 2** is the only HTTPS/HTTP3 entry point (`porcitech.me` and `api.porcitech.me`), while the core API loads the **YOLOv8n-seg** weights into memory during the FastAPI `lifespan` to optimize RAM usage:
+
+```mermaid
+flowchart TD
+    subgraph Clientes["Clients and Field Operation"]
+        direction TB
+        WebUser["Web Browser<br/>(Admin / Vet / Operator)"]
+        QRUser["Public Health Passport<br/>(/trace/id)"]
+        Mob["PorciTech Mobile APK<br/>(Flutter Offline-First)"]
+        Cam["Dahua IP Camera on the Farm<br/>(RTSP)"]
+    end
+
+    subgraph Cloud["Microsoft Azure VM (Private Docker Network: porcitech-net)"]
+        direction TB
+        Caddy["Caddy 2 Reverse Proxy<br/>(HTTPS / HTTP3 / Let's Encrypt)"]
+        Front["porcitech-frontend<br/>(Next.js 16 Standalone + React 19)"]
+        API["porcitech-api<br/>(FastAPI 66 Endpoints + YOLOv8n-seg / ArUco)"]
+        DB[("PostgreSQL 16 + TimescaleDB<br/>(17 Tables + Continuous Aggregates)")]
+        Caddy --> Front
+        Caddy --> API
+        Front <-->|"Internal SSR http://api:8000"| API
+        API --> DB
+    end
+
+    WebUser -->|"HTTPS porcitech.me"| Caddy
+    QRUser -->|"HTTPS porcitech.me/trace/id"| Caddy
+    Mob <-->|"HTTPS api.porcitech.me (Outbox FIFO + UUID)"| Caddy
+    Cam -->|"Encrypted Reverse SSH Tunnel"| API
+```
+
+## Key Technical Decisions
+
+<Decision title="Multi-view Weight Estimation (YOLOv8n-seg + ArUco + Huxley equation)" open>
+
+Instead of depending on a fixed camera distance, the vision engine detects multi-dictionary **ArUco** fiducial markers (`DICT_4X4_100`, `DICT_4X4_50`, `DICT_5X5_100`) to calibrate the pixel-to-centimeter ratio. On the **YOLOv8n-seg** segmentation mask it measures the dorsal area and estimates weight with **Huxley's allometric equation**, with parallax correction. It is a calibration fit with **a single breeding sow** (11 photos), with a mean error (MAPE) of **5.11%**. It is not a validation: it still needs to be measured against a scale on other animals. The pipeline also extracts **12 morphometric descriptors** (including 7 Hu invariant moments) for an **XGBoost** regressor that stays **disabled** until it is validated against a scale. It also corrects mobile **EXIF** rotation, infers the capture angle (`cenital`, `oblicuo`, `lateral`) and streams annotated video over **HTTP MJPEG** (`DahuaStreamManager`).
+
+</Decision>
+
+<Decision title="Secure On-Premise ↔ Cloud Bridge for RTSP">
+
+Through `conectar_camara.sh`, the farm's Dahua IP camera connects to the Azure instance through an **encrypted reverse SSH tunnel with automatic reconnection** over the host's internal network, avoiding opening RTSP ports on the local router or exposing the video stream to the Internet.
+
+</Decision>
+
+<Decision title="Hybrid Persistence and Time-Series Analytics (17 Tables + TimescaleDB)">
+
+The idempotent schema on **PostgreSQL 16 + TimescaleDB** covers 17 business tables (animals, pens, health cycles, nutrition plans, rations, inventory/lots, treatments, biosecurity and reproduction). The `registro_pesos` table is a **hypertable** partitioned into 7-day chunks with **BRIN** indexes, feeding an hourly **Continuous Aggregate** (`cagg_pesos_diarios_corral`) and SQL views with `LAG()` window functions to calculate Average Daily Gain (`vista_gmd_diaria_corral`) and audit *All-In / All-Out* sanitary downtime (`vista_auditoria_vacios_corral`).
+
+</Decision>
+
+<Decision title="Offline-First Atomic Idempotency (pg_advisory_xact_lock)">
+
+TimescaleDB hypertables do not allow unique indexes without the time partition column. To avoid duplicates from simultaneous retries in the field, every mobile mutation includes an `id_local` (UUID v4) protected by a transactional advisory lock (`SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))`), complemented by **partial unique indexes** on the 7 relational tables that can change offline.
+
+</Decision>
+
+<Decision title="FEFO Inventory, FCR and Official Reports">
+
+The inventory module performs multi-lot deductions under a **FEFO** policy (*First Expired, First Out*) with pessimistic `SELECT ... FOR UPDATE` locks and automatic blocking of expired lots; the feeding module calculates the feed conversion ratio (**FCR**); and the `/api/v1/reportes/exportar` endpoint generates 7 reports in **Excel (`.xlsx`)** and **PDF (`.pdf`)**, sanitized against *Formula Injection*.
+
+</Decision>
+
+<Decision title="Feature-Driven Web Frontend (Next.js 16 + React 19 + Tailwind CSS v4)">
+
+Organized into 10 functional domains, with ADG analytics charts in **interactive native SVG** (Porkcolombia targets), server-side route protection middleware and a **public QR health passport** (`/trace/[id]`) that calculates in real time the active drug withdrawal periods according to ICA/BPP regulations.
+
+</Decision>
+
+<Decision title="Clean Architecture Mobile App (Flutter + Riverpod 3 + fpdart)">
+
+Built in 3 layers (`domain`, `data`, `presentation`) and 8 modules (`auth`, `dashboard`, `animals`, `weight_estimation`, `feeding`, `health_record`, `reproduction`, `sync`), with a **FIFO Outbox** queue that self-syncs when connectivity returns, built-in multi-view camera, oversized numeric keypad for use with gloves and QR scanner.
+
+</Decision>
+
+## Security, Governance and Quality
+
+- **Cloud Isolation and Defense in Depth:** Internal Docker network with no internal ports exposed, Azure NSG + UFW firewall (`22/tcp`, `80/tcp`, `443/tcp`, `443/udp`), `standalone` multi-stage frontend image running as an unprivileged user (`UID 1001`) and `ENVIRONMENT=production` requiring JWT on every mutation.
+- **RBAC Access Control and Hardened SMTP Recovery:** Granular authorization with 3 roles (`administrador`, `veterinario`, `operario`) backed by a PostgreSQL ENUM, `bcrypt` hashing in dedicated threads (`asyncio.to_thread`), single-use recovery tokens with a SHA-256 cryptographic fingerprint (`pwd_fp`) and strict `Origin` validation against `CORS_ORIGINS` to prevent *Header Poisoning*.
+- **Docs-as-Code Documentation under ISO Standards:** The repository includes technical and user manuals aligned with **ISO/IEC/IEEE 14764:2022**, **26531:2015** and **26514:2022**, plus idempotent SQL scripts (`init.sql` and `seed_demo.sql`) and accuracy evaluation labs (`Vision_Artificial`, target `< 5%` MAPE).

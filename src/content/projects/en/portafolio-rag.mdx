@@ -1,0 +1,93 @@
+---
+title: "portafolio-rag-api — Serverless Asynchronous RAG Microservice on Google Cloud Run"
+summary: "In-memory RAG architecture deployed on Google Cloud Run, sub-millisecond NumPy vector search, asynchronous Gemini client with Structured Outputs, least privilege in Secret Manager and an accessible Next.js 16 interface."
+date: "2026-12"
+role: "Full Stack Developer / Cloud and applied AI"
+liveUrl: "https://santiagoavirama.dev"
+stack:
+  - "Python 3.12"
+  - "FastAPI Async"
+  - "Gemini API (google-genai)"
+  - "Gemini Embeddings (768d)"
+  - "Structured Outputs"
+  - "NumPy (Cosine Similarity)"
+  - "Google Cloud Run"
+  - "Artifact Registry"
+  - "GCP Secret Manager & IAM"
+  - "Docker Multi-Stage (uv)"
+  - "Pytest & Ruff"
+  - "Next.js 16"
+repos:
+  - label: "Backend Microservice (portafolio-rag-api)"
+    url: "https://github.com/DevAvirama/portafolio-rag-api"
+  - label: "Frontend Widget & Portfolio (santiagoavirama.dev)"
+    url: "https://github.com/DevAvirama/santiagoavirama.dev"
+---
+
+## Context and Engineering Criteria (KISS / YAGNI)
+
+Adding a conversational technical assistant to a professional portfolio usually ends in one of two flawed extremes: naive wrappers that send all the text in every prompt with no cost control or source checking, or oversized architectures with dedicated vector databases (Pinecone, Qdrant, Cloud SQL pgvector) and Redis clusters that cost tens of dollars a month for a few dozen documents.
+
+**portafolio-rag-api** was designed with **KISS / YAGNI** and **serverless FinOps** criteria:
+
+1. **Minimal cost and able to scale to zero:** For a curated technical corpus (about 30 semantic chunks), the precomputed index with `768`-dimension vectors takes ~350 KB in JSON. Loading it into RAM during the FastAPI `lifespan` solves cosine similarity search in **under 1 millisecond** with NumPy. The service can scale to `0` instances; while GCP credits cover it, it keeps `1` minimum instance so a cold start does not exceed the chat timeout.
+2. **Auditable answers without hallucinations:** Every answer requires explicit evidence from the corpus, through a calibrated vector threshold, JSON isolation against *prompt injection* and validation with Pydantic *Structured Outputs* that keeps only the chunks actually cited.
+
+## Serverless Architecture on Google Cloud Platform
+
+The pipeline strictly separates **offline indexing** (run only when the portfolio documentation changes) from **asynchronous online inference** on Cloud Run under the least-privilege principle:
+
+```mermaid
+flowchart TD
+    subgraph Offline["1. Offline Indexing Pipeline (Local)"]
+        direction TB
+        MD["Curated Technical Corpus<br/>(corpus/*.md)"]
+        IDX["build_index.py<br/>(YAML profile + Chunking <= 1800 chars)"]
+        EMB_OFF["Gemini Embedding API<br/>(RETRIEVAL_DOCUMENT · 768d)"]
+        JSON[("data/index.json<br/>(~350 KB · 31 chunks)")]
+        MD --> IDX --> EMB_OFF --> JSON
+    end
+
+    subgraph GCP["2. Google Cloud Platform (us-central1)"]
+        direction TB
+        AR["Artifact Registry<br/>(Non-root Multi-Stage Image UID 1001)"]
+        SM["Secret Manager<br/>(versioned GEMINI_API_KEY)"]
+        SA["Dedicated Service Account<br/>(secretAccessor only on GEMINI_API_KEY)"]
+        CR["Cloud Run: portafolio-rag-api<br/>(min=1 with credits, max=2, FastAPI Async + NumPy RAM)"]
+        AR --> CR
+        SM -.->|"Injected at Runtime"| CR
+        SA -.->|"IAM Least Privilege"| CR
+    end
+
+    subgraph Client["3. Experience on santiagoavirama.dev"]
+        direction TB
+        UI["PortfolioChatWidget<br/>(Next.js 16 · WAI-ARIA · Progressive Animation)"]
+        GEMINI["Gemini 3.5 Flash-Lite<br/>(client.aio + Structured Outputs)"]
+    end
+
+    JSON --> AR
+    UI <-->|"HTTPS JSON + CORS + AbortController"| CR
+    CR <-->|"Async TLS (timeout <= 18s)"| GEMINI
+```
+
+## Key Technical Decisions
+
+- **Contextual Chunking and Asymmetric Indexing (`gemini-embedding-001`):** The `scripts/build_index.py` indexer extracts structured metadata from the YAML frontmatter (`title`, `role`, `summary`, `stack`, `liveUrl`) as a dedicated **Technical Profile and Role** chunk, strips noisy syntax blocks (such as Mermaid diagrams) and splits long sections with a limit of `1,800` characters per paragraph or bullet. Each block keeps its hierarchical prefix `[Document > Section]` and uses `task_type="RETRIEVAL_DOCUMENT"` when indexing versus `task_type="RETRIEVAL_QUERY"` when querying, maximizing cosine precision in `768` dimensions.
+- **Non-blocking Event Loop and Bounded Deadlines (`client.aio`):** In FastAPI/Uvicorn, calling synchronous HTTP clients inside `async def` routes freezes the worker's whole *event loop*, blocking even `/health`. The `GeminiClient` adapter uses only the native asynchronous client `client.aio.models` with `HttpOptions(timeout=12_000)` per call and a global `asyncio.timeout(18.0)` barrier on the endpoint, always staying below the frontend's `25 s` timeout and Cloud Run's `30 s`.
+- **Strict Grounding, JSON Isolation and Verified Citations:** Instead of interpolating visitor text inside XML tags that are vulnerable to early closing, `build_user_prompt` serializes `context_chunks` (with their IDs) and `untrusted_user_question` as a valid JSON document. The generative model answers under a Pydantic contract (`StructuredGeneration`: `abstained`, `answer`, `cited_chunk_ids`). If cosine similarity does not reach the calibrated threshold (`0.58`) or the model declares `abstained=true`, the API answers without spending unnecessary generation or clears `sources=[]`; when it answers, it filters `cited_chunk_ids` against the retrieved chunks to prevent phantom citations.
+- **Telling Safety Blocks Apart from Transient Failures:** The client inspects `prompt_feedback.block_reason` and `finish_reason` (`SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`). A policy block returns a controlled abstention (`HTTP 200` without sources), while an empty or truncated transient response raises `UpstreamGenerationError` mapped to `HTTP 502`, triggering the **Retry** flow in the interface.
+
+## Security, Hardening and Quality
+
+- **Resource-Level Least-Privilege IAM:** The Cloud Run service does not use the default Compute Engine account; it runs with a dedicated *Service Account* (`portafolio-cloudrun-sa`) whose only GCP permission is `roles/secretmanager.secretAccessor`, bound exclusively to the `GEMINI_API_KEY` resource (with version rotation and cryptographic destruction of old versions).
+- **HTTP and Container Defense in Depth:**
+  - ASGI `BodySizeLimitMiddleware` that inspects `Content-Length` and counts bytes while *streaming*, aborting with `HTTP 413` any body over `4 KB` without accumulating memory.
+  - Pydantic validation with `str_strip_whitespace=True`, `extra="forbid"` and a `3..500` character range (preventing strings of spaces from consuming *embeddings* quota).
+  - *Rate limiting* by real IP behind the *Google Front End* load balancer (`X-Forwarded-For` evaluated when `K_SERVICE` is present) and explicit preservation of `Access-Control-Allow-Origin` headers even on error responses (`413`, `429`, `500`, `502`, `504`).
+  - Reproducible *multi-stage* `Dockerfile` with `uv sync --frozen --no-dev`, run as an unprivileged user (`UID 1001`) with `exec uvicorn` as PID 1 for clean `SIGTERM` handling.
+- **Deterministic Suite and Accessible Frontend (`WAI-ARIA`):** The backend has unit and integration tests in `pytest` against a mocked asynchronous provider (no quota consumption), validating citations, abstentions, `413` limits and CORS headers on `500/502` errors. On the frontend, `PortfolioChatWidget` implements full keyboard focus management, `role="log"` and `role="alert"` regions, separation between the user closing the panel and a real `AbortController` timeout, and progressive word-by-word reveal that respects `prefers-reduced-motion`.
+
+## Repositories
+
+- **RAG Backend Microservice (`portafolio-rag-api`):** [https://github.com/DevAvirama/portafolio-rag-api](https://github.com/DevAvirama/portafolio-rag-api)
+- **Portfolio and Frontend Integration (`santiagoavirama.dev`):** [https://github.com/DevAvirama/santiagoavirama.dev](https://github.com/DevAvirama/santiagoavirama.dev)

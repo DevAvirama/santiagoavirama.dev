@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -38,12 +38,13 @@ export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
 export async function generateMetadata({
   params,
 }: ProjectCaseStudyPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const { locale, slug } = await params;
+  const project = await getProjectBySlug(slug, locale);
+  const t = await getTranslations({ locale, namespace: "CaseStudy" });
 
   if (!project) {
     return {
-      title: "Caso de Estudio no encontrado",
+      title: t("notFound"),
     };
   }
 
@@ -67,7 +68,8 @@ export default async function ProjectCaseStudyPage({
 }: ProjectCaseStudyPageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const project = await getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug, locale);
+  const t = await getTranslations("CaseStudy");
 
   if (!project) {
     notFound();
@@ -103,13 +105,13 @@ export default async function ProjectCaseStudyPage({
 
   const isFlagship = slug === "porcitech";
   const tableOfContents = [
-    { id: "como-funciona", label: "Cómo funciona" },
-    { id: "la-app", label: "La app" },
+    { id: "como-funciona", label: t("howItWorks") },
+    { id: "la-app", label: t("app") },
     ...[...content.matchAll(/^## (.+)$/gm)].map((match) => ({
       id: slugify(match[1] ?? ""),
       label: (match[1] ?? "").replace(/\s*\(.*\)$/, ""),
     })),
-    { id: "codigo", label: "Código y descargas" },
+    { id: "codigo", label: t("codeAndDownloads") },
   ];
 
   // En PorciTech va al final; en los demás casos, en la cabecera.
@@ -140,7 +142,7 @@ export default async function ProjectCaseStudyPage({
                     className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-xs font-semibold text-slate-950 transition hover:brightness-110"
                   >
                     <GlobeIcon className="size-4" />
-                    <span>Abrir Plataforma en Producción</span>
+                    <span>{t("openPlatform")}</span>
                     <ArrowUpRightIcon className="size-3.5" />
                   </a>
                 )}
@@ -153,13 +155,13 @@ export default async function ProjectCaseStudyPage({
                     className="inline-flex h-10 max-lg:h-11 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white"
                   >
                     <DownloadIcon className="size-4" />
-                    <span>Descargar App Móvil (APK)</span>
+                    <span>{t("downloadApk")}</span>
                     <ArrowUpRightIcon className="size-3.5" />
                   </a>
                 )}
                 {frontmatter.mobileAppUrl && (
                   <p className="basis-full font-mono text-xs text-slate-400">
-                    La APK necesita el servidor encendido. La plataforma web y el servidor se encienden para demostraciones a solicitud.
+                    {t("apkNote")}
                   </p>
                 )}
               </div>
@@ -197,7 +199,7 @@ export default async function ProjectCaseStudyPage({
               className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2 max-lg:min-h-11 font-mono text-xs text-slate-200 backdrop-blur-md transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-300"
             >
               <ArrowLeftIcon className="size-3.5 text-cyan-400" />
-              <span>Volver al portafolio (~/santiagoavirama.dev)</span>
+              <span>{t("back")}</span>
             </Link>
           </div>
 
@@ -210,7 +212,7 @@ export default async function ProjectCaseStudyPage({
             <div style={{ "--enter-delay": "60ms" } as React.CSSProperties} className="enter relative mb-4 flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-1 text-cyan-300">
                 <TerminalIcon className="size-3.5" />
-                <span>Caso de Estudio de Ingeniería</span>
+                <span>{t("caseStudy")}</span>
               </span>
 
               {frontmatter.date && (
@@ -245,7 +247,7 @@ export default async function ProjectCaseStudyPage({
                 <div className="relative mt-6 border-t border-slate-800/80 pt-5">
                   <ProjectBrief brief={flagshipProject.brief} />
                 </div>
-                <nav aria-label="En esta página" className="relative mt-6 border-t border-slate-800/80 pt-4">
+                <nav aria-label={t("onThisPage")} className="relative mt-6 border-t border-slate-800/80 pt-4">
                   <ul className="flex flex-wrap gap-x-5 font-mono text-xs">
                     {tableOfContents.map((entry) => (
                       <li key={entry.id}>
@@ -285,7 +287,7 @@ export default async function ProjectCaseStudyPage({
         {isFlagship && (
           <section id="codigo" aria-labelledby="codigo-titulo" className="glass-card mt-12 scroll-mt-20 rounded-3xl p-6 sm:p-8">
             <h2 id="codigo-titulo" className="text-2xl font-bold tracking-tight text-white">
-              Código, descargas y stack
+              {t("codeHeading")}
             </h2>
             {resources}
           </section>
@@ -298,14 +300,14 @@ export default async function ProjectCaseStudyPage({
               className="inline-flex max-lg:min-h-11 items-center gap-2 font-mono text-xs text-cyan-400 transition-colors duration-200 hover:text-emerald-300 hover:underline"
             >
               <ArrowLeftIcon className="size-3.5" />
-              <span>Regresar a ~/santiagoavirama.dev</span>
+              <span>{t("return")}</span>
             </Link>
 
             <Link
               href="/#contacto"
               className="inline-flex items-center gap-1.5 max-lg:min-h-11 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:brightness-110"
             >
-              <span>Conversar sobre este proyecto</span>
+              <span>{t("discuss")}</span>
               <ArrowUpRightIcon className="size-3.5" />
             </Link>
           </footer>

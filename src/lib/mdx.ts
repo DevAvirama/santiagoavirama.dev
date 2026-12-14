@@ -81,6 +81,7 @@ export async function getAllProjectSlugs(): Promise<string[]> {
 
 export async function getProjectBySlug(
   slug: string,
+  locale = "es",
 ): Promise<CaseStudyDocument | null> {
   const safeSlug = path.basename(slug).replace(/\.mdx$/, "");
   if (!safeSlug) {
@@ -88,9 +89,14 @@ export async function getProjectBySlug(
   }
 
   const filePath = path.join(PROJECTS_CONTENT_DIR, `${safeSlug}.mdx`);
+  const translatedPath = path.join(PROJECTS_CONTENT_DIR, "en", `${safeSlug}.mdx`);
 
   try {
-    const rawFile = await fs.readFile(filePath, "utf-8");
+    // Sin traducción se muestra el texto en español.
+    const rawFile =
+      locale === "en"
+        ? await fs.readFile(translatedPath, "utf-8").catch(() => fs.readFile(filePath, "utf-8"))
+        : await fs.readFile(filePath, "utf-8");
     const { data, content } = matter(rawFile);
 
     const record = data as Record<string, unknown>;

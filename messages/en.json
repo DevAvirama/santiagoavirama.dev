@@ -213,5 +213,29 @@
     "unit": "Unit price",
     "hideJson": "Hide raw JSON response",
     "showJson": "Inspect raw JSON response"
+  },
+  "CaseStudy": {
+    "notFound": "Case study not found",
+    "howItWorks": "How it works",
+    "app": "The app",
+    "codeAndDownloads": "Code and downloads",
+    "openPlatform": "Open the Production Platform",
+    "downloadApk": "Download Mobile App (APK)",
+    "caseStudy": "Engineering Case Study",
+    "back": "Back to portfolio (~/santiagoavirama.dev)",
+    "return": "Return to ~/santiagoavirama.dev",
+    "discuss": "Discuss this project",
+    "apkNote": "The APK needs the server running. The web platform and the server are turned on for demos on request.",
+    "onThisPage": "On this page",
+    "codeHeading": "Code, downloads and stack"
+  },
+  "Diagram": {
+    "empty": "The Mermaid engine returned an empty diagram for this input.",
+    "error": "Could not render the Mermaid diagram syntax.",
+    "fallback": "// System Architecture Diagram (Code Fallback)",
+    "title": "// System Architecture Diagram",
+    "loading": "Loading interactive diagram...",
+    "swipe": "Swipe sideways to see the whole diagram.",
+    "scroll": "Scrollable architecture diagram"
   }
 }

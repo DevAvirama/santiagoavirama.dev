@@ -8,6 +8,8 @@ const ROUTES = [
   "/proyectos/portafolio-rag",
   "/en",
   "/en/proyectos/porcitech",
+  "/en/proyectos/doc-scan",
+  "/en/proyectos/portafolio-rag",
 ];
 
 /** Registra las violaciones de CSP (también en modo solo reporte) y los errores de página. */
@@ -224,3 +226,22 @@ test("en /en no queda texto en español en la portada ni en el menú", async ({ 
 
   expect([...main, ...menu].filter((text) => spanish.test(text.replace(allowed, "")))).toEqual([]);
 });
+
+for (const slug of ["porcitech", "doc-scan", "portafolio-rag"]) {
+  test(`el caso ${slug} en inglés no deja texto en español`, async ({ page }) => {
+    await page.goto(`/en/proyectos/${slug}`);
+    await scrollThrough(page);
+    const texts = await page.locator("main article").evaluate((root) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const found: string[] = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        // El código conserva los identificadores reales del proyecto.
+        if (!node.parentElement?.closest("code, style, pre")) found.push(node.textContent ?? "");
+      }
+      return found;
+    });
+    const spanish = /[áéíóúñ¿¡]|\b(el|los|las|del|para|con|una?)\b/i;
+    expect(texts.filter((text) => spanish.test(text))).toEqual([]);
+  });
+}

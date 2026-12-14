@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { localizedPath } from "@/i18n/alternates";
 import { Analytics } from "@vercel/analytics/next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { GlobalBackdrop } from "@/components/motion/GlobalBackdrop";
@@ -26,107 +27,115 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://santiagoavirama.dev"),
-  title: {
-    default:
-      "Santiago Avirama — Desarrollador Full Stack End-to-End | Arquitecturas Web, IA y Seguridad",
-    template: "%s | Santiago Avirama",
-  },
-  description:
-    "Portafolio de ingeniería de software y casos de estudio técnicos de Santiago Avirama. Arquitecturas web, sistemas distribuidos, visión artificial y seguridad desde el diseño.",
-  alternates: {
-    canonical: "/",
-  },
-  keywords: [
-    "Santiago Avirama",
-    "DevAvirama",
-    "Desarrollador Full Stack",
-    "Next.js App Router",
-    "TypeScript",
-    "Python",
-    "FastAPI",
-    "Django",
-    "PostgreSQL",
-    "Docker",
-    "Arquitectura Hexagonal",
-    "Clean Architecture",
-    "Visión Artificial",
-    "YOLOv8",
-    "Auditor Interno ISO 27001",
-    "Ciberseguridad",
-    "Popayán",
-    "Colombia",
-  ],
-  authors: [{ name: "Santiago Avirama", url: "https://santiagoavirama.dev" }],
-  creator: "Santiago Avirama",
-  openGraph: {
-    type: "website",
-    locale: "es_CO",
-    url: "https://santiagoavirama.dev",
-    siteName: "santiagoavirama.dev",
-    title:
-      "Santiago Avirama — Desarrollador Full Stack End-to-End | Arquitecturas Web, IA y Seguridad",
-    description:
-      "Casos de estudio de ingeniería de software: Ecosistema PorciTech, doc-scan-monorepo, arquitecturas hexagonales, visión artificial y seguridad desde el diseño.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Santiago Avirama — Desarrollador Full Stack End-to-End",
-    description:
-      "Arquitecturas Web, Sistemas Distribuidos, Visión Artificial y Seguridad desde el Diseño.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+const BASE_URL = "https://santiagoavirama.dev";
 
-const rootStructuredData: Record<string, unknown> = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": "https://santiagoavirama.dev/#person",
-      name: "Santiago Avirama",
-      url: "https://santiagoavirama.dev",
-      jobTitle: "Desarrollador Full Stack End-to-End",
-      sameAs: [CONTACT.github, CONTACT.linkedin],
-      alumniOf: {
-        "@type": "EducationalOrganization",
-        name: "Servicio Nacional de Aprendizaje (SENA)",
-      },
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Popayán",
-        addressRegion: "Cauca",
-        addressCountry: "Colombia",
-      },
-      knowsAbout: [
-        "Next.js",
-        "TypeScript",
-        "Python",
-        "FastAPI",
-        "PostgreSQL",
-        "Docker",
-        "Linux",
-        "Computer Vision",
-        "ISO/IEC 27001:2022",
-        "Cybersecurity",
-      ],
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return { metadataBase: new URL(BASE_URL) };
+  const t = await getTranslations({ locale, namespace: "Seo" });
+
+  return {
+    metadataBase: new URL(BASE_URL),
+    title: {
+      default: t("title"),
+      template: "%s | Santiago Avirama",
     },
-    {
-      "@type": "WebSite",
-      "@id": "https://santiagoavirama.dev/#website",
-      name: "Santiago Avirama — Portafolio de Ingeniería de Software",
-      url: "https://santiagoavirama.dev",
-      inLanguage: "es-CO",
-      publisher: {
-        "@id": "https://santiagoavirama.dev/#person",
-      },
+    description: t("description"),
+    keywords: [
+      "Santiago Avirama",
+      "DevAvirama",
+      t("developer"),
+      "Next.js App Router",
+      "TypeScript",
+      "Python",
+      "FastAPI",
+      "Django",
+      "PostgreSQL",
+      "Docker",
+      t("hexagonal"),
+      "Clean Architecture",
+      t("vision"),
+      "YOLOv8",
+      t("auditor"),
+      t("cybersecurity"),
+      "Popayán",
+      "Colombia",
+    ],
+    authors: [{ name: "Santiago Avirama", url: BASE_URL }],
+    creator: "Santiago Avirama",
+    openGraph: {
+      type: "website",
+      locale: locale === "en" ? "en_US" : "es_CO",
+      url: `${BASE_URL}${localizedPath("/", locale)}`,
+      siteName: "santiagoavirama.dev",
+      title: t("title"),
+      description: t("ogDescription"),
     },
-  ],
-};
+    twitter: {
+      card: "summary_large_image",
+      title: t("shortTitle"),
+      description: t("twitterDescription"),
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
+async function getRootStructuredData(locale: string): Promise<Record<string, unknown>> {
+  const t = await getTranslations({ locale, namespace: "Seo" });
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${BASE_URL}/#person`,
+        name: "Santiago Avirama",
+        url: BASE_URL,
+        jobTitle: t("jobTitle"),
+        sameAs: [CONTACT.github, CONTACT.linkedin],
+        alumniOf: {
+          "@type": "EducationalOrganization",
+          name: "Servicio Nacional de Aprendizaje (SENA)",
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Popayán",
+          addressRegion: "Cauca",
+          addressCountry: "Colombia",
+        },
+        knowsAbout: [
+          "Next.js",
+          "TypeScript",
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "Docker",
+          "Linux",
+          "Computer Vision",
+          "ISO/IEC 27001:2022",
+          "Cybersecurity",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${BASE_URL}/#website`,
+        name: t("siteName"),
+        url: BASE_URL,
+        inLanguage: locale === "en" ? "en" : "es-CO",
+        publisher: {
+          "@id": `${BASE_URL}/#person`,
+        },
+      },
+    ],
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -151,7 +160,7 @@ export default async function RootLayout({
     >
       <body className="relative flex min-h-screen flex-col bg-slate-950 font-sans text-slate-100 antialiased">
         <NextIntlClientProvider>
-        <JsonLd data={rootStructuredData} />
+        <JsonLd data={await getRootStructuredData(locale)} />
           <GlobalBackdrop />
           <Navbar />
           <main id="contenido-principal" className="relative z-10 w-full min-w-0 flex-1 overflow-x-clip">

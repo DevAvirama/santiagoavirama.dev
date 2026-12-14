@@ -13,6 +13,7 @@ import {
   TerminalIcon,
   UserCheckIcon,
 } from "lucide-react";
+import { alternatesFor, localizedPath } from "@/i18n/alternates";
 import { Badge } from "@/components/ui/badge";
 import { DocScanDemo } from "@/components/demo/DocScanDemo";
 import { PorciTechFlow } from "@/components/demo/PorciTechFlow";
@@ -51,14 +52,13 @@ export async function generateMetadata({
   return {
     title: project.frontmatter.title,
     description: project.frontmatter.summary,
-    alternates: {
-      canonical: `/proyectos/${project.slug}`,
-    },
+    alternates: alternatesFor(`/proyectos/${project.slug}`, locale),
     openGraph: {
       title: project.frontmatter.title,
       description: project.frontmatter.summary,
       type: "article",
-      url: `https://santiagoavirama.dev/proyectos/${project.slug}`,
+      locale: locale === "en" ? "en_US" : "es_CO",
+      url: `https://santiagoavirama.dev${localizedPath(`/proyectos/${project.slug}`, locale)}`,
     },
   };
 }
@@ -83,7 +83,8 @@ export default async function ProjectCaseStudyPage({
     "@type": "TechArticle",
     headline: frontmatter.title,
     description: frontmatter.summary,
-    url: `https://santiagoavirama.dev/proyectos/${slug}`,
+    url: `https://santiagoavirama.dev${localizedPath(`/proyectos/${slug}`, locale)}`,
+    inLanguage: locale === "en" ? "en" : "es-CO",
     ...(frontmatter.date ? { datePublished: frontmatter.date } : {}),
     author: {
       "@type": "Person",

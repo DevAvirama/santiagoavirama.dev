@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
+import { alternatesFor } from "@/i18n/alternates";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { FlagshipProjectSection } from "@/components/sections/FlagshipProjectSection";
 import { ProjectsGridSection } from "@/components/sections/ProjectsGridSection";
@@ -19,6 +21,10 @@ function SectionDivider() {
 }
 
 // ~/lab (LabSection) está oculto hasta tener 2 o 3 repositorios que mostrar.
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  return { alternates: alternatesFor("/", (await params).locale) };
+}
+
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
 

@@ -237,5 +237,31 @@
     "loading": "Inicializando esquema interactivo...",
     "swipe": "Desliza hacia los lados para ver el diagrama completo.",
     "scroll": "Diagrama de arquitectura, desplazable"
+  },
+  "Seo": {
+    "title": "Santiago Avirama — Desarrollador Full Stack End-to-End | Arquitecturas Web, IA y Seguridad",
+    "shortTitle": "Santiago Avirama — Desarrollador Full Stack End-to-End",
+    "description": "Portafolio de ingeniería de software y casos de estudio técnicos de Santiago Avirama. Arquitecturas web, sistemas distribuidos, visión artificial y seguridad desde el diseño.",
+    "ogDescription": "Casos de estudio de ingeniería de software: Ecosistema PorciTech, doc-scan-monorepo, arquitecturas hexagonales, visión artificial y seguridad desde el diseño.",
+    "twitterDescription": "Arquitecturas Web, Sistemas Distribuidos, Visión Artificial y Seguridad desde el Diseño.",
+    "developer": "Desarrollador Full Stack",
+    "jobTitle": "Desarrollador Full Stack End-to-End",
+    "hexagonal": "Arquitectura Hexagonal",
+    "vision": "Visión Artificial",
+    "auditor": "Auditor Interno ISO 27001",
+    "cybersecurity": "Ciberseguridad",
+    "siteName": "Santiago Avirama — Portafolio de Ingeniería de Software",
+    "ogStack": "Arquitecturas Web, Sistemas Distribuidos, Visión Artificial y Seguridad desde el Diseño.",
+    "ogCaseStudy": "Caso de Estudio Técnico",
+    "ogProduction": "Producción",
+    "ogRole": "Rol:"
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "heading": "Esta página no existe",
+    "text": "Puede que el enlace esté mal escrito o que la página se haya movido.",
+    "home": "Ir al inicio",
+    "porcitech": "Caso PorciTech",
+    "contact": "Contacto"
   }
 }

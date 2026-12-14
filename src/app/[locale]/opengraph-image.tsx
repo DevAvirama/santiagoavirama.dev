@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
 
 export const runtime = "nodejs";
 
 export const alt =
-  "Santiago Avirama — Desarrollador Full Stack End-to-End | Arquitecturas Web, IA y Seguridad desde el Diseño";
+  "Santiago Avirama — Full Stack End-to-End";
 
 export const size = {
   width: 1200,
@@ -12,7 +13,8 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default async function OpenGraphImage() {
+export default async function OpenGraphImage({ params }: { params: Promise<{ locale: string }> }) {
+  const t = await getTranslations({ locale: (await params).locale, namespace: "Seo" });
   const stack = [
     "Next.js App Router",
     "TypeScript",
@@ -127,7 +129,7 @@ export default async function OpenGraphImage() {
               lineHeight: 1.3,
             }}
           >
-            Desarrollador Full Stack End-to-End
+            {t("jobTitle")}
           </p>
 
           <p
@@ -139,8 +141,7 @@ export default async function OpenGraphImage() {
               maxWidth: "960px",
             }}
           >
-            Arquitecturas Web, Sistemas Distribuidos, Visión Artificial y
-            Seguridad desde el Diseño.
+            {t("ogStack")}
           </p>
         </div>
 

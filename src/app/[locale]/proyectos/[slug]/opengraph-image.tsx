@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
 import { getAllProjectSlugs, getProjectBySlug } from "@/lib/mdx";
 
 export const runtime = "nodejs";
@@ -18,16 +19,16 @@ export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
 export default async function ProjectOpenGraphImage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const { locale, slug } = await params;
+  const project = await getProjectBySlug(slug, locale);
+  const t = await getTranslations({ locale, namespace: "Seo" });
 
-  const title = project?.frontmatter.title ?? "Caso de Estudio de Ingeniería";
-  const role = project?.frontmatter.role ?? "Desarrollador Full Stack End-to-End";
+  const title = project?.frontmatter.title ?? t("ogCaseStudy");
+  const role = project?.frontmatter.role ?? t("jobTitle");
   const summary =
-    project?.frontmatter.summary ??
-    "Caso de estudio técnico sobre diseño de software y arquitectura distribuida.";
+    project?.frontmatter.summary ?? t("description");
   const stack = project?.frontmatter.stack.slice(0, 7) ?? [
     "Next.js",
     "TypeScript",
@@ -102,9 +103,9 @@ export default async function ProjectOpenGraphImage({
               color: "#94a3b8",
             }}
           >
-            <span>Caso de Estudio Técnico</span>
+            <span>{t("ogCaseStudy")}</span>
             <span>•</span>
-            <span style={{ color: "#34d399" }}>Producción</span>
+            <span style={{ color: "#34d399" }}>{t("ogProduction")}</span>
           </div>
         </div>
 
@@ -128,7 +129,7 @@ export default async function ProjectOpenGraphImage({
               fontWeight: 600,
             }}
           >
-            <span>Rol:</span>
+            <span>{t("ogRole")}</span>
             <span style={{ color: "#e0e7ff" }}>{role}</span>
           </div>
 

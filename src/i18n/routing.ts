@@ -5,4 +5,6 @@ export const routing = defineRouting({
   defaultLocale: "es",
   localePrefix: "as-needed",
   localeDetection: false,
+  // `hreflang` sale de los metadatos y del sitemap, no de cabeceras.
+  alternateLinks: false,
 });

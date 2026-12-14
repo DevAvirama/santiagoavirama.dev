@@ -245,3 +245,31 @@ for (const slug of ["porcitech", "doc-scan", "portafolio-rag"]) {
     expect(texts.filter((text) => spanish.test(text))).toEqual([]);
   });
 }
+
+test("cada idioma declara su canónica, sus alternativas y sus metadatos", async ({ page, request }) => {
+  await page.goto("/en/proyectos/porcitech");
+  const href = (selector: string) => page.locator(selector).getAttribute("href");
+
+  expect(await href('link[rel="canonical"]')).toBe("https://santiagoavirama.dev/en/proyectos/porcitech");
+  expect(await href('link[hreflang="es"]')).toBe("https://santiagoavirama.dev/proyectos/porcitech");
+  expect(await href('link[hreflang="en"]')).toBe("https://santiagoavirama.dev/en/proyectos/porcitech");
+  await expect(page).toHaveTitle(/^PorciTech Ecosystem/);
+
+  for (const route of ["/", "/en"]) {
+    await page.goto(route);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    const { pathname, search } = new URL(image!);
+    expect((await request.get(pathname + search, { maxRedirects: 0 })).status(), image!).toBe(200);
+  }
+  await expect(page).toHaveTitle(/End-to-End Full Stack Developer/);
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("<loc>https://santiagoavirama.dev/en/proyectos/porcitech</loc>");
+});
+
+test("una ruta inexistente en /en muestra la página 404 en inglés", async ({ page }) => {
+  const response = await page.goto("/en/no-existe");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle("Page not found | Santiago Avirama");
+  await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
+});

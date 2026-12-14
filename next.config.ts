@@ -1,5 +1,6 @@
 import os from "node:os";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 function getAllowedDevOrigins(): string[] {
   const origins = new Set<string>(["localhost", "127.0.0.1"]);
@@ -82,4 +83,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl(nextConfig);

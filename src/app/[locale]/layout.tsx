@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 import { Analytics } from "@vercel/analytics/next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { GlobalBackdrop } from "@/components/motion/GlobalBackdrop";
@@ -8,7 +12,7 @@ import { PortfolioChatWidget } from "@/components/chat/PortfolioChatWidget";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ClickTracker } from "@/components/analytics/ClickTracker";
 import { CONTACT } from "@/data/contact";
-import "./globals.css";
+import "../globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -124,18 +128,29 @@ const rootStructuredData: Record<string, unknown> = {
   ],
 };
 
-export default function RootLayout({
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export default async function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }>) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
   return (
     <html
-      lang="es"
+      lang={locale}
       data-scroll-behavior="smooth"
       className={`dark ${inter.variable} ${jetbrainsMono.variable} h-full scroll-smooth`}
     >
       <body className="relative flex min-h-screen flex-col bg-slate-950 font-sans text-slate-100 antialiased">
+        <NextIntlClientProvider>
         <JsonLd data={rootStructuredData} />
           <GlobalBackdrop />
           <Navbar />
@@ -146,6 +161,7 @@ export default function RootLayout({
           <PortfolioChatWidget />
         <ClickTracker />
         <Analytics />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

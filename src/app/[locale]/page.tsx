@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { FlagshipProjectSection } from "@/components/sections/FlagshipProjectSection";
 import { ProjectsGridSection } from "@/components/sections/ProjectsGridSection";
@@ -18,7 +19,9 @@ function SectionDivider() {
 }
 
 // ~/lab (LabSection) está oculto hasta tener 2 o 3 repositorios que mostrar.
-export default function HomePage() {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  setRequestLocale((await params).locale);
+
   return (
     <div className="flex flex-col">
       <HeroSection />

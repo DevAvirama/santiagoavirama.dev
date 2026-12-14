@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { setRequestLocale } from "next-intl/server";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -26,7 +27,7 @@ import { flagshipProject } from "@/data/projects";
 import { getAllProjectSlugs, getProjectBySlug } from "@/lib/mdx";
 
 interface ProjectCaseStudyPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
@@ -64,7 +65,8 @@ export async function generateMetadata({
 export default async function ProjectCaseStudyPage({
   params,
 }: ProjectCaseStudyPageProps) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
   const project = await getProjectBySlug(slug);
 
   if (!project) {

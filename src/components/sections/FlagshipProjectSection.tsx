@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowUpRightIcon,
@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Disclosure } from "@/components/ui/disclosure";
 import { ProjectBrief } from "@/components/sections/ProjectBrief";
-import { flagshipProject } from "@/data/projects";
+import { getProjects } from "@/data/localized";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { StatusPulse } from "@/components/motion/StatusPulse";
 import { TechBadge } from "@/components/motion/TechBadge";
@@ -39,6 +39,7 @@ function getModuleIcon(label: string) {
 
 export function FlagshipProjectSection() {
   const t = useTranslations("Flagship");
+  const { flagshipProject } = getProjects(useLocale());
   const modules = flagshipProject.modules ?? [];
 
   return (

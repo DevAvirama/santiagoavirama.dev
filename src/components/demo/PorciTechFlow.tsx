@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   LineChartIcon,
   ScanEyeIcon,
@@ -11,26 +12,22 @@ import {
 const STEPS = [
   {
     icon: SmartphoneIcon,
-    title: "App móvil",
-    text: "Toma la foto del cerdo en el corral.",
+    key: "app",
   },
   {
     icon: ServerIcon,
-    title: "API FastAPI",
-    text: "Recibe la foto y la procesa en el servidor.",
+    key: "api",
   },
   {
     icon: ScanEyeIcon,
-    title: "Visión artificial",
-    text: "Segmenta el cerdo, usa el marcador ArUco como escala y estima el peso.",
+    key: "vision",
     sketch: true,
   },
   {
     icon: LineChartIcon,
-    title: "Plataforma web",
-    text: "Muestra la ganancia diaria de peso.",
+    key: "web",
   },
-];
+] as const;
 
 /** Esquema de la vista cenital: contorno segmentado y marcador de escala. */
 function SegmentationSketch() {
@@ -58,6 +55,7 @@ function SegmentationSketch() {
  * secuencia corre una vez, cuando la figura entra en pantalla.
  */
 export function PorciTechFlow() {
+  const t = useTranslations("Flow");
   const ref = React.useRef<HTMLElement>(null);
 
   React.useEffect(() => {
@@ -82,21 +80,21 @@ export function PorciTechFlow() {
   return (
     <figure ref={ref} className="porci-flow glass-card mb-10 rounded-2xl p-4 sm:p-6">
       <figcaption className="mb-4 font-mono text-xs text-cyan-400">
-        {"// Cómo viaja un pesaje"}
+        {t("caption")}
       </figcaption>
       <ol className="grid gap-6 md:grid-cols-4">
         {STEPS.map((step, index) => (
           <li
-            key={step.title}
+            key={step.key}
             className="relative"
             style={{ "--step": index } as React.CSSProperties}
           >
             {index > 0 && <span aria-hidden="true" className="flow-link" />}
             <div className="flow-step h-full rounded-xl border border-slate-700/80 bg-slate-950/80 p-4">
               <step.icon aria-hidden="true" className="size-5 text-cyan-400" />
-              <p className="mt-2 text-sm font-semibold text-white">{step.title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">{step.text}</p>
-              {step.sketch && <SegmentationSketch />}
+              <p className="mt-2 text-sm font-semibold text-white">{t(`${step.key}Title`)}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">{t(`${step.key}Text`)}</p>
+              {"sketch" in step && <SegmentationSketch />}
             </div>
           </li>
         ))}

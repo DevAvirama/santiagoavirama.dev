@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowUpRightIcon,
@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Disclosure } from "@/components/ui/disclosure";
-import { featuredProjects } from "@/data/projects";
+import { getProjects } from "@/data/localized";
+import type { ProjectItem } from "@/types/portfolio";
 import { ProjectBrief } from "@/components/sections/ProjectBrief";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
@@ -29,7 +30,7 @@ function getProjectCategoryIcon(id: string) {
 }
 
 function renderProject(
-  project: (typeof featuredProjects)[number],
+  project: ProjectItem,
   index: number,
   t: ReturnType<typeof useTranslations<"Projects">>,
 ) {
@@ -166,6 +167,7 @@ function renderProject(
 
 export function ProjectsGridSection() {
   const t = useTranslations("Projects");
+  const { featuredProjects } = getProjects(useLocale());
 
   return (
     <section

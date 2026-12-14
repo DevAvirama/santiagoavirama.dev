@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CpuIcon,
   DatabaseIcon,
@@ -7,7 +7,7 @@ import {
   ServerIcon,
   ShieldCheckIcon,
 } from "lucide-react";
-import { stackLayers } from "@/data/stack";
+import { getStackLayers } from "@/data/localized";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
 import { Reveal } from "@/components/motion/Reveal";
@@ -63,6 +63,7 @@ function getLayerVisuals(id: string) {
 
 export function TechStackSection() {
   const t = useTranslations("Stack");
+  const stackLayers = getStackLayers(useLocale());
 
   return (
     <section

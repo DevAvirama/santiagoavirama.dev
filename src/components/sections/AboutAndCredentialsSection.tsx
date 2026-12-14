@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AwardIcon,
   CheckCircle2Icon,
@@ -12,11 +12,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Disclosure } from "@/components/ui/disclosure";
-import {
-  certificationsList,
-  complementaryLearning,
-  educationList,
-} from "@/data/credentials";
+import { getCredentials } from "@/data/localized";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { TechBadge } from "@/components/motion/TechBadge";
 import { Reveal } from "@/components/motion/Reveal";
@@ -50,6 +46,7 @@ const workingPillars = [
 
 export function AboutAndCredentialsSection() {
   const t = useTranslations("About");
+  const { educationList, certificationsList, complementaryLearning } = getCredentials(useLocale());
 
   return (
     <section

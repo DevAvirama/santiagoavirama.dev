@@ -23,7 +23,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { TechBadge } from "@/components/motion/TechBadge";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CONTACT } from "@/data/contact";
-import { flagshipProject } from "@/data/projects";
+import { getProjects } from "@/data/localized";
 import { getAllProjectSlugs, getProjectBySlug } from "@/lib/mdx";
 
 interface ProjectCaseStudyPageProps {
@@ -74,6 +74,7 @@ export default async function ProjectCaseStudyPage({
   }
 
   const { frontmatter, content } = project;
+  const { flagshipProject } = getProjects(locale);
 
   const caseStudyStructuredData: Record<string, unknown> = {
     "@context": "https://schema.org",

@@ -13,6 +13,7 @@ import {
   SparklesIcon,
   UploadCloudIcon,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 const DOC_SCAN_API_URL = (
   process.env.NEXT_PUBLIC_DOC_SCAN_API_URL ||
@@ -117,12 +118,12 @@ function formatMetric(value: unknown, decimals = 1, fallback = "N/A"): string {
   return Number.isFinite(num) ? num.toFixed(decimals) : fallback;
 }
 
-function formatMoney(amount: unknown, currency = "COP"): string {
+function formatMoney(amount: unknown, currency = "COP", locale = "es-CO"): string {
   const num = safeNumber(amount, Number.NaN);
   if (!Number.isFinite(num)) return "—";
   const safeCurrency = /^[A-Z]{3}$/.test(currency) ? currency : "COP";
   try {
-    return new Intl.NumberFormat("es-CO", {
+    return new Intl.NumberFormat(locale, {
       style: "currency",
       currency: safeCurrency,
       maximumFractionDigits: 2,
@@ -132,13 +133,16 @@ function formatMoney(amount: unknown, currency = "COP"): string {
   }
 }
 
-async function createSampleInvoiceFile(): Promise<File> {
+async function createSampleInvoiceFile(errors: {
+  canvas: string;
+  image: string;
+}): Promise<File> {
   const canvas = document.createElement("canvas");
   canvas.width = 620;
   canvas.height = 760;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("No se pudo inicializar el lienzo para la factura de ejemplo.");
+    throw new Error(errors.canvas);
   }
 
   ctx.fillStyle = "#ffffff";
@@ -173,7 +177,7 @@ async function createSampleInvoiceFile(): Promise<File> {
     canvas.toBlob(resolve, "image/jpeg", 0.92),
   );
   if (!blob) {
-    throw new Error("No se pudo generar la imagen de factura de ejemplo.");
+    throw new Error(errors.image);
   }
 
   return new File([blob], "factura-ejemplo-doc-scan.jpg", {
@@ -182,6 +186,9 @@ async function createSampleInvoiceFile(): Promise<File> {
 }
 
 export function DocScanDemo() {
+  const t = useTranslations("DocScan");
+  const locale = useLocale();
+  const numberLocale = locale === "en" ? "en-US" : "es-CO";
   const fileInputId = useId();
   const jsonPanelId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -225,7 +232,7 @@ export function DocScanDemo() {
       setLoading(false);
       setError({
         code: "EMPTY_FILE",
-        message: "El archivo seleccionado está vacío.",
+        message: t("emptyFile"),
       });
       return;
     }
@@ -233,7 +240,7 @@ export function DocScanDemo() {
       setLoading(false);
       setError({
         code: "FILE_TOO_LARGE",
-        message: "El archivo supera el límite máximo de 5 MB.",
+        message: t("tooLarge"),
       });
       return;
     }
@@ -242,7 +249,7 @@ export function DocScanDemo() {
       setError({
         code: "INVALID_FILE_TYPE",
         message:
-          "Formato no soportado. Usa una imagen JPEG, PNG, WEBP o un archivo PDF.",
+          t("badType"),
       });
       return;
     }
@@ -302,7 +309,7 @@ export function DocScanDemo() {
               : "";
           setError({
             code: errCode,
-            message: `${errObj.message || "La imagen fue rechazada por el filtro de calidad."}${blurPart}`,
+            message: `${(locale === "es" && errObj.message) || t("rejected")}${blurPart}`,
           });
           return;
         }
@@ -316,17 +323,17 @@ export function DocScanDemo() {
           setError({
             code: detail.error,
             message:
-              detail.message ||
-              `El microservicio devolvió HTTP ${response.status}.`,
+              (locale === "es" && detail.message) ||
+              t("httpStatus", { status: response.status }),
           });
           return;
         }
         setError({
           code: `HTTP_${response.status}`,
           message:
-            typeof detail === "string"
+            locale === "es" && typeof detail === "string"
               ? detail
-              : `No se pudo completar la extracción (HTTP ${response.status}).`,
+              : t("failed", { status: response.status }),
         });
         return;
       }
@@ -336,7 +343,7 @@ export function DocScanDemo() {
         setError({
           code: "INVALID_SERVER_RESPONSE",
           message:
-            "El servicio devolvió una respuesta incompleta o con formato inesperado. Pulsa Reintentar.",
+            t("invalidResponse"),
         });
         return;
       }
@@ -352,8 +359,8 @@ export function DocScanDemo() {
       setError({
         code: isAbort ? "TIMEOUT" : "NETWORK_ERROR",
         message: isAbort
-          ? "La extracción tardó más de lo esperado (posible arranque en frío de Cloud Run). Pulsa Reintentar."
-          : "No se pudo conectar con doc-scan-api en Cloud Run. Intenta nuevamente.",
+          ? t("timeout")
+          : t("network"),
       });
     } finally {
       window.clearTimeout(timeoutId);
@@ -366,7 +373,10 @@ export function DocScanDemo() {
 
   async function handleSampleClick() {
     try {
-      const sampleFile = await createSampleInvoiceFile();
+      const sampleFile = await createSampleInvoiceFile({
+        canvas: t("canvasError"),
+        image: t("imageError"),
+      });
       await submitFile(sampleFile);
     } catch (err) {
       setResult(null);
@@ -377,7 +387,7 @@ export function DocScanDemo() {
         message:
           err instanceof Error
             ? err.message
-            : "No se pudo generar la factura de ejemplo.",
+            : t("sampleError"),
       });
     }
   }
@@ -413,19 +423,18 @@ export function DocScanDemo() {
         <div className="space-y-1.5">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs text-emerald-300">
             <SparklesIcon className="size-3" />
-            <span>Demo en Vivo · Cloud Run + OpenCV + Gemini Multimodal</span>
+            <span>{t("badge")}</span>
           </span>
           <h2
             id="doc-scan-demo-heading"
             className="text-xl font-bold tracking-tight text-white sm:text-2xl"
           >
-            Prueba el Pipeline de Extracción y Verificación Determinista
+            {t("heading")}
           </h2>
           <p className="text-sm text-slate-300">
-            Sube una imagen (<code className="font-mono text-xs text-cyan-300">JPEG</code>,{" "}
-            <code className="font-mono text-xs text-cyan-300">PNG</code>,{" "}
-            <code className="font-mono text-xs text-cyan-300">WEBP</code>) o{" "}
-            <code className="font-mono text-xs text-cyan-300">PDF</code> (máx. 5 MB), o prueba en un clic con una factura sintética.
+            {t.rich("instructions", {
+              code: (chunks) => <code className="font-mono text-xs text-cyan-300">{chunks}</code>,
+            })}
           </p>
         </div>
 
@@ -440,7 +449,7 @@ export function DocScanDemo() {
           ) : (
             <FileTextIcon className="size-4" />
           )}
-          <span>Probar con factura de ejemplo</span>
+          <span>{t("sample")}</span>
         </button>
       </div>
 
@@ -463,18 +472,18 @@ export function DocScanDemo() {
             }`}
           >
             <UploadCloudIcon className="size-4 text-cyan-400" />
-            <span>Subir recibo o PDF</span>
+            <span>{t("upload")}</span>
           </label>
           {selectedFileName && (
             <span className="truncate font-mono text-xs text-slate-400">
-              Archivo: <span className="text-slate-200">{selectedFileName}</span>
+              {t("file")} <span className="text-slate-200">{selectedFileName}</span>
             </span>
           )}
         </div>
 
         <div className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-400">
           <ShieldCheckIcon className="size-3.5 shrink-0 text-emerald-400" />
-          <span>Procesamiento efímero sin persistencia · Logs de aplicación sin PII</span>
+          <span>{t("privacy")}</span>
         </div>
       </div>
 
@@ -487,7 +496,7 @@ export function DocScanDemo() {
         >
           <Loader2Icon className="size-4 shrink-0 animate-spin text-cyan-400" />
           <span>
-            Validando cabeceras binarias, evaluando nitidez OpenCV y ejecutando Structured Outputs en Cloud Run...
+            {t("loading")}
           </span>
         </div>
       )}
@@ -516,7 +525,7 @@ export function DocScanDemo() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-950/60 px-3 py-1.5 font-mono text-xs text-amber-200 transition-colors hover:bg-amber-900/60 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
             >
               <RotateCcwIcon className="size-3" />
-              <span>Reintentar ({retryableFile.name})</span>
+              <span>{t("retry", { name: retryableFile.name })}</span>
             </button>
           )}
         </div>
@@ -528,15 +537,15 @@ export function DocScanDemo() {
           {/* Métricas operativas + estado de verificación */}
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
             <span className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-cyan-300">
-              Latencia: {formatMetric(result.processing_time_ms, 0)} ms
+              {t("latency", { value: formatMetric(result.processing_time_ms, 0) })}
             </span>
             <span className="rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 text-slate-300">
               {result.quality_metrics.blur_check_applicable === false
-                ? "Formato: PDF (nativo)"
-                : `Nitidez Laplaciana: ${formatMetric(result.quality_metrics.blur_score, 1)}`}
+                ? t("pdfFormat")
+                : t("sharpness", { value: formatMetric(result.quality_metrics.blur_score, 1) })}
             </span>
             <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-indigo-300">
-              Confianza: {formatMetric(safeNumber(extracted.confidence_score) * 100, 0)}%
+              {t("confidence", { value: formatMetric(safeNumber(extracted.confidence_score) * 100, 0) })}
             </span>
             {verification && (
               <span
@@ -557,10 +566,10 @@ export function DocScanDemo() {
                 )}
                 <span>
                   {verification.has_discrepancy
-                    ? `Discrepancia aritmética (${formatMoney(verification.discrepancy_amount, extracted.currency)})`
+                    ? t("mismatch", { amount: formatMoney(verification.discrepancy_amount, extracted.currency, numberLocale) })
                     : isNoItemsMode
-                      ? "Sin detalle de ítems para verificar suma"
-                      : `Cuadre Decimal verificado (${verification.tax_mode})`}
+                      ? t("noItems")
+                      : t("matched", { mode: verification.tax_mode })}
                 </span>
               </span>
             )}
@@ -570,7 +579,7 @@ export function DocScanDemo() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-800/90 bg-slate-950/75 p-3.5">
               <p className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                Comercio
+                {t("merchant")}
               </p>
               <p className="mt-1 truncate text-sm font-semibold text-white">
                 {extracted.merchant_name}
@@ -584,30 +593,30 @@ export function DocScanDemo() {
 
             <div className="rounded-xl border border-slate-800/90 bg-slate-950/75 p-3.5">
               <p className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                Tipo / Fecha
+                {t("typeDate")}
               </p>
               <p className="mt-1 font-mono text-sm font-semibold text-cyan-300">
                 {extracted.document_type}
               </p>
               <p className="mt-0.5 font-mono text-xs text-slate-400">
-                {extracted.date || "Fecha no visible"}
+                {extracted.date || t("noDate")}
               </p>
             </div>
 
             <div className="rounded-xl border border-slate-800/90 bg-slate-950/75 p-3.5">
               <p className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                Subtotal / Impuestos
+                {t("subtotal")}
               </p>
               <p className="mt-1 font-mono text-sm font-semibold text-slate-100">
                 {verification && !isNoItemsMode
-                  ? formatMoney(verification.items_subtotal, extracted.currency)
-                  : "Sin desglose"}
+                  ? formatMoney(verification.items_subtotal, extracted.currency, numberLocale)
+                  : t("noBreakdown")}
               </p>
               <p className="mt-0.5 font-mono text-xs text-slate-400">
-                Impuesto:{" "}
+                {t("tax")}{" "}
                 {extracted.tax_amount !== null && extracted.tax_amount !== undefined
-                  ? formatMoney(extracted.tax_amount, extracted.currency)
-                  : "No discriminado"}
+                  ? formatMoney(extracted.tax_amount, extracted.currency, numberLocale)
+                  : t("noTax")}
               </p>
             </div>
 
@@ -616,11 +625,11 @@ export function DocScanDemo() {
                 Total ({extracted.currency})
               </p>
               <p className="mt-1 font-mono text-lg font-bold text-emerald-300">
-                {formatMoney(extracted.total_amount, extracted.currency)}
+                {formatMoney(extracted.total_amount, extracted.currency, numberLocale)}
               </p>
               {verification && !isNoItemsMode && (
                 <p className="mt-0.5 font-mono text-xs text-slate-400">
-                  Esperado: {formatMoney(verification.expected_total, extracted.currency)}
+                  {t("expected", { amount: formatMoney(verification.expected_total, extracted.currency, numberLocale) })}
                 </p>
               )}
             </div>
@@ -630,7 +639,7 @@ export function DocScanDemo() {
           {verification && verification.notes.length > 0 && (
             <div className="rounded-xl border border-amber-500/35 bg-amber-950/25 p-3.5 text-xs text-amber-200">
               <p className="mb-1 font-mono text-xs font-semibold text-amber-300">
-                Observaciones del validador determinista:
+                {t("notes")}
               </p>
               <ul className="list-disc space-y-1 pl-5">
                 {verification.notes.map((note, idx) => (
@@ -646,9 +655,9 @@ export function DocScanDemo() {
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="border-b border-slate-800 bg-slate-900/70 font-mono text-xs text-cyan-300">
                   <tr>
-                    <th className="px-4 py-2.5 font-semibold">Ítem</th>
-                    <th className="px-4 py-2.5 text-right font-semibold">Cant.</th>
-                    <th className="px-4 py-2.5 text-right font-semibold">Unitario</th>
+                    <th className="px-4 py-2.5 font-semibold">{t("item")}</th>
+                    <th className="px-4 py-2.5 text-right font-semibold">{t("quantity")}</th>
+                    <th className="px-4 py-2.5 text-right font-semibold">{t("unit")}</th>
                     <th className="px-4 py-2.5 text-right font-semibold">Total</th>
                   </tr>
                 </thead>
@@ -660,10 +669,10 @@ export function DocScanDemo() {
                         {formatMetric(item.quantity, safeNumber(item.quantity) % 1 === 0 ? 0 : 2)}
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono text-slate-300">
-                        {formatMoney(item.unit_price, extracted.currency)}
+                        {formatMoney(item.unit_price, extracted.currency, numberLocale)}
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono font-medium text-white">
-                        {formatMoney(item.total_price, extracted.currency)}
+                        {formatMoney(item.total_price, extracted.currency, numberLocale)}
                       </td>
                     </tr>
                   ))}
@@ -684,8 +693,8 @@ export function DocScanDemo() {
               <Code2Icon className="size-3.5" />
               <span>
                 {showRawJson
-                  ? "Ocultar respuesta JSON cruda"
-                  : "Inspeccionar respuesta JSON cruda"}
+                  ? t("hideJson")
+                  : t("showJson")}
               </span>
             </button>
             {showRawJson && (

@@ -204,3 +204,23 @@ test("las secciones de la portada se muestran en inglés", async ({ page }) => {
     "/cv/santiago-avirama-resume-en.pdf",
   );
 });
+
+test("en /en no queda texto en español en la portada ni en el menú", async ({ page }) => {
+  // Nombres propios y el enlace al CV en español.
+  const allowed = /Popayán|Corporación Universitaria Comfacauca|Descargar CV en español/g;
+  const spanish = /[áéíóúñ¿¡]|\b(el|la|los|las|del|para|con|una?)\b/i;
+  const leftovers = (selector: string) =>
+    page.locator(selector).evaluate((root) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const texts: string[] = [];
+      while (walker.nextNode()) texts.push(walker.currentNode.textContent ?? "");
+      return texts;
+    });
+
+  await page.goto("/en");
+  const main = await leftovers("main");
+  await page.getByRole("button", { name: /open the menu/ }).click();
+  const menu = await leftovers('[role="dialog"]');
+
+  expect([...main, ...menu].filter((text) => spanish.test(text.replace(allowed, "")))).toEqual([]);
+});

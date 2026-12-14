@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   AwardIcon,
   CheckCircle2Icon,
@@ -22,40 +23,34 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const workingPillars = [
   {
-    title: "Orden Arquitectónico y Mantenibilidad",
-    description:
-      "Aplico Arquitectura Hexagonal, separación limpia de dominios y tipado estricto para que el software sea predecible, auditable y fácil de escalar en equipo.",
+    key: "architecture",
     icon: WorkflowIcon,
     accentBar: "from-cyan-400 to-blue-500",
     iconColor: "border-cyan-500/30 bg-cyan-500/10 text-cyan-400",
   },
   {
-    title: "Liderazgo Técnico y Scrum Master",
-    description:
-      "Experiencia coordinando equipos multidisciplinarios (como en el ecosistema PorciTech), traduciendo requerimientos complejos en entregables iterativos claros.",
+    key: "leadership",
     icon: UsersIcon,
     accentBar: "from-indigo-400 to-violet-500",
     iconColor: "border-indigo-500/30 bg-indigo-500/10 text-indigo-400",
   },
   {
-    title: "Empatía Comercial y Trato con el Cliente",
-    description:
-      "Formación certificada por IBM y Unicomfacauca en comunicación interpersonal y gestión del servicio, asegurando entendimiento real del negocio antes de escribir código.",
+    key: "empathy",
     icon: HandshakeIcon,
     accentBar: "from-cyan-400 to-indigo-400",
     iconColor: "border-cyan-500/30 bg-cyan-500/10 text-cyan-300",
   },
   {
-    title: "Mentalidad Security-by-Design",
-    description:
-      "Respaldado como Auditor Interno ISO/IEC 27001:2022 y en Ciberseguridad por Google: validación de entradas, mínimo privilegio en contenedores y protección de datos desde el diseño.",
+    key: "security",
     icon: ShieldCheckIcon,
     accentBar: "from-emerald-400 to-cyan-400",
     iconColor: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
   },
-];
+] as const;
 
 export function AboutAndCredentialsSection() {
+  const t = useTranslations("About");
+
   return (
     <section
       id="perfil"
@@ -65,18 +60,16 @@ export function AboutAndCredentialsSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-10 space-y-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-            03 // Filosofía de Trabajo & Credenciales Verificables
+            {t("eyebrow")}
           </span>
           <h2
             id="perfil-heading"
             className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
           >
-            Cómo Trabajo y Respaldo Académico
+            {t("heading")}
           </h2>
           <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
-            Ingeniería rigurosa combinada con comunicación clara, liderazgo
-            colaborativo y estándares internacionales de seguridad de la
-            información.
+            {t("intro")}
           </p>
         </Reveal>
 
@@ -84,7 +77,7 @@ export function AboutAndCredentialsSection() {
           {workingPillars.map((pillar, index) => {
             const Icon = pillar.icon;
             return (
-              <Reveal key={pillar.title} delay={index * 60}>
+              <Reveal key={pillar.key} delay={index * 60}>
                 <SpotlightCard className="h-full p-4 pl-6 sm:p-5 sm:pl-6">
                   {/* Barra de acento lateral luminosa */}
                   <span
@@ -97,10 +90,10 @@ export function AboutAndCredentialsSection() {
                     <Icon className="size-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white sm:mb-2">
-                    {pillar.title}
+                    {t(`${pillar.key}Title`)}
                   </h3>
                   <p className="text-xs leading-relaxed text-slate-300 max-sm:hidden">
-                    {pillar.description}
+                    {t(`${pillar.key}Text`)}
                   </p>
                 </SpotlightCard>
               </Reveal>
@@ -113,7 +106,7 @@ export function AboutAndCredentialsSection() {
             <div className="space-y-4">
               <h3 className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-cyan-300 uppercase">
                 <GraduationCapIcon className="size-4 text-cyan-400" />
-                <span>Formación Tecnológica Oficial</span>
+                <span>{t("education")}</span>
               </h3>
 
               <div className="space-y-4">
@@ -149,7 +142,7 @@ export function AboutAndCredentialsSection() {
               </div>
             </div>
 
-            <Disclosure label="Formación complementaria y habilidades blandas">
+            <Disclosure label={t("complementary")}>
               <div>
                 <SpotlightCard className="divide-y divide-slate-800/70">
                   {complementaryLearning.map((course) => (
@@ -172,7 +165,7 @@ export function AboutAndCredentialsSection() {
                           rel="noopener noreferrer"
                           className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-cyan-400 hover:text-cyan-300 hover:underline"
                         >
-                          <span>Verificar</span>
+                          <span>{t("verify")}</span>
                           <ExternalLinkIcon className="size-3" />
                         </a>
                       )}
@@ -186,7 +179,7 @@ export function AboutAndCredentialsSection() {
           <div className="space-y-4 lg:col-span-7">
             <h3 className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-emerald-300 uppercase">
               <AwardIcon className="size-4 text-emerald-400" />
-              <span>Certificaciones Internacionales & Gobernanza TI</span>
+              <span>{t("certifications")}</span>
             </h3>
 
             <div className="space-y-4">
@@ -208,7 +201,7 @@ export function AboutAndCredentialsSection() {
                           {cert.status === "verified" ? (
                             <Badge className="border border-emerald-500/35 bg-emerald-500/15 font-mono text-xs text-emerald-300">
                               <CheckCircle2Icon className="mr-1 size-3" />
-                              Verificada
+                              {t("verified")}
                             </Badge>
                           ) : (
                             <Badge
@@ -216,7 +209,7 @@ export function AboutAndCredentialsSection() {
                               className="border-amber-500/35 bg-amber-500/15 font-mono text-xs text-amber-300"
                             >
                               <ClockIcon className="mr-1 size-3" />
-                              En preparación
+                              {t("inProgress")}
                             </Badge>
                           )}
                           <span className="font-mono text-xs text-cyan-300/90">
@@ -239,7 +232,7 @@ export function AboutAndCredentialsSection() {
                           rel="noopener noreferrer"
                           className="inline-flex h-8 max-lg:h-11 max-lg:justify-center shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 font-mono text-xs font-medium text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-white"
                         >
-                          <span>Verificar credencial</span>
+                          <span>{t("verifyCredential")}</span>
                           <ExternalLinkIcon className="size-3.5" />
                         </a>
                       )}

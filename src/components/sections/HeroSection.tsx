@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowUpRightIcon,
@@ -20,6 +21,9 @@ const secondaryCta =
  * Las animaciones viven en wrappers cliente ligeros (motion/*).
  */
 export function HeroSection() {
+  const t = useTranslations("Hero");
+  const isEnglish = useLocale() === "en";
+
   return (
     <section
       aria-labelledby="hero-heading"
@@ -37,7 +41,7 @@ export function HeroSection() {
             <div style={{ "--enter-delay": "50ms", "--enter-y": "10px" } as React.CSSProperties} className="enter inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-cyan-500/30 bg-slate-900/90 px-3.5 py-1.5 font-mono text-xs leading-snug text-cyan-200 sm:rounded-full sm:bg-slate-900/70 md:backdrop-blur-md">
               <StatusPulse />
               <span className="min-w-0 break-words">
-                Disponible para empleo o contrato de aprendizaje (SENA 2027-1)
+                {t("availability")}
               </span>
             </div>
 
@@ -49,22 +53,22 @@ export function HeroSection() {
                 <span className="text-gradient-tech">Santiago Avirama</span>
               </h1>
               <p className="text-lg font-semibold leading-snug text-slate-100 sm:text-xl">
-                Desarrollador Full Stack End-to-End{" "}
+                {t("role")}{" "}
                 <span className="text-cyan-400">|</span>{" "}
                 <span className="text-cyan-300">
-                  Arquitecturas Web, IA y Seguridad desde el Diseño
+                  {t("focus")}
                 </span>
               </p>
             </div>
 
             <p style={{ "--enter-delay": "170ms" } as React.CSSProperties} className="enter-slide max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Mi proyecto principal es{" "}
-              <a href="#porcitech" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
-                PorciTech
-              </a>
-              , una plataforma de gestión porcina hecha en un equipo de 4: web,
-              API, app móvil sin conexión y estimación de peso por visión
-              artificial.
+              {t.rich("intro", {
+                link: (chunks) => (
+                  <a href="#porcitech" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
+                    {chunks}
+                  </a>
+                ),
+              })}
             </p>
 
             {/* Un solo llamado principal; CV y perfiles como secundarios */}
@@ -74,12 +78,12 @@ export function HeroSection() {
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-6 text-sm font-semibold text-slate-950 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
               >
                 <MailIcon className="size-4" />
-                <span>Contáctame</span>
+                <span>{t("contact")}</span>
               </Link>
 
-              <a href={CONTACT.cvEs} download data-track="cv-es" className={secondaryCta}>
+              <a href={isEnglish ? CONTACT.cvEn : CONTACT.cvEs} download data-track={isEnglish ? "cv-en" : "cv-es"} className={secondaryCta}>
                 <DownloadIcon className="size-4 text-cyan-400" />
-                <span>Descargar CV</span>
+                <span>{t("downloadCv")}</span>
               </a>
 
               <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" data-track="linkedin" className={secondaryCta}>
@@ -96,11 +100,11 @@ export function HeroSection() {
             <div style={{ "--enter-delay": "290ms" } as React.CSSProperties} className="enter grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-300 sm:grid-cols-3">
               <div className="flex items-center gap-2 font-mono">
                 <TerminalIcon className="size-4 shrink-0 text-emerald-400" />
-                <span>Arquitectura Hexagonal &amp; Clean Code</span>
+                <span>{t("architecture")}</span>
               </div>
               <div className="flex items-center gap-2 font-mono">
                 <ShieldCheckIcon className="size-4 shrink-0 text-cyan-400" />
-                <span>Auditor Interno ISO/IEC 27001:2022</span>
+                <span>{t("auditor")}</span>
               </div>
               <div className="flex items-center gap-2 font-mono">
                 <Code2Icon className="size-4 shrink-0 text-indigo-400" />

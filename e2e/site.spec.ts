@@ -186,3 +186,21 @@ test("el selector cambia de idioma sin perder la página", async ({ page }) => {
   await expect(page).toHaveURL("/proyectos/doc-scan");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });
+
+test("las secciones de la portada se muestran en inglés", async ({ page }) => {
+  await page.goto("/en");
+  for (const name of [
+    "Distributed Engineering for the Agricultural Industry",
+    "Featured Projects and Real Cases",
+    "How I Work and Academic Background",
+    "Tech Stack and Engineering Ecosystem",
+    /Looking for a Full Stack Developer/,
+  ]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
+  }
+  await expect(page.getByRole("link", { name: "Contact me" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download resume" }).first()).toHaveAttribute(
+    "href",
+    "/cv/santiago-avirama-resume-en.pdf",
+  );
+});

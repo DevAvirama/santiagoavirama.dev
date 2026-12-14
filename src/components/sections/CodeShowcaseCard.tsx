@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   CpuIcon,
   TerminalIcon,
@@ -28,6 +29,7 @@ function toDomId(tab: TabId): string {
 }
 
 export function CodeShowcaseCard() {
+  const t = useTranslations("CodeCard");
   const [activeTab, setActiveTab] = React.useState<TabId>("stack.ts");
 
   const tabListRef = React.useRef<HTMLDivElement>(null);
@@ -105,7 +107,7 @@ export function CodeShowcaseCard() {
           <div
             ref={tabListRef}
             role="tablist"
-            aria-label="Configuración de ingeniería de Santiago Avirama"
+            aria-label={t("label")}
             className="relative flex overflow-x-auto border-b border-slate-800/80 bg-slate-950/50 px-2 pt-1.5 font-mono text-xs"
           >
             {TABS.map((tab) => {
@@ -152,7 +154,7 @@ export function CodeShowcaseCard() {
             <div className="relative grid">
                 <div {...panelProps("stack.ts")}>
                   <div className="text-slate-500">
-                    {"// Ecosistema Full Stack End-to-End & Visión Artificial"}
+                    {t("stackComment")}
                   </div>
                   <div>
                     <span className="text-indigo-400">export const</span>{" "}
@@ -212,7 +214,7 @@ export function CodeShowcaseCard() {
 
                 <div {...panelProps("security.ts")}>
                   <div className="text-slate-500">
-                    {"// Gobernanza TI, Ciberseguridad & Hardening"}
+                    {t("securityComment")}
                   </div>
                   <div>
                     <span className="text-indigo-400">export const</span>{" "}
@@ -223,7 +225,7 @@ export function CodeShowcaseCard() {
                   <div className="pl-4">
                     <span className="text-slate-300">isoStandard:</span>{" "}
                     <span className="text-emerald-300">
-                      &quot;Auditor Interno ISO/IEC 27001:2022&quot;
+                      &quot;{t("auditor")}&quot;
                     </span>
                     <span className="text-slate-400">,</span>
                   </div>
@@ -237,7 +239,7 @@ export function CodeShowcaseCard() {
                   <div className="pl-4">
                     <span className="text-slate-300">accessControl:</span>{" "}
                     <span className="text-emerald-300">
-                      &quot;JWT Stateless + RBAC Multi-Rol&quot;
+                      &quot;{t("accessControl")}&quot;
                     </span>
                     <span className="text-slate-400">,</span>
                   </div>
@@ -268,7 +270,7 @@ export function CodeShowcaseCard() {
 
                 <div {...panelProps("architecture.ts")}>
                   <div className="text-slate-500">
-                    {"// Patrones Distribuídos, Datos & Offline-First"}
+                    {t("architectureComment")}
                   </div>
                   <div>
                     <span className="text-indigo-400">export const</span>{" "}

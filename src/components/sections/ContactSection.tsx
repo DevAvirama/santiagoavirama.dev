@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowUpRightIcon,
   Code2Icon,
@@ -16,6 +17,9 @@ const secondaryCta =
   "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 text-sm font-medium text-slate-100 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none";
 
 export function ContactSection() {
+  const t = useTranslations("Contact");
+  const isEnglish = useLocale() === "en";
+
   return (
     <section
       id="contacto"
@@ -38,34 +42,30 @@ export function ContactSection() {
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-4 lg:col-span-7">
               <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-                05 // Contacto Directo & Colaboración
+                {t("eyebrow")}
               </span>
               <h2
                 id="contacto-heading"
                 className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
               >
-                ¿Buscas un Desarrollador Full Stack para tu equipo o un proyecto a
-                medida?
+                {t("heading")}
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                Estoy disponible para integrarme a equipos de ingeniería de
-                software, así como para diseñar y desarrollar soluciones web,
-                APIs y sistemas a medida con altos estándares de calidad y
-                seguridad.
+                {t("intro")}
               </p>
 
               <div className="flex items-center gap-2 pt-1 font-mono text-xs text-slate-300">
                 <span className="inline-flex size-6 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                   <TerminalIcon className="size-3.5" />
                 </span>
-                <span>Popayán, Cauca, Colombia • Trabajo Remoto / Híbrido</span>
+                <span>{t("location")}</span>
               </div>
             </div>
 
             <div className="flex flex-col gap-3.5 lg:col-span-5">
               <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-800/90 bg-slate-950/85 p-5 shadow-inner">
                 <span className="font-mono text-xs text-slate-400">
-                  Correo electrónico directo:
+                  {t("emailLabel")}
                 </span>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <a
@@ -86,12 +86,12 @@ export function ContactSection() {
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 text-sm font-semibold text-slate-950 transition hover:brightness-110"
                 >
                   <MailIcon className="size-4" />
-                  <span>Enviar Correo</span>
+                  <span>{t("sendEmail")}</span>
                 </a>
 
-                <a href={CONTACT.cvEs} download data-track="cv-es" className={secondaryCta}>
+                <a href={isEnglish ? CONTACT.cvEn : CONTACT.cvEs} download data-track={isEnglish ? "cv-en" : "cv-es"} className={secondaryCta}>
                   <DownloadIcon className="size-4 text-cyan-400" />
-                  <span>Descargar CV</span>
+                  <span>{t("downloadCv")}</span>
                 </a>
 
                 <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" data-track="linkedin" className={secondaryCta}>
@@ -107,13 +107,13 @@ export function ContactSection() {
               </div>
 
               <a
-                href={CONTACT.cvEn}
+                href={isEnglish ? CONTACT.cvEs : CONTACT.cvEn}
                 download
-                data-track="cv-en"
-                lang="en"
+                data-track={isEnglish ? "cv-es" : "cv-en"}
+                lang={isEnglish ? "es" : "en"}
                 className="self-center py-2 max-lg:py-3.5 text-xs text-slate-300 underline underline-offset-4 hover:text-cyan-300"
               >
-                Download resume in English
+                {t("otherCv")}
               </a>
             </div>
           </div>

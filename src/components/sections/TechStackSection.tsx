@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   CpuIcon,
   DatabaseIcon,
@@ -61,6 +62,8 @@ function getLayerVisuals(id: string) {
 }
 
 export function TechStackSection() {
+  const t = useTranslations("Stack");
+
   return (
     <section
       id="stack"
@@ -70,17 +73,16 @@ export function TechStackSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-10 space-y-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-            04 // Capacidades Técnicas por Dominio
+            {t("eyebrow")}
           </span>
           <h2
             id="stack-heading"
             className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
           >
-            Stack Tecnológico y Ecosistema de Ingeniería
+            {t("heading")}
           </h2>
           <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
-            Herramientas y tecnologías organizadas por responsabilidad
-            arquitectónica, aplicadas en proyectos reales.
+            {t("intro")}
           </p>
         </Reveal>
 

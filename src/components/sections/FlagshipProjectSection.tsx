@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowUpRightIcon,
@@ -37,6 +38,7 @@ function getModuleIcon(label: string) {
 }
 
 export function FlagshipProjectSection() {
+  const t = useTranslations("Flagship");
   const modules = flagshipProject.modules ?? [];
 
   return (
@@ -48,13 +50,13 @@ export function FlagshipProjectSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-8 flex flex-col gap-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-            01 // Caso de Estudio Insignia (Flagship)
+            {t("eyebrow")}
           </span>
           <h2
             id="porcitech-heading"
             className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
           >
-            Ingeniería Distribuida Aplicada al Sector Agroindustrial
+            {t("heading")}
           </h2>
         </Reveal>
 
@@ -77,7 +79,7 @@ export function FlagshipProjectSection() {
                   <span className="min-w-0 break-words">{flagshipProject.status}</span>
                 </Badge>
                 <span className="max-w-full rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 font-mono text-xs leading-snug break-words text-indigo-300 sm:text-xs">
-                  Rol: {flagshipProject.role}
+                  {t("role", { role: flagshipProject.role })}
                 </span>
               </div>
               <h3 className="text-xl font-bold text-white sm:text-2xl">
@@ -107,7 +109,7 @@ export function FlagshipProjectSection() {
                   className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 font-mono text-xs font-semibold text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
                 >
                   <DownloadIcon className="size-4" />
-                  <span>App Android (APK)</span>
+                  <span>{t("androidApp")}</span>
                   <ArrowUpRightIcon className="size-3.5" />
                 </a>
               )}
@@ -118,7 +120,7 @@ export function FlagshipProjectSection() {
                   className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-4 text-sm font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/20 hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
                 >
                   <BookOpenIcon className="size-4 text-cyan-300" />
-                  <span>Caso de Estudio</span>
+                  <span>{t("caseStudy")}</span>
                   <ArrowUpRightIcon className="size-4" />
                 </Link>
               )}
@@ -130,11 +132,11 @@ export function FlagshipProjectSection() {
               <ProjectBrief brief={flagshipProject.brief} />
               {flagshipProject.mobileAppUrl && (
                 <p className="font-mono text-xs leading-relaxed text-slate-400">
-                  La APK necesita el servidor encendido; se enciende para las demostraciones.
+                  {t("apkNote")}
                 </p>
               )}
 
-              <Disclosure label="Ver hitos de arquitectura y tecnologías">
+              <Disclosure label={t("details")}>
                 <ul className="space-y-2.5 text-sm text-slate-300">
                   {flagshipProject.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
@@ -162,7 +164,7 @@ export function FlagshipProjectSection() {
             <div className="space-y-4 lg:col-span-7">
               <h4 className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-indigo-300 uppercase">
                 <LayersIcon className="size-3.5 text-indigo-400" />
-                <span>Módulos Desacoplados del Ecosistema (4 Repositorios)</span>
+                <span>{t("modules")}</span>
               </h4>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -187,7 +189,7 @@ export function FlagshipProjectSection() {
                                   href={mod.liveUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  aria-label={`Live: abrir ${mod.label}`}
+                                  aria-label={t("openLive", { name: mod.label })}
                                   className="inline-flex items-center gap-1 rounded-md border max-lg:min-h-11 max-lg:px-3 border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-white"
                                 >
                                   <span>Live</span>
@@ -199,7 +201,7 @@ export function FlagshipProjectSection() {
                                   href={mod.downloadUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  aria-label={`APK de ${mod.label}: descargar`}
+                                  aria-label={t("downloadApk", { name: mod.label })}
                                   className="inline-flex items-center gap-1 rounded-md border max-lg:min-h-11 max-lg:px-3 border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-white"
                                 >
                                   <span>APK</span>
@@ -210,7 +212,7 @@ export function FlagshipProjectSection() {
                                 href={mod.repoUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Repo de ${mod.label} en GitHub`}
+                                aria-label={t("openRepo", { name: mod.label })}
                                 className="inline-flex items-center gap-1 rounded-md border max-lg:min-h-11 max-lg:px-3 border-slate-800 bg-slate-950/80 px-2 py-0.5 font-mono text-xs text-cyan-400 transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
                               >
                                 <span>Repo</span>

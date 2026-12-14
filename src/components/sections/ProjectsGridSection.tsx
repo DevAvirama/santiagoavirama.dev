@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowUpRightIcon,
@@ -27,7 +28,11 @@ function getProjectCategoryIcon(id: string) {
   return GlobeIcon;
 }
 
-function renderProject(project: (typeof featuredProjects)[number], index: number) {
+function renderProject(
+  project: (typeof featuredProjects)[number],
+  index: number,
+  t: ReturnType<typeof useTranslations<"Projects">>,
+) {
             const CategoryIcon = getProjectCategoryIcon(project.id);
             return (
               <Reveal key={project.id} delay={(index % 2) * 80}>
@@ -66,7 +71,7 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
                   </div>
 
                   <div className="mt-6 space-y-4 border-t border-slate-800/80 pt-4">
-                    <Disclosure label="Ver detalle técnico">
+                    <Disclosure label={t("details")}>
                     <ul className="space-y-2 border-t border-slate-800/80 pt-4 text-xs leading-relaxed text-slate-300">
                       {project.highlights.map((highlight) => (
                         <li key={highlight} className="flex items-start gap-2">
@@ -101,7 +106,7 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
                           className="inline-flex items-center gap-1.5 rounded-lg max-lg:min-h-11 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/35 transition hover:bg-cyan-500/25 hover:text-white"
                         >
                           <BookOpenIcon className="size-3.5" />
-                          <span>Caso de Estudio MDX</span>
+                          <span>{t("caseStudy")}</span>
                         </Link>
                       )}
 
@@ -113,13 +118,13 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
                           className="inline-flex items-center gap-1.5 max-lg:min-h-11 font-mono text-xs font-medium text-cyan-400 transition-colors hover:text-cyan-300 hover:underline"
                         >
                           <Code2Icon className="size-3.5" />
-                          <span>Repositorio GitHub</span>
+                          <span>{t("repository")}</span>
                           <ArrowUpRightIcon className="size-3.5" />
                         </a>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-1 font-mono text-xs text-slate-400">
                           <LockIcon className="size-3 text-slate-500" />
-                          <span>Repositorio Institucional CTPI SENA</span>
+                          <span>{t("institutionalRepo")}</span>
                         </span>
                       )}
 
@@ -129,7 +134,7 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
                           className="inline-flex items-center gap-1.5 max-lg:min-h-11 font-mono text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
                         >
                           <GlobeIcon className="size-3.5" />
-                          <span>Probar la demo</span>
+                          <span>{t("demo")}</span>
                         </Link>
                       )}
 
@@ -143,8 +148,8 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
                           <GlobeIcon className="size-3.5" />
                           <span>
                             {project.tier === "client"
-                              ? "Sitio en Vivo"
-                              : "API en vivo (JSON)"}
+                              ? t("liveSite")
+                              : t("liveApi")}
                           </span>
                           <ArrowUpRightIcon className="size-3.5" />
                         </a>
@@ -160,6 +165,8 @@ function renderProject(project: (typeof featuredProjects)[number], index: number
 }
 
 export function ProjectsGridSection() {
+  const t = useTranslations("Projects");
+
   return (
     <section
       id="proyectos"
@@ -169,32 +176,31 @@ export function ProjectsGridSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-10 flex flex-col gap-2">
           <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">
-            02 // Arquitecturas & Soluciones Entregadas
+            {t("eyebrow")}
           </span>
           <h2
             id="proyectos-heading"
             className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
           >
-            Proyectos Destacados y Casos Reales
+            {t("heading")}
           </h2>
           <p className="max-w-2xl text-sm text-slate-400 sm:text-base">
-            Selección curada de microservicios, plataformas institucionales
-            accesibles, APIs en producción y entregas a clientes reales.
+            {t("intro")}
           </p>
         </Reveal>
 
         {/* Cada tarjeta observa su propio viewport: en móvil (1 columna) ninguna
             depende de que el grid completo alcance el umbral de visibilidad. */}
         <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-          {featuredProjects.slice(0, 2).map(renderProject)}
+          {featuredProjects.slice(0, 2).map((project, index) => renderProject(project, index, t))}
         </div>
 
         <Disclosure
-          label={`Ver otros ${featuredProjects.length - 2} proyectos`}
+          label={t("more", { count: featuredProjects.length - 2 })}
           className="mt-6"
         >
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-            {featuredProjects.slice(2).map(renderProject)}
+            {featuredProjects.slice(2).map((project, index) => renderProject(project, index, t))}
           </div>
         </Disclosure>
       </div>

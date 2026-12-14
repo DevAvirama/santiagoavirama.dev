@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { CheckIcon, CopyIcon } from "lucide-react";
 
 interface CopyEmailButtonProps {
@@ -11,6 +12,7 @@ interface CopyEmailButtonProps {
  * Isla cliente: copia el correo al portapapeles y confirma el resultado.
  */
 export function CopyEmailButton({ email }: CopyEmailButtonProps) {
+  const t = useTranslations("CopyEmail");
   const [copied, setCopied] = React.useState(false);
 
   React.useEffect(() => {
@@ -46,7 +48,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
           }`}
         >
           <CopyIcon className="size-3.5 text-cyan-400" />
-          <span>Copiar correo</span>
+          <span>{t("copy")}</span>
         </span>
         <span
           aria-hidden={!copied}
@@ -55,7 +57,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
           }`}
         >
           <CheckIcon className="size-3.5 text-emerald-400" />
-          <span className="text-emerald-300">¡Copiado!</span>
+          <span className="text-emerald-300">{t("copied")}</span>
         </span>
       </span>
     </button>

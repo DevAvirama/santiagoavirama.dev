@@ -17,5 +17,93 @@
     "sourceCode": "Source code",
     "license": "MIT License.",
     "builtWith": "Built with Next.js App Router, strict TypeScript & Tailwind CSS v4."
+  },
+  "Hero": {
+    "availability": "Available for employment or a SENA apprenticeship contract (2027-1)",
+    "role": "End-to-End Full Stack Developer",
+    "focus": "Web Architecture, AI and Security by Design",
+    "intro": "My main project is <link>PorciTech</link>, a pig farm management platform built by a team of 4: web, API, offline mobile app and weight estimation with computer vision.",
+    "contact": "Contact me",
+    "downloadCv": "Download resume",
+    "architecture": "Hexagonal Architecture & Clean Code",
+    "auditor": "ISO/IEC 27001:2022 Internal Auditor"
+  },
+  "CodeCard": {
+    "label": "Santiago Avirama's engineering setup",
+    "stackComment": "// End-to-End Full Stack Ecosystem & Computer Vision",
+    "securityComment": "// IT Governance, Cybersecurity & Hardening",
+    "architectureComment": "// Distributed Patterns, Data & Offline-First",
+    "auditor": "ISO/IEC 27001:2022 Internal Auditor",
+    "accessControl": "Stateless JWT + Multi-Role RBAC"
+  },
+  "Flagship": {
+    "eyebrow": "01 // Flagship Case Study",
+    "heading": "Distributed Engineering for the Agricultural Industry",
+    "role": "Role: {role}",
+    "androidApp": "Android app (APK)",
+    "caseStudy": "Case study",
+    "apkNote": "The APK needs the server running; it is turned on for demos.",
+    "details": "See architecture milestones and technologies",
+    "modules": "Decoupled Ecosystem Modules (4 Repositories)",
+    "openLive": "Live: open {name}",
+    "downloadApk": "{name} APK: download",
+    "openRepo": "{name} repo on GitHub"
+  },
+  "Projects": {
+    "details": "See technical details",
+    "caseStudy": "MDX case study",
+    "repository": "GitHub repository",
+    "institutionalRepo": "SENA CTPI institutional repository",
+    "demo": "Try the demo",
+    "liveSite": "Live site",
+    "liveApi": "Live API (JSON)",
+    "eyebrow": "02 // Delivered Architectures & Solutions",
+    "heading": "Featured Projects and Real Cases",
+    "intro": "A curated selection of microservices, accessible institutional platforms, APIs in production and work delivered to real clients.",
+    "more": "See {count} more projects"
+  },
+  "About": {
+    "architectureTitle": "Architecture and Maintainability",
+    "architectureText": "I apply Hexagonal Architecture, clean domain separation and strict typing so software is predictable, auditable and easy to scale as a team.",
+    "leadershipTitle": "Technical Leadership and Scrum Master",
+    "leadershipText": "Experience coordinating multidisciplinary teams (as in the PorciTech ecosystem), turning complex requirements into clear iterative deliverables.",
+    "empathyTitle": "Business Empathy and Client Relations",
+    "empathyText": "Training certified by IBM and Unicomfacauca in interpersonal communication and service management, to truly understand the business before writing code.",
+    "securityTitle": "Security-by-Design Mindset",
+    "securityText": "Backed as an ISO/IEC 27001:2022 Internal Auditor and by Google's Cybersecurity program: input validation, least privilege in containers and data protection by design.",
+    "eyebrow": "03 // Work Philosophy & Verifiable Credentials",
+    "heading": "How I Work and Academic Background",
+    "intro": "Rigorous engineering combined with clear communication, collaborative leadership and international information security standards.",
+    "education": "Formal Technical Education",
+    "complementary": "Further training and soft skills",
+    "verify": "Verify",
+    "verifyCredential": "Verify credential",
+    "certifications": "International Certifications & IT Governance",
+    "verified": "Verified",
+    "inProgress": "In progress"
+  },
+  "Stack": {
+    "eyebrow": "04 // Technical Skills by Domain",
+    "heading": "Tech Stack and Engineering Ecosystem",
+    "intro": "Tools and technologies organized by architectural responsibility, used in real projects."
+  },
+  "Contact": {
+    "eyebrow": "05 // Direct Contact & Collaboration",
+    "heading": "Looking for a Full Stack Developer for your team or a custom project?",
+    "intro": "I am available to join software engineering teams, and to design and build custom web solutions, APIs and systems with high standards of quality and security.",
+    "location": "Popayán, Cauca, Colombia • Remote / Hybrid work",
+    "emailLabel": "Direct email:",
+    "sendEmail": "Send email",
+    "downloadCv": "Download resume",
+    "otherCv": "Descargar CV en español"
+  },
+  "Brief": {
+    "problem": "Problem",
+    "contribution": "What I did",
+    "result": "Result"
+  },
+  "CopyEmail": {
+    "copy": "Copy email",
+    "copied": "Copied!"
   }
 }

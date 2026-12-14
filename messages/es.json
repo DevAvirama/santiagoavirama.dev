@@ -17,5 +17,93 @@
     "sourceCode": "Código fuente",
     "license": "Licencia MIT.",
     "builtWith": "Construido con Next.js App Router, TypeScript estricto & Tailwind CSS v4."
+  },
+  "Hero": {
+    "availability": "Disponible para empleo o contrato de aprendizaje (SENA 2027-1)",
+    "role": "Desarrollador Full Stack End-to-End",
+    "focus": "Arquitecturas Web, IA y Seguridad desde el Diseño",
+    "intro": "Mi proyecto principal es <link>PorciTech</link>, una plataforma de gestión porcina hecha en un equipo de 4: web, API, app móvil sin conexión y estimación de peso por visión artificial.",
+    "contact": "Contáctame",
+    "downloadCv": "Descargar CV",
+    "architecture": "Arquitectura Hexagonal & Clean Code",
+    "auditor": "Auditor Interno ISO/IEC 27001:2022"
+  },
+  "CodeCard": {
+    "label": "Configuración de ingeniería de Santiago Avirama",
+    "stackComment": "// Ecosistema Full Stack End-to-End & Visión Artificial",
+    "securityComment": "// Gobernanza TI, Ciberseguridad & Hardening",
+    "architectureComment": "// Patrones Distribuídos, Datos & Offline-First",
+    "auditor": "Auditor Interno ISO/IEC 27001:2022",
+    "accessControl": "JWT Stateless + RBAC Multi-Rol"
+  },
+  "Flagship": {
+    "eyebrow": "01 // Caso de Estudio Insignia (Flagship)",
+    "heading": "Ingeniería Distribuida Aplicada al Sector Agroindustrial",
+    "role": "Rol: {role}",
+    "androidApp": "App Android (APK)",
+    "caseStudy": "Caso de Estudio",
+    "apkNote": "La APK necesita el servidor encendido; se enciende para las demostraciones.",
+    "details": "Ver hitos de arquitectura y tecnologías",
+    "modules": "Módulos Desacoplados del Ecosistema (4 Repositorios)",
+    "openLive": "Live: abrir {name}",
+    "downloadApk": "APK de {name}: descargar",
+    "openRepo": "Repo de {name} en GitHub"
+  },
+  "Projects": {
+    "details": "Ver detalle técnico",
+    "caseStudy": "Caso de Estudio MDX",
+    "repository": "Repositorio GitHub",
+    "institutionalRepo": "Repositorio Institucional CTPI SENA",
+    "demo": "Probar la demo",
+    "liveSite": "Sitio en Vivo",
+    "liveApi": "API en vivo (JSON)",
+    "eyebrow": "02 // Arquitecturas & Soluciones Entregadas",
+    "heading": "Proyectos Destacados y Casos Reales",
+    "intro": "Selección curada de microservicios, plataformas institucionales accesibles, APIs en producción y entregas a clientes reales.",
+    "more": "Ver otros {count} proyectos"
+  },
+  "About": {
+    "architectureTitle": "Orden Arquitectónico y Mantenibilidad",
+    "architectureText": "Aplico Arquitectura Hexagonal, separación limpia de dominios y tipado estricto para que el software sea predecible, auditable y fácil de escalar en equipo.",
+    "leadershipTitle": "Liderazgo Técnico y Scrum Master",
+    "leadershipText": "Experiencia coordinando equipos multidisciplinarios (como en el ecosistema PorciTech), traduciendo requerimientos complejos en entregables iterativos claros.",
+    "empathyTitle": "Empatía Comercial y Trato con el Cliente",
+    "empathyText": "Formación certificada por IBM y Unicomfacauca en comunicación interpersonal y gestión del servicio, asegurando entendimiento real del negocio antes de escribir código.",
+    "securityTitle": "Mentalidad Security-by-Design",
+    "securityText": "Respaldado como Auditor Interno ISO/IEC 27001:2022 y en Ciberseguridad por Google: validación de entradas, mínimo privilegio en contenedores y protección de datos desde el diseño.",
+    "eyebrow": "03 // Filosofía de Trabajo & Credenciales Verificables",
+    "heading": "Cómo Trabajo y Respaldo Académico",
+    "intro": "Ingeniería rigurosa combinada con comunicación clara, liderazgo colaborativo y estándares internacionales de seguridad de la información.",
+    "education": "Formación Tecnológica Oficial",
+    "complementary": "Formación complementaria y habilidades blandas",
+    "verify": "Verificar",
+    "verifyCredential": "Verificar credencial",
+    "certifications": "Certificaciones Internacionales & Gobernanza TI",
+    "verified": "Verificada",
+    "inProgress": "En preparación"
+  },
+  "Stack": {
+    "eyebrow": "04 // Capacidades Técnicas por Dominio",
+    "heading": "Stack Tecnológico y Ecosistema de Ingeniería",
+    "intro": "Herramientas y tecnologías organizadas por responsabilidad arquitectónica, aplicadas en proyectos reales."
+  },
+  "Contact": {
+    "eyebrow": "05 // Contacto Directo & Colaboración",
+    "heading": "¿Buscas un Desarrollador Full Stack para tu equipo o un proyecto a medida?",
+    "intro": "Estoy disponible para integrarme a equipos de ingeniería de software, así como para diseñar y desarrollar soluciones web, APIs y sistemas a medida con altos estándares de calidad y seguridad.",
+    "location": "Popayán, Cauca, Colombia • Trabajo Remoto / Híbrido",
+    "emailLabel": "Correo electrónico directo:",
+    "sendEmail": "Enviar Correo",
+    "downloadCv": "Descargar CV",
+    "otherCv": "Download resume in English"
+  },
+  "Brief": {
+    "problem": "Problema",
+    "contribution": "Qué hice",
+    "result": "Resultado"
+  },
+  "CopyEmail": {
+    "copy": "Copiar correo",
+    "copied": "¡Copiado!"
   }
 }

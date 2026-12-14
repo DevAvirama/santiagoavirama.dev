@@ -6,6 +6,8 @@ const ROUTES = [
   "/proyectos/porcitech",
   "/proyectos/doc-scan",
   "/proyectos/portafolio-rag",
+  "/en",
+  "/en/proyectos/porcitech",
 ];
 
 /** Registra las violaciones de CSP (también en modo solo reporte) y los errores de página. */
@@ -165,4 +167,22 @@ test("con animaciones, el chat y el menú abren, cierran y devuelven el foco", a
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("el selector cambia de idioma sin perder la página", async ({ page }) => {
+  await page.goto("/proyectos/porcitech");
+  const selector = page.getByRole("group", { name: /Idioma|Language/ });
+
+  await selector.getByRole("link", { name: "en" }).click();
+  await expect(page).toHaveURL("/en/proyectos/porcitech");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Source code" })).toBeVisible();
+
+  // Los enlaces internos se quedan en inglés.
+  await page.getByRole("contentinfo").getByRole("link", { name: "DocScan case study" }).click();
+  await expect(page).toHaveURL("/en/proyectos/doc-scan");
+
+  await selector.getByRole("link", { name: "es" }).click();
+  await expect(page).toHaveURL("/proyectos/doc-scan");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });

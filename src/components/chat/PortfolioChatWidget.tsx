@@ -534,7 +534,7 @@ export function PortfolioChatWidget() {
   return (
     <div
       className={`fixed right-3 bottom-3 z-50 max-w-[calc(100vw-1.5rem)] sm:right-6 sm:bottom-6 sm:max-w-[calc(100vw-3rem)] ${
-        shown ? "" : "max-lg:top-2.5 max-lg:right-[4.25rem] max-lg:bottom-auto max-lg:z-[45]"
+        shown ? "" : "max-lg:top-2.5 max-lg:right-[7.875rem] max-lg:bottom-auto max-lg:z-[45]"
       }`}
     >
         {shown ? (
@@ -870,7 +870,7 @@ export function PortfolioChatWidget() {
                 </span>
                 <span className="flex flex-col items-start leading-none">
                   <span className="text-xs font-semibold tracking-tight text-white">
-                    Pregúntale a mi IA
+                    <span className="max-[25rem]:sr-only">Pregúntale a </span>mi IA
                   </span>
                   <span className="mt-0.5 font-mono text-xs text-cyan-300 max-lg:hidden">
                     RAG · Cloud Run

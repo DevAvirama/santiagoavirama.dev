@@ -1,9 +1,12 @@
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Code2Icon, ExternalLinkIcon, TerminalIcon } from "lucide-react";
 import { CONTACT } from "@/data/contact";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const t = useTranslations("Footer");
+  const isEnglish = useLocale() === "en";
 
   return (
     <footer className="border-t border-slate-800/70 bg-slate-950/80 py-12 text-xs text-slate-400 backdrop-blur-md">
@@ -19,8 +22,7 @@ export function Footer() {
             </span>
           </div>
           <p className="max-w-md text-slate-400">
-            Desarrollador Full Stack End-to-End. Arquitecturas web, sistemas
-            distribuidos, visión artificial y seguridad desde el diseño.
+            {t("tagline")}
           </p>
         </div>
 
@@ -29,19 +31,19 @@ export function Footer() {
             href="/proyectos/porcitech"
             className="text-slate-300 transition-colors hover:text-cyan-400"
           >
-            Caso PorciTech
+            {t("porcitechCase")}
           </Link>
           <Link
             href="/proyectos/doc-scan"
             className="text-slate-300 transition-colors hover:text-cyan-400"
           >
-            Caso DocScan
+            {t("docScanCase")}
           </Link>
           <Link
             href="/proyectos/portafolio-rag"
             className="text-slate-300 transition-colors hover:text-cyan-400"
           >
-            Caso IA RAG
+            {t("ragCase")}
           </Link>
           <a
             href={CONTACT.linkedin}
@@ -53,12 +55,12 @@ export function Footer() {
             LinkedIn
           </a>
           <a
-            href={CONTACT.cvEs}
+            href={isEnglish ? CONTACT.cvEn : CONTACT.cvEs}
             download
-            data-track="cv-es"
+            data-track={isEnglish ? "cv-en" : "cv-es"}
             className="text-slate-300 transition-colors hover:text-cyan-400"
           >
-            CV (PDF)
+            {t("cv")}
           </a>
           <a
             href={CONTACT.github}
@@ -77,16 +79,14 @@ export function Footer() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1.5 font-mono text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300"
           >
             <Code2Icon className="size-3.5 text-cyan-400" />
-            <span>Código fuente</span>
+            <span>{t("sourceCode")}</span>
           </a>
         </div>
       </div>
 
       <div className="mx-auto mt-8 flex max-w-6xl flex-col items-start justify-between gap-2 border-t border-slate-900 pt-6 px-4 font-mono text-xs text-slate-400 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-        <span>© {currentYear} Santiago Avirama (@DevAvirama). Licencia MIT.</span>
-        <span>
-          Construido con Next.js App Router, TypeScript estricto & Tailwind CSS v4.
-        </span>
+        <span>© {currentYear} Santiago Avirama (@DevAvirama). {t("license")}</span>
+        <span>{t("builtWith")}</span>
       </div>
     </footer>
   );

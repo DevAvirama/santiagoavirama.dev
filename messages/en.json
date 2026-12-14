@@ -1,1 +1,21 @@
-{}
+{
+  "LanguageSwitcher": {
+    "label": "Language"
+  },
+  "Navbar": {
+    "label": "Main navigation",
+    "projects": "Projects",
+    "profile": "Profile",
+    "contact": "Contact"
+  },
+  "Footer": {
+    "tagline": "End-to-end Full Stack Developer. Web architectures, distributed systems, computer vision and security by design.",
+    "porcitechCase": "PorciTech case study",
+    "docScanCase": "DocScan case study",
+    "ragCase": "AI RAG case study",
+    "cv": "Resume (PDF)",
+    "sourceCode": "Source code",
+    "license": "MIT License.",
+    "builtWith": "Built with Next.js App Router, strict TypeScript & Tailwind CSS v4."
+  }
+}

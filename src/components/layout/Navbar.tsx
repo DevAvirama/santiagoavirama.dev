@@ -1,15 +1,19 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { Link } from "@/i18n/navigation";
 import { CommandMenu } from "@/components/layout/CommandMenu";
 
 const navItems = [
   { label: "PorciTech", href: "/#porcitech" },
-  { label: "Proyectos", href: "/#proyectos" },
-  { label: "Perfil", href: "/#perfil" },
+  { key: "projects", href: "/#proyectos" },
+  { key: "profile", href: "/#perfil" },
   { label: "Stack", href: "/#stack" },
-  { label: "Contacto", href: "/#contacto" },
-];
+  { key: "contact", href: "/#contacto" },
+] as const;
 
 export function Navbar() {
+  const t = useTranslations("Navbar");
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-800/70 bg-slate-950/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -27,7 +31,7 @@ export function Navbar() {
         </Link>
 
         <nav
-          aria-label="Navegación principal"
+          aria-label={t("label")}
           className="hidden items-center gap-1 rounded-full border border-slate-800/80 bg-slate-900/50 px-2 py-1 backdrop-blur-md lg:flex"
         >
           {navItems.map((item) => (
@@ -36,12 +40,13 @@ export function Navbar() {
               href={item.href}
               className="rounded-full px-3.5 py-1.5 text-xs font-medium transition focus-visible:ring-2 focus-visible:ring-cyan-400/50 focus-visible:outline-none text-slate-300 hover:bg-slate-800/70 hover:text-cyan-300"
             >
-              {item.label}
+              {"key" in item ? t(item.key) : item.label}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <CommandMenu />
         </div>
       </div>
